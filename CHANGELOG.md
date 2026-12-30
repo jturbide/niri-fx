@@ -38,6 +38,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Fixed
 
+- The Studio preview explains when the browser resets its graphics and redraws
+  itself afterwards. Previously it stayed blank without a message.
 - Studio opens when the selected NiriFX build cannot be verified. Applying effects
   stays locked until recovery instead of failing to start or editing another
   configuration. `studio --status` and `studio --restore` now stop with an
