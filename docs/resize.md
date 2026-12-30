@@ -115,6 +115,8 @@ a newly moving axis uses the reloaded timing. This addresses tested gaps between
 adjacent columns and stacked windows. The current development build enables this
 path for a custom movement shader or a marked NiriFX resize shader.
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 | Width reversal | Height reversal |
 | --- | --- |
 | ![Native width reversal before and after the geometry fix](gifs/native-resize-width-comparison.gif) | ![Native height reversal before and after the geometry fix](gifs/native-resize-height-comparison.gif) |

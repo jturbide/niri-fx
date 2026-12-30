@@ -18,7 +18,7 @@ desktop. Keep the stock Niri session available throughout manual testing.
 ## Declared CI targets
 
 The initial matrix targets upstream revision
-`8ed0da44d974c32c6877d2f4630c314da0717ecb`, its exact `Cargo.lock`, Rust 1.99.0
+`916ab0abcf2f5cb1021fd9c8e10689c01908aa54`, its exact `Cargo.lock`, Rust 1.99.0
 and `x86_64-unknown-linux-gnu` on Ubuntu 24.04. Rust 1.99.0 is an
 [official stable release](https://blog.rust-lang.org/2026/10/01/Rust-1.99.0/).
 These are declared test inputs; consult the matching workflow run for results.
@@ -77,7 +77,7 @@ diagnosis. Existing report paths are refused; choose a new path for a repeat.
 
 To compile one case, install the declared Rust toolchain and the native build
 dependencies first. The workflow uses the development libraries listed by the
-[pinned upstream CI](https://github.com/niri-wm/niri/blob/8ed0da44d974c32c6877d2f4630c314da0717ecb/.github/workflows/ci.yml):
+[pinned upstream CI](https://github.com/niri-wm/niri/blob/916ab0abcf2f5cb1021fd9c8e10689c01908aa54/.github/workflows/ci.yml):
 
 ```sh
 rustup toolchain install 1.99.0 --profile minimal

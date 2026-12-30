@@ -1,7 +1,8 @@
 diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
+index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d5205727f92 100644
 --- a/niri-config/src/animations.rs
 +++ b/niri-config/src/animations.rs
-@@ -90,6 +90,9 @@
+@@ -95,6 +95,9 @@ impl MergeWith<AnimationsPart> for Animations {
                  value.anim = self.window_movement.anim;
                  value.custom_shader = self.window_movement.custom_shader.clone();
              }
@@ -11,7 +12,7 @@ diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
              // Merge directives belong to this part, never to the effective config.
              value.preserve_movement = false;
              value.preserve_pointer = false;
-@@ -223,6 +226,7 @@
+@@ -283,6 +286,7 @@ impl Default for HorizontalViewMovementAnim {
  pub struct WindowMovementAnim {
      pub anim: Animation,
      pub custom_shader: Option<String>,
@@ -19,17 +20,17 @@ diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
      pub preserve_movement: bool,
      pub preserve_pointer: bool,
  }
-@@ -239,8 +243,31 @@
+@@ -299,12 +303,35 @@ impl Default for WindowMovementAnim {
                  }),
              },
              custom_shader: None,
 +            pointer_wobble: None,
              preserve_movement: false,
              preserve_pointer: false,
-+        }
-+    }
-+}
-+
+         }
+     }
+ }
+ 
 +/// Pointer deformation is opt-in and independent of a timed movement shader.
 +/// Damping is a percentage of critical damping, frequency is measured in Hz.
 +#[derive(knuffel::Decode, Debug, Clone, Copy, PartialEq)]
@@ -48,15 +49,17 @@ diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
 +            strength: FloatOrInt(0.7),
 +            damping: 65,
 +            frequency: 8,
-         }
-     }
- }
-@@ -257,6 +284,107 @@
-             config.animations.merge_with(&part);
-         }
-         Ok(config)
++        }
 +    }
++}
 +
+ #[cfg(test)]
+ mod movement_shader_tests {
+     use super::*;
+@@ -319,6 +346,107 @@ mod movement_shader_tests {
+         Ok(config)
+     }
+ 
 +    #[test]
 +    fn movement_pointer_merge_directives_preserve_only_the_selected_action() {
 +        let base = r#"animations { window-movement {
@@ -156,10 +159,12 @@ diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
 +            "animations { window-movement { pointer-wobble {}; pointer-wobble {}; }; }"
 +        )
 +        .is_err());
-     }
- 
++    }
++
      #[test]
-@@ -478,6 +606,7 @@
+     fn merge_directives_preserve_movement_and_are_consumed() {
+         let base = r#"animations { window-movement {
+@@ -538,6 +666,7 @@ where
      ) -> Result<Self, DecodeError<S>> {
          let default = Self::default().anim;
          let mut custom_shader = None;
@@ -167,7 +172,7 @@ diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
          let mut preserve_movement = false;
          let mut preserve_pointer = false;
          let anim = Animation::decode_node(node, ctx, default, |child, ctx| {
-@@ -500,6 +629,23 @@
+@@ -560,6 +689,23 @@ where
                  }
                  *flag = true;
                  Ok(true)
@@ -191,7 +196,7 @@ diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
              } else {
                  Ok(false)
              }
-@@ -518,9 +664,16 @@
+@@ -578,9 +724,16 @@ where
                  "preserve-movement conflicts with movement settings",
              ));
          }
@@ -209,9 +214,10 @@ diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
              preserve_pointer,
          })
 diff --git a/niri-config/src/lib.rs b/niri-config/src/lib.rs
+index fe1572cc58b63626a46ae754f03d8779104564c3..3bffe88e7404ceb54e10d81e69fe74bbf1e5ff47 100644
 --- a/niri-config/src/lib.rs
 +++ b/niri-config/src/lib.rs
-@@ -1563,6 +1563,7 @@
+@@ -2090,6 +2090,7 @@ mod tests {
                          ),
                      },
                      custom_shader: None,
@@ -220,9 +226,10 @@ diff --git a/niri-config/src/lib.rs b/niri-config/src/lib.rs
                      preserve_pointer: false,
                  },
 diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
+index 3124658af7d340256cff5f92240b49fec5df10b2..eed51a4b17b8781076c44516f14b874db014cb5c 100644
 --- a/niri-ipc/src/lib.rs
 +++ b/niri-ipc/src/lib.rs
-@@ -69,6 +69,8 @@
+@@ -69,6 +69,8 @@ pub enum Request {
      Version,
      /// Verify the experimental NiriFX movement shader interface in the running renderer.
      NiriFxCapabilities,
@@ -231,7 +238,7 @@ diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
      /// Read the bounded native presentation/submission timing history.
      NiriFxFrameTimings,
      /// Request information about connected outputs.
-@@ -145,6 +147,8 @@
+@@ -145,6 +147,8 @@ pub enum Response {
      Version(String),
      /// Versioned experimental shader support; this query never activates an effect.
      NiriFxCapabilities(NiriFxCapabilities),
@@ -240,12 +247,10 @@ diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
      /// The latest native output timing samples (at most 512).
      NiriFxFrameTimings(Vec<NiriFxFrameTiming>),
      /// Information about connected outputs.
-@@ -189,6 +193,26 @@
-     pub movement_configured: bool,
-     /// Native frame timing history is available.
+@@ -191,6 +195,26 @@ pub struct NiriFxCapabilities {
      pub frame_timings: bool,
-+}
-+
+ }
+ 
 +/// Separate versioned capability response for direct pointer deformation.
 +#[derive(Serialize, Deserialize, Debug, Clone)]
 +#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
@@ -264,13 +269,16 @@ diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
 +    pub max_deformation: u32,
 +    /// Maximum settling ownership time after release in milliseconds.
 +    pub max_release_ms: u32,
- }
- 
++}
++
  /// One native output frame. DRM samples use presentation feedback; winit samples
+ /// use estimated submission time and must never be described as physical scanout.
+ #[derive(Serialize, Deserialize, Debug, Clone)]
 diff --git a/src/animation/mod.rs b/src/animation/mod.rs
+index a31ed5182a43f0b1c4127d8cf30dfdfaec0f6367..731cd4554614076326172ce0157aa17cb3938912 100644
 --- a/src/animation/mod.rs
 +++ b/src/animation/mod.rs
-@@ -3,6 +3,7 @@
+@@ -3,6 +3,7 @@ use std::time::Duration;
  use keyframe::functions::{EaseOutCubic, EaseOutQuad};
  use keyframe::EasingFunction;
  
@@ -280,6 +288,7 @@ diff --git a/src/animation/mod.rs b/src/animation/mod.rs
  
 diff --git a/src/animation/pointer_wobble.rs b/src/animation/pointer_wobble.rs
 new file mode 100644
+index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350c0a5ae89
 --- /dev/null
 +++ b/src/animation/pointer_wobble.rs
 @@ -0,0 +1,291 @@
@@ -575,9 +584,10 @@ new file mode 100644
 +    }
 +}
 diff --git a/src/cli.rs b/src/cli.rs
+index c8076cbb95d9486b701eff518256652adeadc4a1..8afca806181da6215e21fc8b5b4cc70b98cc42f4 100644
 --- a/src/cli.rs
 +++ b/src/cli.rs
-@@ -63,6 +63,8 @@
+@@ -65,6 +65,8 @@ pub enum Sub {
  pub enum Msg {
      /// Verify the running experimental NiriFX shader interface without activation.
      NiriFxCapabilities,
@@ -587,9 +597,10 @@ diff --git a/src/cli.rs b/src/cli.rs
      NiriFxFrameTimings,
      /// List connected outputs.
 diff --git a/src/ipc/client.rs b/src/ipc/client.rs
+index 4268ab8e497bdb0d2d15f4683f9a82ba738cb69b..74d1d0e00414a3638e7964d49ddf16c929fdc3b4 100644
 --- a/src/ipc/client.rs
 +++ b/src/ipc/client.rs
-@@ -31,6 +31,7 @@
+@@ -31,6 +31,7 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
  
      let request = match &msg {
          Msg::NiriFxCapabilities => Request::NiriFxCapabilities,
@@ -597,7 +608,7 @@ diff --git a/src/ipc/client.rs b/src/ipc/client.rs
          Msg::NiriFxFrameTimings => Request::NiriFxFrameTimings,
          Msg::Version => Request::Version,
          Msg::Outputs => Request::Outputs,
-@@ -113,7 +114,7 @@
+@@ -129,7 +130,7 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
      let response = reply.map_err(|err_msg| anyhow!(err_msg).context("niri returned an error"))?;
  
      match msg {
@@ -607,9 +618,10 @@ diff --git a/src/ipc/client.rs b/src/ipc/client.rs
              println!("{}", serde_json::to_string(&response)?);
          }
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
+index af50d92d38a45d76c1d5c21f7cd821690bfe51fb..d69c5239a74ca84334498787a0790aaa57813749 100644
 --- a/src/ipc/server.rs
 +++ b/src/ipc/server.rs
-@@ -301,6 +301,40 @@
+@@ -304,6 +304,40 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
                      .map_err(|_| String::from("error verifying movement renderer"))?,
              )
          }
@@ -651,9 +663,10 @@ diff --git a/src/ipc/server.rs b/src/ipc/server.rs
              let (tx, rx) = async_channel::bounded(1);
              ctx.event_loop.insert_idle(move |state| {
 diff --git a/src/layout/mod.rs b/src/layout/mod.rs
+index d5e7c6a98e5a2702675ade6b2db44c1dd6d449c6..a8e9dda49479dcfb3ac9614fe33c3eb5921facb6 100644
 --- a/src/layout/mod.rs
 +++ b/src/layout/mod.rs
-@@ -3982,6 +3982,8 @@
+@@ -4174,6 +4174,8 @@ impl<W: LayoutElement> Layout<W> {
                      .with_merged_layout(workspace_config.as_ref().map(|(_, c)| c))
                      .adjusted_for_scale(scale);
                  tile.update_config(view_size, scale, Rc::new(options));
@@ -662,7 +675,7 @@ diff --git a/src/layout/mod.rs b/src/layout/mod.rs
  
                  if is_floating {
                      // Unlock the view in case we locked it moving a fullscreen window that is
-@@ -4069,6 +4071,9 @@
+@@ -4261,6 +4263,9 @@ impl<W: LayoutElement> Layout<W> {
                      move_.tile.update_config(view_size, scale, Rc::new(options));
                  }
  
@@ -672,24 +685,23 @@ diff --git a/src/layout/mod.rs b/src/layout/mod.rs
                  move_.pointer_pos_within_output = pointer_pos_within_output;
  
                  self.interactive_move = Some(InteractiveMoveState::Moving(move_));
-@@ -4131,6 +4136,8 @@
-         let Some(InteractiveMoveState::Moving(mut move_)) = self.interactive_move.take() else {
+@@ -4324,6 +4329,8 @@ impl<W: LayoutElement> Layout<W> {
              unreachable!()
          };
-+
-+        move_.tile.release_pointer_wobble();
  
++        move_.tile.release_pointer_wobble();
++
          for mon in self.monitors_mut() {
              mon.dnd_scroll_gesture_end();
+         }
 diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
+index acba38386882370bfc90c9cfca2fc6b97bf95b70..4c26e47918c3326686fbd92d5e416f464d6ba0c0 100644
 --- a/src/layout/tests/animations.rs
 +++ b/src/layout/tests/animations.rs
-@@ -1387,6 +1387,280 @@
-     100 × 100 at x:  0 y:  0
-     200 × 200 at x:100 y:  0
-     ");
-+}
-+
+@@ -1565,6 +1565,280 @@ fn unfocused_first_column_skips_view_anim() {
+     assert_snapshot!(format_monitor_tiles(&layout), @"1 on ws0 at x: 590 y:   0");
+ }
+ 
 +#[test]
 +fn pointer_wobble_follows_grab_release_and_animation_off() {
 +    for (floating, timed_off) in [(false, false), (true, false), (false, true), (true, true)] {
@@ -962,10 +974,13 @@ diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
 +        let (monitor, _) = layout.windows().next().unwrap();
 +        assert_eq!(monitor.unwrap().output.name(), "output2");
 +    }
- }
- 
++}
++
  #[test]
+ fn resize_handoff_minimum_floor_keeps_neighbors_through_repeated_reversals() {
+     for vertical in [false, true] {
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
+index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..0155657857fbc542963cc7b8fde0e2441d092b1f 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -1,5 +1,5 @@
@@ -975,7 +990,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
  use std::rc::Rc;
  
  use niri_config::utils::MergeWith as _;
-@@ -16,6 +16,7 @@
+@@ -16,6 +16,7 @@ use super::{
      HitType, LayoutElement, LayoutElementRenderElement, LayoutElementRenderSnapshot, Options,
      SizeFrac, RESIZE_ANIMATION_THRESHOLD,
  };
@@ -983,7 +998,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
  use crate::animation::{Animation, Clock, MoveAnimation, ResizePath, SizeAnimation};
  use crate::layout::SizingMode;
  use crate::niri_render_elements;
-@@ -25,6 +26,7 @@
+@@ -25,6 +26,7 @@ use crate::render_helpers::clipped_surface::{ClippedSurfaceRenderElement, Rounde
  use crate::render_helpers::damage::ExtraDamage;
  use crate::render_helpers::movement::{MovementEffect, MovementState};
  use crate::render_helpers::offscreen::{OffscreenBuffer, OffscreenRenderElement};
@@ -991,19 +1006,19 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
  use crate::render_helpers::renderer::NiriRenderer;
  use crate::render_helpers::resize::{
      supports_retained_material, ResizeMaterial, ResizeRenderElement,
-@@ -101,6 +103,11 @@
- 
+@@ -102,6 +104,11 @@ pub struct Tile<W: LayoutElement> {
      /// Lazily allocated only while a movement shader is active.
      movement_effect: RefCell<Option<MovementEffect>>,
-+
+ 
 +    /// Input owns the grab; this only deforms its texture and settles after release.
 +    pub(super) pointer_wobble: Option<PointerWobble>,
 +    pointer_wobble_effect: RefCell<Option<PointerWobbleEffect>>,
 +    pointer_parent_end: Cell<Option<std::time::Duration>>,
- 
++
      /// The animation of the tile's opacity.
      pub(super) alpha_animation: Option<AlphaAnimation>,
-@@ -226,6 +233,9 @@
+ 
+@@ -229,6 +236,9 @@ impl<W: LayoutElement> Tile<W> {
              move_x_animation: None,
              move_y_animation: None,
              movement_effect: RefCell::new(None),
@@ -1013,7 +1028,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
              alpha_animation: None,
              interactive_move_offset: Point::from((0., 0.)),
              unmap_snapshot: None,
-@@ -253,6 +263,16 @@
+@@ -256,6 +266,16 @@ impl<W: LayoutElement> Tile<W> {
  
          self.view_size = view_size;
          self.scale = scale;
@@ -1030,7 +1045,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
          self.options = options;
          // Off is an explicit immediate choice, not a shader-reload handoff.
          if self.options.animations.off || self.options.animations.window_resize.anim.off {
-@@ -548,6 +568,55 @@
+@@ -554,6 +574,55 @@ impl<W: LayoutElement> Tile<W> {
          self.rounded_corner_damage.set_corner_radius(radius);
      }
  
@@ -1086,7 +1101,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
      pub fn advance_animations(&mut self) {
          if let Some(open) = &mut self.open_animation {
              if open.is_done() {
-@@ -581,6 +650,29 @@
+@@ -587,6 +656,29 @@ impl<W: LayoutElement> Tile<W> {
              }
          }
  
@@ -1116,7 +1131,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
          if let Some(alpha) = &mut self.alpha_animation {
              if !alpha.hold_after_done && alpha.anim.is_done() {
                  self.alpha_animation = None;
-@@ -594,6 +686,10 @@
+@@ -600,6 +692,10 @@ impl<W: LayoutElement> Tile<W> {
  
      pub fn are_transitions_ongoing(&self) -> bool {
          self.open_animation.is_some()
@@ -1127,7 +1142,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
              || self.resize_animation.is_some()
              || self.move_x_animation.is_some()
              || self.move_y_animation.is_some()
-@@ -1594,6 +1690,13 @@
+@@ -1652,6 +1748,13 @@ impl<W: LayoutElement> Tile<W> {
          let mut pushed = false;
          self.window().set_offscreen_data(None);
  
@@ -1141,7 +1156,7 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
          let mut motion = parent_motion;
          for (movement, horizontal) in [
              (&self.move_x_animation, true),
-@@ -1632,8 +1735,14 @@
+@@ -1690,8 +1793,14 @@ impl<W: LayoutElement> Tile<W> {
                      .program(ProgramType::Move)
                      .is_some()
          });
@@ -1157,11 +1172,10 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
              self.movement_effect.borrow_mut().take();
          }
  
-@@ -1663,6 +1772,35 @@
-                 Err(err) => {
+@@ -1722,6 +1831,35 @@ impl<W: LayoutElement> Tile<W> {
                      warn!("error rendering window opening animation: {err:?}");
                  }
-+            }
+             }
 +        } else if let Some(pointer) = pointer {
 +            let mut ctx = ctx.as_gles();
 +            let mut elements = Vec::new();
@@ -1190,13 +1204,15 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
 +                    pushed = true;
 +                }
 +                Err(err) => warn!("error rendering pointer wobble: {err:?}"),
-             }
++            }
          } else if let Some(motion) = motion {
              let mut ctx = ctx.as_gles();
+             let mut elements = Vec::new();
 diff --git a/src/render_helpers/mod.rs b/src/render_helpers/mod.rs
+index 18305b95d31717d125921507ba5efd91ba3b9384..465d87c8b1d865c0857db729040d517cfeecbc8f 100644
 --- a/src/render_helpers/mod.rs
 +++ b/src/render_helpers/mod.rs
-@@ -37,6 +37,7 @@
+@@ -37,6 +37,7 @@ pub mod framebuffer_effect;
  pub mod gradient_fade_texture;
  pub mod memory;
  pub mod movement;
@@ -1205,9 +1221,10 @@ diff --git a/src/render_helpers/mod.rs b/src/render_helpers/mod.rs
  pub mod primary_gpu_texture;
  pub mod render_elements;
 diff --git a/src/render_helpers/movement.rs b/src/render_helpers/movement.rs
+index 1712d7e9bcc763358027ed917a822ab53d89deb8..fddf12b49ee8c844a75b48c14f7157507e5ef246 100644
 --- a/src/render_helpers/movement.rs
 +++ b/src/render_helpers/movement.rs
-@@ -29,6 +29,10 @@
+@@ -29,6 +29,10 @@ pub struct MovementState {
  }
  
  impl MovementState {
@@ -1220,6 +1237,7 @@ diff --git a/src/render_helpers/movement.rs b/src/render_helpers/movement.rs
          // Sampling the existing curve avoids duplicating Niri's easing and
 diff --git a/src/render_helpers/pointer_wobble.rs b/src/render_helpers/pointer_wobble.rs
 new file mode 100644
+index 0000000000000000000000000000000000000000..0ec97736f11b3ed2eeeafc60573041c8c1bd454d
 --- /dev/null
 +++ b/src/render_helpers/pointer_wobble.rs
 @@ -0,0 +1,93 @@
@@ -1317,9 +1335,10 @@ new file mode 100644
 +    }
 +}
 diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.rs
+index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..558d1a02fe6d71c0f3c2052333d0b95cd93af777 100644
 --- a/src/render_helpers/shaders/mod.rs
 +++ b/src/render_helpers/shaders/mod.rs
-@@ -23,6 +23,7 @@
+@@ -23,6 +23,7 @@ pub struct Shaders {
      retired_resize: RefCell<Vec<ShaderProgram>>,
      pub custom_close: RefCell<Option<ShaderProgram>>,
      pub custom_move: RefCell<Option<ShaderProgram>>,
@@ -1327,7 +1346,7 @@ diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.
      pub custom_open: RefCell<Option<ShaderProgram>>,
  }
  
-@@ -35,6 +36,7 @@
+@@ -35,6 +36,7 @@ pub enum ProgramType {
      Close,
      Open,
      Move,
@@ -1335,7 +1354,7 @@ diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.
  }
  
  impl Shaders {
-@@ -157,6 +159,21 @@
+@@ -157,6 +159,21 @@ impl Shaders {
              })
              .ok();
  
@@ -1357,7 +1376,7 @@ diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.
          Self {
              border,
              shadow,
-@@ -171,6 +188,7 @@
+@@ -171,6 +188,7 @@ impl Shaders {
              custom_close: RefCell::new(None),
              custom_open: RefCell::new(None),
              custom_move: RefCell::new(None),
@@ -1365,7 +1384,7 @@ diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.
          }
      }
  
-@@ -245,6 +263,7 @@
+@@ -245,6 +263,7 @@ impl Shaders {
              ProgramType::Close => self.custom_close.borrow().clone(),
              ProgramType::Open => self.custom_open.borrow().clone(),
              ProgramType::Move => self.custom_move.borrow().clone(),
@@ -1375,6 +1394,7 @@ diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.
  }
 diff --git a/src/render_helpers/shaders/pointer_wobble.frag b/src/render_helpers/shaders/pointer_wobble.frag
 new file mode 100644
+index 0000000000000000000000000000000000000000..28194b553a0d5f5a89190c191d8daaa3cb987d5a
 --- /dev/null
 +++ b/src/render_helpers/shaders/pointer_wobble.frag
 @@ -0,0 +1,41 @@

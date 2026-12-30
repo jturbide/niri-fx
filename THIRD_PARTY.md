@@ -15,7 +15,7 @@ references in [the research notes](docs/related-projects.md).
 `experimental/niri-pointer-wobble.patch` and `experimental/niri-fragment-drag.patch`
 extensions contain modifications and context derived
 from [Niri](https://github.com/niri-wm/niri) at commit
-[`8ed0da44d974c32c6877d2f4630c314da0717ecb`](https://github.com/niri-wm/niri/tree/8ed0da44d974c32c6877d2f4630c314da0717ecb).
+[`916ab0abcf2f5cb1021fd9c8e10689c01908aa54`](https://github.com/niri-wm/niri/tree/916ab0abcf2f5cb1021fd9c8e10689c01908aa54).
 These patches are **GPL-3.0-or-later**, matching the pinned upstream project's license.
 The full license text is included in [experimental/COPYING-NIRI](experimental/COPYING-NIRI).
 Upstream copyright notices remain in the source fetched by the build helper.

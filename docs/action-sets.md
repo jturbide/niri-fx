@@ -79,6 +79,8 @@ Native movement requires the [NiriFX session](native-session.md).
 The following recordings show real column swaps with synthetic mint and violet
 clients in a nested compositor. Each returns to the initial window positions.
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 | Fragment wake | Ribbon transfer | Momentum glide |
 | --- | --- | --- |
 | ![Two windows exchange positions as mixed fragments](gifs/native-swap-fragments-motion.gif) | ![Two windows exchange positions as waving ribbons](gifs/native-swap-ribbons-motion.gif) | ![Two windows glide and settle into exchanged positions](gifs/native-swap-elastic-motion.gif) |

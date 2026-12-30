@@ -3,6 +3,8 @@
 The recordings use synthetic window contents. No personal desktop or application
 content is captured.
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 - `opening.gif`, `closing.gif`, `resize.gif`: Studio's actual GLSL shader renderer.
   Resize recordings use explicit selections; recording them does not change a preset.
 - `preset-*.gif`: each built-in style closes and opens at its configured timing.

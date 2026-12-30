@@ -119,6 +119,8 @@ compositor during Apply.
 
 ## Controls
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 | Gentle | Rubber Sheet | Release Settle |
 | --- | --- | --- |
 | ![Gentle pointer drag and settling](gifs/native-pointer-gentle.gif) | ![Rubber Sheet pointer reversal](gifs/native-pointer-rubber-sheet.gif) | ![Release Settle pointer release](gifs/native-pointer-release-settle.gif) |

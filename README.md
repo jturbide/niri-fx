@@ -179,6 +179,8 @@ and silhouette timing. Available since v0.12.0; existing resize settings are pre
 The [NiriFX session](docs/native-session.md) also uses these shapes for
 native movement and swaps:
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 | Triangle swap | Hexagon swap |
 | --- | --- |
 | ![Two windows exchange positions with triangular pieces](docs/gifs/native-swap-triangle-shatter.gif) | ![Two windows exchange positions with hexagonal pieces](docs/gifs/native-swap-hex-swarm.gif) |
