@@ -106,11 +106,11 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     if (FRAGMENTS_GRAVITY == 3) direction = vec2(-1.0, 0.0);
     if (FRAGMENTS_GRAVITY == 4) direction = vec2(1.0, 0.0);
     vec4 result = vec4(0.0);
-    for (int layer = 0; layer < 3; layer++) {
+    for (int layer = 0; layer < @BAND_COUNT@; layer++) {
         // Front to back: once a pixel is covered, nothing behind it is visible.
         if (result.a > 0.999) break;
-        int band = 2 - layer;
-        float speed = 1.0 + (float(band) - 1.0) * 0.48 * FRAGMENTS_DISPERSION;
+        int band = @BAND_COUNT@ - 1 - layer;
+        float speed = 1.0 + (float(band) - @BAND_MIDDLE@.0) * 0.48 * FRAGMENTS_DISPERSION;
         float scale = 1.0 + 2.0 * FRAGMENTS_SCATTER * travel * speed / max(size.x, size.y);
         vec2 drift = direction * 220.0 * FRAGMENTS_STRENGTH * breakup * breakup * speed;
         if (FRAGMENTS_GRAVITY == 5)
@@ -193,7 +193,7 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
                     || any(greaterThan(source_center - radius, size))) continue;
                 // Each triangle has its own stable identity, speed band and spin.
                 vec2 random = fragments_hash(cell + vec2(float(part) * 0.371, float(part) * 0.619));
-                if (int(floor(random.x * 3.0)) != band) continue;
+                if (int(floor(random.x * @BAND_COUNT@.0)) != band) continue;
                 if (fragments_phase_index(source_center / size) != phase) continue;
                 float wave = clamp(dot(source_center / size - 0.5, direction) + 0.5, 0.0, 1.0);
                 float delay = FRAGMENTS_STAGGER * (0.65 * random.x + 0.35 * wave);

@@ -7,6 +7,13 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+### Added
+
+- **Drawing detail** under Advanced controls (`--drawing lighter`) for Fragments and
+  Slices on modest graphics hardware. Off by default. Lighter gives fragments one
+  flight speed instead of three and uses about a third fewer strips. On a Radeon 610M
+  at 1440p, ten effects that still exceeded a 60 Hz frame now fit within it.
+
 ### Changed
 
 - Fragment, hexagon, slice, dust and glass effects cost much less on modest graphics

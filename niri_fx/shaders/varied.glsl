@@ -99,11 +99,11 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     vec4 result = vec4(0.0);
     // Three interleaved velocity bands break up the expanding-sheet look.
     // Each piece belongs to one band, with its own invertible flight field.
-    for (int layer = 0; layer < 3; layer++) {
+    for (int layer = 0; layer < @BAND_COUNT@; layer++) {
         // Front to back: once a pixel is covered, nothing behind it is visible.
         if (result.a > 0.999) break;
-        int band = 2 - layer;
-        float speed = 1.0 + (float(band) - 1.0) * 0.48 * FRAGMENTS_DISPERSION;
+        int band = @BAND_COUNT@ - 1 - layer;
+        float speed = 1.0 + (float(band) - @BAND_MIDDLE@.0) * 0.48 * FRAGMENTS_DISPERSION;
         float scale = 1.0 + 2.0 * FRAGMENTS_SCATTER * travel * speed / max(size.x, size.y);
         vec2 drift = direction * 220.0 * FRAGMENTS_STRENGTH * breakup * breakup * speed;
         if (FRAGMENTS_GRAVITY == 5)
@@ -177,7 +177,7 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
             // Band ownership depends only on the cell's existing seeded hash.
             // Reject other bands before evaluating four jittered boundaries.
             vec2 random = fragments_hash(cell);
-            if (int(floor(random.x * 3.0)) != band) continue;
+            if (int(floor(random.x * @BAND_COUNT@.0)) != band) continue;
             vec2 low = fragments_boundary(cell), high = fragments_boundary(cell + 1.0);
             low = mix(low, vec2(0.0), vec2(1.0) - step(vec2(0.5), cell));
             high = mix(high, count, step(count - 0.5, cell + 1.0));
