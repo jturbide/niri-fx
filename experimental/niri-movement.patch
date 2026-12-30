@@ -1,8 +1,8 @@
 diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
-index 346b62517aa84ada1406aa388faceb9bb0d561ac..3188ab080d90f2d81aaf1813069b3bc518e95aaa 100644
+index d54f37979f59bb27da3b62a3b11f1640e7d51585..997d72cf8d67d8beca3ad6346903b8f9a890367a 100644
 --- a/niri-config/src/animations.rs
 +++ b/niri-config/src/animations.rs
-@@ -84,13 +84,23 @@ impl MergeWith<AnimationsPart> for Animations {
+@@ -89,13 +89,23 @@ impl MergeWith<AnimationsPart> for Animations {
  
          // Animation properties are fairly tied together, except maybe `off`. So let's just save
          // ourselves the work and not merge within individual animations.
@@ -27,7 +27,7 @@ index 346b62517aa84ada1406aa388faceb9bb0d561ac..3188ab080d90f2d81aaf1813069b3bc5
              window_resize,
              config_notification_open_close,
              exit_confirmation_open_close,
-@@ -209,19 +219,121 @@ impl Default for HorizontalViewMovementAnim {
+@@ -269,19 +279,121 @@ impl Default for HorizontalViewMovementAnim {
      }
  }
  
@@ -159,7 +159,7 @@ index 346b62517aa84ada1406aa388faceb9bb0d561ac..3188ab080d90f2d81aaf1813069b3bc5
      }
  }
  
-@@ -364,10 +476,54 @@ where
+@@ -424,10 +536,54 @@ where
          node: &knuffel::ast::SpannedNode<S>,
          ctx: &mut knuffel::decode::Context<S>,
      ) -> Result<Self, DecodeError<S>> {
@@ -219,10 +219,10 @@ index 346b62517aa84ada1406aa388faceb9bb0d561ac..3188ab080d90f2d81aaf1813069b3bc5
  }
  
 diff --git a/niri-config/src/lib.rs b/niri-config/src/lib.rs
-index 329b76696d817c54c77e4f29a1ea5e4779508996..2b0291d9f8bcc1186bbce54869218b0b35daed21 100644
+index 9f4933ce1e6cc5f8e9655de7a1cd198858fe5139..fe1572cc58b63626a46ae754f03d8779104564c3 100644
 --- a/niri-config/src/lib.rs
 +++ b/niri-config/src/lib.rs
-@@ -1551,8 +1551,8 @@ mod tests {
+@@ -2078,8 +2078,8 @@ mod tests {
                          ),
                      },
                  ),
@@ -233,7 +233,7 @@ index 329b76696d817c54c77e4f29a1ea5e4779508996..2b0291d9f8bcc1186bbce54869218b0b
                          off: false,
                          kind: Spring(
                              SpringParams {
-@@ -1562,7 +1562,10 @@ mod tests {
+@@ -2089,7 +2089,10 @@ mod tests {
                              },
                          ),
                      },
@@ -246,7 +246,7 @@ index 329b76696d817c54c77e4f29a1ea5e4779508996..2b0291d9f8bcc1186bbce54869218b0b
                      anim: Animation {
                          off: false,
 diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
-index 0aa3cb4f48963524b2eb0498e1c8ae41b28b63e5..c3360f83bf08282b94c3edc27bbb1e2e4f39847d 100644
+index c4ba9e55d202e4c467cd12516d70c58307bebdc5..3124658af7d340256cff5f92240b49fec5df10b2 100644
 --- a/niri-ipc/src/lib.rs
 +++ b/niri-ipc/src/lib.rs
 @@ -67,6 +67,10 @@ pub mod state;
@@ -330,10 +330,10 @@ index 73a79c5e435f7f29d96f5ea7aea1bfd41d88df39..a31ed5182a43f0b1c4127d8cf30dfdfa
  
 diff --git a/src/animation/movement.rs b/src/animation/movement.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f27f87ecf3f1c949ef1d503b068389b1cb07016b
+index 0000000000000000000000000000000000000000..5a3c70547105fa956b87d992d301ce55357cbd29
 --- /dev/null
 +++ b/src/animation/movement.rs
-@@ -0,0 +1,477 @@
+@@ -0,0 +1,488 @@
 +//! Position continuity for the optional movement-shader experiment.
 +//!
 +//! Layout still owns the destination. Only an interrupted, opted-in movement
@@ -353,6 +353,10 @@ index 0000000000000000000000000000000000000000..f27f87ecf3f1c949ef1d503b068389b1
 +    resize: Vec<(ResizePath, f64)>,
 +    folded: Vec<ResizePath>,
 +    corrections: Vec<MoveAnimation>,
++    /// Whether this animation is for moving the tile or column between workspaces.
++    ///
++    /// Controls whether it is rendered uncropped and above others.
++    pub is_between_workspaces: bool,
 +}
 +
 +#[derive(Debug, Clone)]
@@ -418,7 +422,14 @@ index 0000000000000000000000000000000000000000..f27f87ecf3f1c949ef1d503b068389b1
 +            resize: Vec::new(),
 +            folded: Vec::new(),
 +            corrections: Vec::new(),
++            is_between_workspaces: false,
 +        }
++    }
++
++    /// Retargets of an ongoing move between workspaces stay uncropped.
++    pub fn between_workspaces(mut self, is_between_workspaces: bool) -> Self {
++        self.is_between_workspaces = is_between_workspaces;
++        self
 +    }
 +
 +    /// Constrain only a source resize path, never the sum of layout movements.
@@ -1464,10 +1475,10 @@ index 0000000000000000000000000000000000000000..838361adf491503df4289a0e83d0431b
 +    }
 +}
 diff --git a/src/backend/tty.rs b/src/backend/tty.rs
-index 5368c7eca0ebd0c2876d350a7cb8f630e27519da..665122de83eeeb743e94842464d1d99e3586eef0 100644
+index efaf3c9046a89e43d23eb76616fbf43814792f6f..7b7f0203e5944b41bcaf6cea559e9ea5608ca448 100644
 --- a/src/backend/tty.rs
 +++ b/src/backend/tty.rs
-@@ -843,6 +843,9 @@ impl Tty {
+@@ -873,6 +873,9 @@ impl Tty {
              if let Some(src) = config.animations.window_open.custom_shader.as_deref() {
                  shaders::set_custom_open_program(gles_renderer, Some(src));
              }
@@ -1477,7 +1488,7 @@ index 5368c7eca0ebd0c2876d350a7cb8f630e27519da..665122de83eeeb743e94842464d1d99e
              drop(config);
  
              niri.update_shaders();
-@@ -1753,6 +1756,17 @@ impl Tty {
+@@ -1806,6 +1809,17 @@ impl Tty {
                      flags.insert(wp_presentation_feedback::Kind::HwClock);
                  }
  
@@ -1496,10 +1507,10 @@ index 5368c7eca0ebd0c2876d350a7cb8f630e27519da..665122de83eeeb743e94842464d1d99e
  
                  if !presentation_time.is_zero() {
 diff --git a/src/backend/winit.rs b/src/backend/winit.rs
-index a9bcc5155145b622c0494c2c6274e2f93b2983dc..339f88d5bb544dae2469aebe9d30fc90fe41b3be 100644
+index 75a86489e5bd3cd3f50a6a0213f75a31b3dfc5c2..f5233322627e4a5ea224d55fec246d34ec2629c5 100644
 --- a/src/backend/winit.rs
 +++ b/src/backend/winit.rs
-@@ -168,6 +168,9 @@ impl Winit {
+@@ -212,6 +212,9 @@ impl Winit {
          if let Some(src) = config.animations.window_open.custom_shader.as_deref() {
              shaders::set_custom_open_program(renderer, Some(src));
          }
@@ -1509,7 +1520,7 @@ index a9bcc5155145b622c0494c2c6274e2f93b2983dc..339f88d5bb544dae2469aebe9d30fc90
          drop(config);
  
          niri.update_shaders();
-@@ -268,6 +271,18 @@ impl Winit {
+@@ -374,6 +377,18 @@ impl Winit {
  
              self.backend.submit(Some(damage)).unwrap();
  
@@ -1529,10 +1540,10 @@ index a9bcc5155145b622c0494c2c6274e2f93b2983dc..339f88d5bb544dae2469aebe9d30fc90
              presentation_feedbacks.presented::<_, smithay::utils::Monotonic>(
                  get_monotonic_time(),
 diff --git a/src/cli.rs b/src/cli.rs
-index 308b3127b797263c27cc9d74b775bb17e9e7a8d4..0dbb22c02c40a01e05679de3415075f7270d2de2 100644
+index ad0172c9a3cdd2734f85d4a413e69137522958bf..c8076cbb95d9486b701eff518256652adeadc4a1 100644
 --- a/src/cli.rs
 +++ b/src/cli.rs
-@@ -61,6 +61,10 @@ pub enum Sub {
+@@ -63,6 +63,10 @@ pub enum Sub {
  
  #[derive(Subcommand)]
  pub enum Msg {
@@ -1543,36 +1554,11 @@ index 308b3127b797263c27cc9d74b775bb17e9e7a8d4..0dbb22c02c40a01e05679de3415075f7
      /// List connected outputs.
      Outputs,
      /// List workspaces.
-diff --git a/src/handlers/mod.rs b/src/handlers/mod.rs
-index 3532078b6ad797e5eb53bfe33a2eb9e55108d01b..649c832fc1772ff95db33f12d2c2eea466d39612 100644
---- a/src/handlers/mod.rs
-+++ b/src/handlers/mod.rs
-@@ -85,7 +85,7 @@ use crate::protocols::mutter_x11_interop::MutterX11InteropHandler;
- use crate::protocols::output_management::{OutputManagementHandler, OutputManagementManagerState};
- use crate::protocols::screencopy::{Screencopy, ScreencopyHandler, ScreencopyManagerState};
- use crate::protocols::virtual_pointer::{
--    VirtualPointerAxisEvent, VirtualPointerButtonEvent, VirtualPointerHandler,
-+    VirtualPointer, VirtualPointerAxisEvent, VirtualPointerButtonEvent, VirtualPointerHandler,
-     VirtualPointerInputBackend, VirtualPointerManagerState, VirtualPointerMotionAbsoluteEvent,
-     VirtualPointerMotionEvent,
- };
-@@ -668,6 +668,11 @@ impl VirtualPointerHandler for State {
-         &mut self.niri.virtual_pointer_state
-     }
- 
-+    fn destroy_virtual_pointer(&mut self, pointer: VirtualPointer) {
-+        use crate::input::backend_ext::NiriInputDevice as _;
-+        self.remove_pointer_device(&pointer.pointer_id());
-+    }
-+
-     fn on_virtual_pointer_motion(&mut self, event: VirtualPointerMotionEvent) {
-         self.process_input_event(InputEvent::<VirtualPointerInputBackend>::PointerMotion { event });
-     }
 diff --git a/src/input/backend_ext.rs b/src/input/backend_ext.rs
-index 99f4a904f8b65e877b5007f9599842fb9817fce2..32e23812eff8ec94521eb086a2c8bf1ec8223971 100644
+index 862bbbfd4b5c2cfb790472b6e44c9cbdd9debe98..90e71639a6a6b9bc64296bd2336e953da801e5d1 100644
 --- a/src/input/backend_ext.rs
 +++ b/src/input/backend_ext.rs
-@@ -16,7 +16,17 @@ where
+@@ -17,7 +17,20 @@ where
      type NiriDevice = Self::Device;
  }
  
@@ -1581,62 +1567,56 @@ index 99f4a904f8b65e877b5007f9599842fb9817fce2..32e23812eff8ec94521eb086a2c8bf1e
 +pub enum PointerDeviceId {
 +    Libinput(libinput::Device),
 +    Winit,
-+    Virtual(VirtualPointer),
++    Virtual(VirtualPointerDevice),
 +}
 +
  pub trait NiriInputDevice: input::Device {
-+    fn pointer_id(&self) -> PointerDeviceId;
++    /// Identity for button ownership; `None` for devices that never send pointer events.
++    fn pointer_id(&self) -> Option<PointerDeviceId> {
++        None
++    }
 +
      // FIXME: this should maybe be per-event, not per-device,
      // but it's not clear that this matters in practice?
      // it might be more obvious once we implement it for libinput
-@@ -24,6 +34,10 @@ pub trait NiriInputDevice: input::Device {
+@@ -25,6 +38,10 @@ pub trait NiriInputDevice: input::Device {
  }
  
  impl NiriInputDevice for libinput::Device {
-+    fn pointer_id(&self) -> PointerDeviceId {
-+        PointerDeviceId::Libinput(self.clone())
++    fn pointer_id(&self) -> Option<PointerDeviceId> {
++        Some(PointerDeviceId::Libinput(self.clone()))
 +    }
 +
      fn output(&self, _state: &State) -> Option<Output> {
          // FIXME: Allow specifying the output per-device?
          None
-@@ -31,6 +45,10 @@ impl NiriInputDevice for libinput::Device {
+@@ -32,6 +49,10 @@ impl NiriInputDevice for libinput::Device {
  }
  
  impl NiriInputDevice for WinitVirtualDevice {
-+    fn pointer_id(&self) -> PointerDeviceId {
-+        PointerDeviceId::Winit
++    fn pointer_id(&self) -> Option<PointerDeviceId> {
++        Some(PointerDeviceId::Winit)
 +    }
 +
      fn output(&self, _state: &State) -> Option<Output> {
          // FIXME: we should be returning the single output that the winit backend creates,
          // but for now, that will cause issues because the output is normally upside down,
-@@ -45,6 +63,10 @@ impl NiriInputDevice for WinitVirtualDevice {
+@@ -46,6 +67,10 @@ impl NiriInputDevice for WinitVirtualDevice {
  }
  
- impl NiriInputDevice for VirtualPointer {
-+    fn pointer_id(&self) -> PointerDeviceId {
-+        PointerDeviceId::Virtual(self.clone())
+ impl NiriInputDevice for VirtualPointerDevice {
++    fn pointer_id(&self) -> Option<PointerDeviceId> {
++        Some(PointerDeviceId::Virtual(self.clone()))
 +    }
 +
      fn output(&self, _: &State) -> Option<Output> {
-         self.output().cloned()
+         self.output()
      }
 diff --git a/src/input/mod.rs b/src/input/mod.rs
-index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2b293ea66 100644
+index f7660b6809392aae1c9a8f9d2c8568e03402b77f..517b74f4186e67a0451f7eefb56ecdb31bb0ba22 100644
 --- a/src/input/mod.rs
 +++ b/src/input/mod.rs
-@@ -22,7 +22,7 @@ use smithay::backend::libinput::LibinputInputBackend;
- use smithay::input::dnd::DnDGrab;
- use smithay::input::keyboard::{keysyms, FilterResult, Keysym, Layout, ModifiersState};
- use smithay::input::pointer::{
--    AxisFrame, ButtonEvent, CursorIcon, CursorImageStatus, Focus, GestureHoldBeginEvent,
-+    AxisFrame, ButtonEvent, ClickGrab, CursorIcon, CursorImageStatus, Focus, GestureHoldBeginEvent,
-     GestureHoldEndEvent, GesturePinchBeginEvent, GesturePinchEndEvent, GesturePinchUpdateEvent,
-     GestureSwipeBeginEvent, GestureSwipeEndEvent, GestureSwipeUpdateEvent,
-     GrabStartData as PointerGrabStartData, MotionEvent, PointerGrab, RelativeMotionEvent,
-@@ -34,7 +34,7 @@ use smithay::input::SeatHandler;
+@@ -40,7 +40,7 @@ use smithay::input::{tablet, SeatHandler};
  use smithay::output::Output;
  use smithay::reexports::wayland_server::protocol::wl_data_source::WlDataSource;
  use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
@@ -1644,8 +1624,8 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
 +use smithay::utils::{Logical, Point, Rectangle, Serial, Transform, SERIAL_COUNTER};
  use smithay::wayland::keyboard_shortcuts_inhibit::KeyboardShortcutsInhibitor;
  use smithay::wayland::pointer_constraints::{with_pointer_constraint, PointerConstraint};
- use smithay::wayland::tablet_manager::{TabletDescriptor, TabletSeatTrait};
-@@ -59,6 +59,7 @@ pub mod backend_ext;
+ use smithay::wayland::shell::wlr_layer::{self, Layer};
+@@ -72,6 +72,7 @@ pub mod click_grab;
  pub mod move_grab;
  pub mod pick_color_grab;
  pub mod pick_window_grab;
@@ -1653,38 +1633,56 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
  pub mod resize_grab;
  pub mod scroll_swipe_gesture;
  pub mod scroll_tracker;
-@@ -67,7 +68,7 @@ pub mod swipe_tracker;
+@@ -79,7 +80,7 @@ pub mod spatial_movement_grab;
+ pub mod swipe_tracker;
  pub mod touch_overview_grab;
- pub mod touch_resize_grab;
  
 -use backend_ext::{NiriInputBackend as InputBackend, NiriInputDevice as _};
 +use backend_ext::{NiriInputBackend as InputBackend, NiriInputDevice, PointerDeviceId};
  
  pub const DOUBLE_CLICK_TIME: Duration = Duration::from_millis(400);
  
-@@ -253,7 +254,8 @@ impl State {
+@@ -324,7 +325,10 @@ impl State {
          }
      }
  
 -    fn on_device_removed(&mut self, device: impl Device) {
 +    fn on_device_removed(&mut self, device: impl NiriInputDevice) {
-+        self.remove_pointer_device(&device.pointer_id());
++        if let Some(pointer_id) = device.pointer_id() {
++            self.remove_pointer_device(&pointer_id);
++        }
          if device.has_capability(DeviceCapability::TabletTool) {
              let tablet_seat = self.niri.seat.tablet_seat();
  
-@@ -270,6 +272,55 @@ impl State {
+@@ -341,6 +345,71 @@ impl State {
          }
      }
  
 +    /// Drop only this device's presses. A surviving owner of the same button
 +    /// keeps its seat press and grab; other devices' suppressions are untouched.
 +    pub(crate) fn remove_pointer_device(&mut self, device: &PointerDeviceId) {
++        // Backends normally release held buttons before removing the device. If one did not, the
++        // release actions still have to run, same as in `release_held_inputs()`.
++        let binds: Vec<_> = self
++            .niri
++            .pending_mouse_release_binds
++            .extract_if(|(owner, _), _| owner == device)
++            .map(|(_, bind)| bind)
++            .collect();
++        for bind in binds {
++            self.handle_bind(bind, false, InputTime::now());
++        }
++
++        let outlived = self.niri.pointer_buttons.take_outlived_grab(device);
 +        let released = self.niri.pointer_buttons.remove_device(device);
-+        if released.is_empty() {
++        if released.is_empty() && outlived.is_none() {
 +            return;
 +        }
 +        let pointer = self.niri.seat.get_pointer().unwrap();
-+        let time = get_monotonic_time().as_millis() as u32;
++        if let Some(owner) = outlived {
++            self.cancel_removed_pointer_grab(owner, SERIAL_COUNTER.next_serial(), InputTime::now());
++        }
++        let time = InputTime::now();
 +        for button in released {
 +            let serial = SERIAL_COUNTER.next_serial();
 +            if button.button == 0x110 {
@@ -1711,7 +1709,7 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
 +        self.niri.queue_redraw_all();
 +    }
 +
-+    fn cancel_removed_pointer_grab(&mut self, owner: Serial, serial: Serial, time: u32) {
++    fn cancel_removed_pointer_grab(&mut self, owner: Serial, serial: Serial, time: InputTime) {
 +        let pointer = self.niri.seat.get_pointer().unwrap();
 +        let cancel = pointer
 +            .with_grab(|grab_serial, grab| {
@@ -1728,31 +1726,49 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
      /// Computes the rectangle that covers all outputs in global space.
      fn global_bounding_rectangle(&self) -> Option<Rectangle<i32, Logical>> {
          self.niri.global_space.outputs().fold(
-@@ -2746,9 +2797,20 @@ impl State {
+@@ -3467,16 +3536,34 @@ impl State {
+         let modifiers = modifiers_from_state(mods);
+         let mod_down = modifiers.contains(mod_key.to_modifiers());
  
-         let mod_key = self.backend.mod_key(&self.niri.config.borrow());
- 
--        // Ignore release events for mouse clicks that triggered a bind.
--        if self.niri.suppressed_buttons.remove(&button_code) {
--            return;
-+        let device = event.device().pointer_id();
+-        if ButtonState::Released == button_state {
+-            if let Some(bind) = self.niri.pending_mouse_release_binds.remove(&button_code) {
+-                self.niri.suppressed_buttons.remove(&button_code);
++        let Some(device) = event.device().pointer_id() else {
++            error!("pointer button event from a device without a pointer identity");
++            return;
++        };
++        let mut released_owner = None;
 +        if button_state == ButtonState::Pressed {
 +            if !self.niri.pointer_buttons.press(device.clone(), button_code) {
 +                return;
 +            }
 +        } else {
-+            let Some(released) = self.niri.pointer_buttons.release(&device, button_code) else {
++            let released = self.niri.pointer_buttons.release(&device, button_code);
++            if let Some(bind) = self
++                .niri
++                .pending_mouse_release_binds
++                .remove(&(device.clone(), button_code))
++            {
+                 self.handle_bind(bind, false, event.time());
+                 return;
+             }
+-        }
+-
+-        if self.niri.suppressed_buttons.remove(&button_code) {
+-            return;
++            let Some(released) = released else {
 +                return;
 +            };
 +            if !released.sent {
-+                self.cancel_removed_pointer_grab(released.serial, serial, event.time_msec());
++                self.cancel_removed_pointer_grab(released.serial, serial, event.time());
 +                pointer.frame(self);
 +                return;
 +            }
++            released_owner = Some(released.serial);
          }
  
          if ButtonState::Pressed == button_state {
-@@ -2772,7 +2834,6 @@ impl State {
+@@ -3499,7 +3586,6 @@ impl State {
                          self.niri.cancel_mru();
                      }
  
@@ -1760,14 +1776,25 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
                      return;
                  }
              }
-@@ -2792,12 +2853,41 @@ impl State {
-                         make_binds_iter(&config, &mut self.niri.window_mru_ui, modifiers);
-                     find_configured_bind(bindings, mod_key, trigger, mods)
-                 }) {
+@@ -3520,7 +3606,6 @@ impl State {
+                 }
+                 .and_then(|trigger| self.find_pointer_bind(mod_key, trigger, mods))
+                 {
 -                    self.niri.suppressed_buttons.insert(button_code);
-                     self.handle_bind(bind.clone());
-                     return;
-                 };
+                     if should_record_release_bind(
+                         &bind,
+                         self.niri.is_locked(),
+@@ -3529,7 +3614,7 @@ impl State {
+                     ) {
+                         self.niri
+                             .pending_mouse_release_binds
+-                            .insert(button_code, bind.clone());
++                            .insert((device.clone(), button_code), bind.clone());
+                     }
+                     if bind.has_press() {
+                         self.handle_bind(bind.clone(), true, event.time());
+@@ -3538,6 +3623,36 @@ impl State {
+                 }
              }
  
 +            // Pickers consume a device-local press without creating an
@@ -1786,7 +1813,7 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
 +                    } else {
 +                        PickColorGrab::complete(self, location);
 +                    }
-+                    pointer.unset_grab(self, serial, event.time_msec());
++                    pointer.unset_grab(self, serial, event.time());
 +                    pointer.frame(self);
 +                    return;
 +                }
@@ -1803,7 +1830,7 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
              // We received an event for the regular pointer, so show it now.
              self.niri.pointer_visibility = PointerVisibility::Visible;
              self.niri.tablet_cursor_location = None;
-@@ -3043,6 +3133,9 @@ impl State {
+@@ -3787,6 +3902,9 @@ impl State {
              }
          }
  
@@ -1813,6 +1840,19 @@ index f1ad49320f0c69650fe3e10ae38e8f223442759e..90e9b33e2a87944ae9a9b151aa0680b2
          pointer.button(
              self,
              &ButtonEvent {
+@@ -3797,6 +3915,12 @@ impl State {
+             },
+         );
+         pointer.frame(self);
++
++        if let Some(owner) = released_owner {
++            if pointer.has_grab(owner) {
++                self.niri.pointer_buttons.grab_outlived(device, owner);
++            }
++        }
+     }
+ 
+     fn on_pointer_axis<I: InputBackend>(&mut self, event: I::PointerAxisEvent) {
 diff --git a/src/input/pick_color_grab.rs b/src/input/pick_color_grab.rs
 index 32132358c7d588b050ccc129730fcb8de16c0de0..d4d5e0524402abd864ff53c22a40559357b47802 100644
 --- a/src/input/pick_color_grab.rs
@@ -1919,11 +1959,240 @@ index 9c2615b4742e5ec26f11d21dc6c029ef341de602..e30758e0e39afa7f6efa736e7dedfbb7
      }
  
      fn axis(
+diff --git a/src/input/pointer_buttons.rs b/src/input/pointer_buttons.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8babc6664c993e9def3540152e836356bc82d2cf
+--- /dev/null
++++ b/src/input/pointer_buttons.rs
+@@ -0,0 +1,223 @@
++use std::collections::{HashMap, HashSet};
++use std::hash::Hash;
++
++use smithay::utils::Serial;
++
++/// A seat press may have several device owners, but Smithay receives one press
++/// and one final release. None identifies a consumed bind/picker press.
++#[derive(Debug)]
++pub struct PointerButtons<D> {
++    presses: HashMap<(D, u32), Option<Serial>>,
++    sent: HashSet<u32>,
++    outlived: Option<(D, Serial)>,
++}
++
++#[derive(Debug, PartialEq, Eq)]
++pub struct ReleasedButton {
++    pub button: u32,
++    pub serial: Serial,
++    pub sent: bool,
++}
++
++impl<D> Default for PointerButtons<D> {
++    fn default() -> Self {
++        Self {
++            presses: HashMap::new(),
++            sent: HashSet::new(),
++            outlived: None,
++        }
++    }
++}
++
++impl<D: Clone + Eq + Hash> PointerButtons<D> {
++    /// Reserve a physical press before evaluating compositor bindings. Duplicate
++    /// presses do not retrigger actions. A consumed press stays device-local.
++    pub fn press(&mut self, device: D, button: u32) -> bool {
++        if self.presses.contains_key(&(device.clone(), button)) {
++            return false;
++        }
++        self.presses.insert((device, button), None);
++        true
++    }
++
++    /// Join the current seat press or start one with this serial. Keeping the
++    /// original serial ties client-requested and compositor grabs to the same
++    /// live owner set, even after the first device releases or disappears.
++    pub fn forward(&mut self, device: &D, button: u32, serial: Serial) -> bool {
++        let existing = self
++            .presses
++            .iter()
++            .find_map(|((_, code), serial)| (*code == button).then_some(*serial).flatten());
++        *self.presses.get_mut(&(device.clone(), button)).unwrap() =
++            Some(existing.unwrap_or(serial));
++        existing.is_none()
++    }
++
++    pub fn sent(&mut self, button: u32) {
++        self.sent.insert(button);
++    }
++
++    pub fn release(&mut self, device: &D, button: u32) -> Option<ReleasedButton> {
++        let serial = self.presses.remove(&(device.clone(), button))??;
++        if self
++            .presses
++            .iter()
++            .any(|((_, code), press)| *code == button && press.is_some())
++        {
++            return None;
++        }
++        Some(ReleasedButton {
++            button,
++            serial,
++            sent: self.sent.remove(&button),
++        })
++    }
++
++    /// Remember a grab that stayed active past its owner's final release, for example because
++    /// another device still holds a button. Backends release held buttons before they remove a
++    /// device, so removal alone no longer finds this press.
++    pub fn grab_outlived(&mut self, device: D, serial: Serial) {
++        self.outlived = Some((device, serial));
++    }
++
++    pub fn take_outlived_grab(&mut self, device: &D) -> Option<Serial> {
++        self.outlived
++            .take_if(|(owner, _)| owner == device)
++            .map(|(_, serial)| serial)
++    }
++
++    /// Forget consumed presses whose releases will never arrive, so that the next press from the
++    /// same device is not mistaken for a duplicate. Presses held by the seat keep their owners.
++    pub fn clear_consumed(&mut self) {
++        self.presses.retain(|_, serial| serial.is_some());
++    }
++
++    pub fn remove_device(&mut self, device: &D) -> Vec<ReleasedButton> {
++        let mut buttons: Vec<_> = self
++            .presses
++            .keys()
++            .filter_map(|(owner, code)| (owner == device).then_some(*code))
++            .collect();
++        buttons.sort_unstable();
++        buttons
++            .into_iter()
++            .filter_map(|button| self.release(device, button))
++            .collect()
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const LEFT: u32 = 0x110;
++    const RIGHT: u32 = 0x111;
++
++    fn forwarded(ledger: &mut PointerButtons<u64>, device: u64, button: u32, serial: u32) {
++        assert!(ledger.press(device, button));
++        if ledger.forward(&device, button, Serial::from(serial)) {
++            ledger.sent(button);
++        }
++    }
++
++    #[test]
++    fn overlapping_same_button_has_one_press_and_one_final_release() {
++        let mut ledger = PointerButtons::default();
++        forwarded(&mut ledger, 1, LEFT, 10);
++        assert!(ledger.press(2, LEFT));
++        assert!(!ledger.forward(&2, LEFT, Serial::from(20)));
++        assert_eq!(ledger.release(&1, LEFT), None);
++        assert!(ledger.remove_device(&1).is_empty());
++        assert_eq!(
++            ledger.release(&2, LEFT),
++            Some(ReleasedButton {
++                button: LEFT,
++                serial: 10.into(),
++                sent: true
++            })
++        );
++        assert_eq!(ledger.release(&2, LEFT), None);
++    }
++
++    #[test]
++    fn removal_releases_only_buttons_without_surviving_owners() {
++        let mut ledger = PointerButtons::default();
++        forwarded(&mut ledger, 1, LEFT, 10);
++        forwarded(&mut ledger, 1, RIGHT, 11);
++        forwarded(&mut ledger, 2, RIGHT, 20);
++        assert!(ledger.remove_device(&3).is_empty());
++        assert_eq!(
++            ledger.remove_device(&1),
++            vec![ReleasedButton {
++                button: LEFT,
++                serial: 10.into(),
++                sent: true
++            }]
++        );
++        assert_eq!(
++            ledger.release(&2, RIGHT),
++            Some(ReleasedButton {
++                button: RIGHT,
++                serial: 11.into(),
++                sent: true
++            })
++        );
++    }
++
++    #[test]
++    fn suppressed_bind_is_not_an_owner_of_another_devices_press() {
++        let mut ledger = PointerButtons::default();
++        assert!(ledger.press(1, LEFT));
++        forwarded(&mut ledger, 2, LEFT, 20);
++        assert!(!ledger.press(1, LEFT));
++        assert_eq!(ledger.release(&1, LEFT), None);
++        assert_eq!(
++            ledger.release(&2, LEFT),
++            Some(ReleasedButton {
++                button: LEFT,
++                serial: 20.into(),
++                sent: true
++            })
++        );
++        assert!(ledger.press(1, LEFT));
++        assert!(ledger.remove_device(&1).is_empty());
++        forwarded(&mut ledger, 1, LEFT, 30);
++        assert_eq!(ledger.release(&1, LEFT).unwrap().serial, Serial::from(30));
++    }
++
++    #[test]
++    fn no_client_release_for_consumed_or_never_delivered_press() {
++        let mut ledger = PointerButtons::default();
++        assert!(ledger.press(1, LEFT));
++        assert_eq!(ledger.release(&2, LEFT), None);
++        assert_eq!(ledger.release(&1, LEFT), None);
++        assert!(ledger.press(1, RIGHT));
++        assert!(ledger.forward(&1, RIGHT, Serial::from(10)));
++        assert_eq!(
++            ledger.remove_device(&1),
++            vec![ReleasedButton {
++                button: RIGHT,
++                serial: 10.into(),
++                sent: false
++            }]
++        );
++    }
++
++    #[test]
++    fn recreated_resource_does_not_inherit_old_suppression_or_ownership() {
++        // Distinct resource generations may reuse the same advertised name or
++        // Wayland protocol object number. The key is the full resource identity.
++        let old = ("pointer", 1);
++        let fresh = ("pointer", 2);
++        let mut ledger = PointerButtons::default();
++        assert!(ledger.press(old, LEFT));
++        assert!(ledger.press(fresh, LEFT));
++        assert!(ledger.forward(&fresh, LEFT, Serial::from(20)));
++        ledger.sent(LEFT);
++        assert!(ledger.remove_device(&old).is_empty());
++        assert_eq!(
++            ledger.release(&fresh, LEFT).unwrap().serial,
++            Serial::from(20)
++        );
++    }
++}
 diff --git a/src/ipc/client.rs b/src/ipc/client.rs
-index 40a58efa19974cd65b9c8d55ae0281daf363d871..02929c75d4f6ddfa0db8f39a11050063345f0f12 100644
+index 10830c927f8105df8c608ce4fef9407d3ae3958f..4268ab8e497bdb0d2d15f4683f9a82ba738cb69b 100644
 --- a/src/ipc/client.rs
 +++ b/src/ipc/client.rs
-@@ -30,6 +30,8 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
+@@ -30,6 +30,8 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
      }
  
      let request = match &msg {
@@ -1932,7 +2201,7 @@ index 40a58efa19974cd65b9c8d55ae0281daf363d871..02929c75d4f6ddfa0db8f39a11050063
          Msg::Version => Request::Version,
          Msg::Outputs => Request::Outputs,
          Msg::FocusedWindow => Request::FocusedWindow,
-@@ -111,6 +113,10 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
+@@ -127,6 +129,10 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
      let response = reply.map_err(|err_msg| anyhow!(err_msg).context("niri returned an error"))?;
  
      match msg {
@@ -1944,10 +2213,10 @@ index 40a58efa19974cd65b9c8d55ae0281daf363d871..02929c75d4f6ddfa0db8f39a11050063
              bail!("unexpected response: expected an error, got {response:?}");
          }
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
-index db71da6dbdc27ba1fc474a57090a76ffff8ca8c7..1762b7c50a2ce9a4905ea865b3cc9f35f6a76aa4 100644
+index fa80d43301232f9ab7236c096f5f5b55dedf156c..af50d92d38a45d76c1d5c21f7cd821690bfe51fb 100644
 --- a/src/ipc/server.rs
 +++ b/src/ipc/server.rs
-@@ -272,6 +272,46 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
+@@ -275,6 +275,46 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
      let response = match request {
          Request::ReturnError => return Err(String::from("example compositor error")),
          Request::Version => Response::Version(version()),
@@ -1995,7 +2264,7 @@ index db71da6dbdc27ba1fc474a57090a76ffff8ca8c7..1762b7c50a2ce9a4905ea865b3cc9f35
              let ipc_outputs = ctx.ipc_outputs.lock().unwrap().clone();
              let outputs = ipc_outputs.values().cloned().map(|o| (o.name.clone(), o));
 diff --git a/src/layout/closing_window.rs b/src/layout/closing_window.rs
-index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef9090c933 100644
+index 368ae210d945a4dac8b8b35fe08448cacc46437d..b66d3aa0ab74f192e43d0d0ac906e06b567b0096 100644
 --- a/src/layout/closing_window.rs
 +++ b/src/layout/closing_window.rs
 @@ -1,3 +1,4 @@
@@ -2040,8 +2309,8 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
 +    },
 +}
  
--    /// Blocked-out contents of the window.
--    blocked_out_buffer: TextureBuffer<GlesTexture>,
+-    /// Blocked-out contents and their buffer offset, or `None` when hidden.
+-    blocked_out_buffer: Option<(TextureBuffer<GlesTexture>, Point<f64, Logical>)>,
 +#[derive(Debug)]
 +pub struct ClosingWindow {
 +    /// Dropped immediately on renderer loss; no old GL texture or program survives.
@@ -2049,7 +2318,7 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
  
      /// Where the window should be blocked out from.
      block_out_from: Option<BlockOutFrom>,
-@@ -61,6 +68,27 @@ pub struct ClosingWindow {
+@@ -58,6 +65,27 @@ pub struct ClosingWindow {
  
      /// Random seed for the shader.
      random_seed: f32,
@@ -2070,14 +2339,14 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
 +    /// can be used instead.
 +    buffer_with_blocked_out_bg: Option<TextureBuffer<GlesTexture>>,
 +
-+    /// Blocked-out contents of the window.
-+    blocked_out_buffer: TextureBuffer<GlesTexture>,
++    /// Blocked-out contents and their buffer offset, or `None` when hidden.
++    blocked_out_buffer: Option<(TextureBuffer<GlesTexture>, Point<f64, Logical>)>,
 +
 +    resize: Option<super::resize_close::ResizeClosing>,
  }
  
  niri_render_elements! {
-@@ -81,6 +109,21 @@ enum AnimationState {
+@@ -78,6 +106,21 @@ enum AnimationState {
  }
  
  impl AnimationState {
@@ -2099,7 +2368,7 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
      pub fn new(blocker: TransactionBlocker, anim: Animation) -> Self {
          if blocker.state() == BlockerState::Pending {
              Self::Waiting { blocker, anim }
-@@ -94,6 +137,7 @@ impl AnimationState {
+@@ -91,6 +134,7 @@ impl AnimationState {
  }
  
  impl ClosingWindow {
@@ -2107,7 +2376,7 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
      pub fn new<E: RenderElement<GlesRenderer>>(
          renderer: &mut GlesRenderer,
          snapshot: RenderSnapshot<E, E>,
-@@ -102,18 +146,23 @@ impl ClosingWindow {
+@@ -99,18 +143,23 @@ impl ClosingWindow {
          pos: Point<f64, Logical>,
          blocker: TransactionBlocker,
          anim: Animation,
@@ -2134,9 +2403,9 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
  
              let buffer = TextureBuffer::from_texture(
                  renderer,
-@@ -142,10 +191,14 @@ impl ClosingWindow {
-             render_to_texture(snapshot.blocked_out_contents)
-                 .context("error rendering blocked-out contents")?;
+@@ -141,10 +190,14 @@ impl ClosingWindow {
+             .transpose()
+             .context("error rendering blocked-out contents")?;
  
 +        let continuation_alpha = resize.as_ref().map_or(1., |resize| resize.alpha);
          Ok(Self {
@@ -2152,8 +2421,8 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
              block_out_from: snapshot.block_out_from,
              geo_size,
              pos,
-@@ -154,22 +207,32 @@ impl ClosingWindow {
-             blocked_out_buffer_offset,
+@@ -152,22 +205,32 @@ impl ClosingWindow {
+             buffer_with_blocked_out_bg_offset,
              anim_state: AnimationState::new(blocker, anim),
              random_seed: fastrand::f32(),
 +            continuation,
@@ -2194,18 +2463,19 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
          match &self.anim_state {
              AnimationState::Waiting { .. } => true,
              AnimationState::Animating(anim) => !anim.is_done(),
-@@ -181,19 +244,68 @@ impl ClosingWindow {
-         ctx: RenderCtx<GlesRenderer>,
+@@ -180,19 +243,68 @@ impl ClosingWindow {
          view_rect: Rectangle<f64, Logical>,
          scale: Scale<f64>,
--    ) -> ClosingWindowRenderElement {
-+    ) -> Option<ClosingWindowRenderElement> {
+     ) -> Option<ClosingWindowRenderElement> {
 +        // A frozen closing surface cannot be rebuilt after renderer loss. Never
 +        // reinterpret a texture or pinned program from the previous GL context.
 +        let mut resources = self.resources.borrow_mut();
 +        if self.context != ctx.renderer.context_id() {
 +            resources.take();
 +            self.renderer_lost.set(true);
++            return None;
++        }
++        if ctx.target.should_hide(self.block_out_from) {
 +            return None;
 +        }
 +        Shaders::collect_retired_resize(ctx.renderer);
@@ -2237,17 +2507,15 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
 +            None => None,
 +        };
          let (buffer, offset) = if ctx.target.should_block_out(self.block_out_from) {
--            (&self.blocked_out_buffer, self.blocked_out_buffer_offset)
+-            let (buffer, offset) = self.blocked_out_buffer.as_ref()?;
++            let (buffer, offset) = resources.blocked_out_buffer.as_ref()?;
+             (buffer, *offset)
 -        } else if ctx.target != RenderTarget::Output && self.buffer_with_blocked_out_bg.is_some() {
-             (
--                self.buffer_with_blocked_out_bg.as_ref().unwrap(),
-+                &resources.blocked_out_buffer,
-+                self.blocked_out_buffer_offset,
-+            )
 +        } else if ctx.target != RenderTarget::Output
 +            && resources.buffer_with_blocked_out_bg.is_some()
 +        {
-+            (
+             (
+-                self.buffer_with_blocked_out_bg.as_ref().unwrap(),
 +                resources.buffer_with_blocked_out_bg.as_ref().unwrap(),
                  self.buffer_with_blocked_out_bg_offset,
              )
@@ -2268,13 +2536,7 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
              AnimationState::Waiting { .. } => {
                  let elem = TextureRenderElement::from_texture_buffer(
                      buffer.clone(),
-@@ -215,66 +327,119 @@ impl ClosingWindow {
-                     Relocate::Relative,
-                 );
- 
--                return elem.into();
-+                return Some(elem.into());
-             }
+@@ -219,61 +331,114 @@ impl ClosingWindow {
              AnimationState::Animating(anim) => anim,
          };
  
@@ -2355,7 +2617,7 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
              let geo_to_tex =
                  Mat3::from_translation(-tex_loc / tex_size) * Mat3::from_scale(geo_size / tex_size);
  
--            return ShaderRenderElement::new(
+-            let elem = ShaderRenderElement::new(
 -                ProgramType::Close,
 -                view_rect.size,
 -                None,
@@ -2372,8 +2634,8 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
 -                HashMap::from([(String::from("niri_tex"), buffer.texture().clone())]),
 -                Kind::Unspecified,
 -            )
--            .with_location(Point::from((0., 0.)))
--            .into();
+-            .with_location(Point::from((0., 0.)));
+-            return Some(elem.into());
 +            let mut uniforms = vec![
 +                mat3_uniform("niri_input_to_geo", input_to_geo),
 +                Uniform::new("niri_geo_size", geo_size.to_array()),
@@ -2418,7 +2680,7 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
              None,
              None,
              Kind::Unspecified,
-@@ -282,14 +447,18 @@ impl ClosingWindow {
+@@ -281,14 +446,18 @@ impl ClosingWindow {
  
          let elem = PrimaryGpuTextureRenderElement(elem);
  
@@ -2440,14 +2702,10 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
          location.x -= view_rect.loc.x;
          let elem = RelocateRenderElement::from_element(
              elem,
-@@ -297,6 +466,33 @@ impl ClosingWindow {
-             Relocate::Relative,
-         );
- 
--        elem.into()
-+        Some(elem.into())
-+    }
-+}
+@@ -299,3 +468,30 @@ impl ClosingWindow {
+         Some(elem.into())
+     }
+ }
 +
 +#[cfg(test)]
 +mod resize_close_tests {
@@ -2473,13 +2731,13 @@ index ca28f5982fd9fecdd2d6a87194e948579dacc8ed..55e8f3135445141713cca008cfbaaaef
 +        clock.set_unadjusted(Duration::from_millis(500));
 +        assert_eq!(close.progress(), 0.25);
 +        assert_eq!(phase.clamped_value(), 0.5);
-     }
- }
++    }
++}
 diff --git a/src/layout/floating.rs b/src/layout/floating.rs
-index d102f40d2a98c26f406548e57ba310ff01b0cc6f..a5faf396f95a9ae73d26f6d9056228a69b4b2010 100644
+index db2193a49596a0e3a8d64d7868acb27f700cb8f9..3c05df0cf128e96a3616dd01769313318584fea9 100644
 --- a/src/layout/floating.rs
 +++ b/src/layout/floating.rs
-@@ -237,6 +237,8 @@ impl<W: LayoutElement> FloatingSpace<W> {
+@@ -238,6 +238,8 @@ impl<W: LayoutElement> FloatingSpace<W> {
          self.view_size = view_size;
          self.working_area = working_area;
          self.scale = scale;
@@ -2488,7 +2746,7 @@ index d102f40d2a98c26f406548e57ba310ff01b0cc6f..a5faf396f95a9ae73d26f6d9056228a6
          self.options = options;
      }
  
-@@ -615,7 +617,15 @@ impl<W: LayoutElement> FloatingSpace<W> {
+@@ -625,7 +627,15 @@ impl<W: LayoutElement> FloatingSpace<W> {
  
          let scale = Scale::from(self.scale);
          let res = ClosingWindow::new(
@@ -2505,20 +2763,8 @@ index d102f40d2a98c26f406548e57ba310ff01b0cc6f..a5faf396f95a9ae73d26f6d9056228a6
          );
          match res {
              Ok(closing) => {
-@@ -1069,8 +1079,9 @@ impl<W: LayoutElement> FloatingSpace<W> {
-         //
-         // FIXME: I guess this should rather preserve the stacking order when the window is closed.
-         for closing in self.closing_windows.iter().rev() {
--            let elem = closing.render(ctx.as_gles(), view_rect, scale);
--            push(elem.into());
-+            if let Some(elem) = closing.render(ctx.as_gles(), view_rect, scale) {
-+                push(elem.into());
-+            }
-         }
- 
-         let active = self.active_window_id.clone();
 diff --git a/src/layout/focus_ring.rs b/src/layout/focus_ring.rs
-index b53a5df8b99dde400a3c9adee1f78856444ce15b..07c8eeae16cb8ca24943ce274c474a1c911828ea 100644
+index 3d599e07db1cbb7fd1951a69e542a8a25c458fbc..c01780abc6e9f371d7d8f1f631fd86ccb68e6860 100644
 --- a/src/layout/focus_ring.rs
 +++ b/src/layout/focus_ring.rs
 @@ -9,7 +9,7 @@ use crate::render_helpers::border::BorderRenderElement;
@@ -2552,7 +2798,7 @@ index b53a5df8b99dde400a3c9adee1f78856444ce15b..07c8eeae16cb8ca24943ce274c474a1c
          }
      }
  
-@@ -66,6 +74,7 @@ impl FocusRing {
+@@ -65,6 +73,7 @@ impl FocusRing {
          scale: f64,
          alpha: f32,
      ) {
@@ -2560,7 +2806,7 @@ index b53a5df8b99dde400a3c9adee1f78856444ce15b..07c8eeae16cb8ca24943ce274c474a1c
          let width = self.config.width;
          self.full_size = win_size + Size::from((width, width)).upscale(2.);
          self.is_border = is_border;
-@@ -274,3 +283,40 @@ impl FocusRing {
+@@ -273,3 +282,40 @@ impl FocusRing {
          &self.config
      }
  }
@@ -2602,7 +2848,7 @@ index b53a5df8b99dde400a3c9adee1f78856444ce15b..07c8eeae16cb8ca24943ce274c474a1c
 +    }
 +}
 diff --git a/src/layout/mod.rs b/src/layout/mod.rs
-index 5c4dd639e416e169469c223a078c942f828f3aec..fe8510114958a11c795f34cb35326e1504c33eb1 100644
+index 52b9089e6f7dd38c6aec8c8b49d3b9de354a3d66..d5e7c6a98e5a2702675ade6b2db44c1dd6d449c6 100644
 --- a/src/layout/mod.rs
 +++ b/src/layout/mod.rs
 @@ -76,6 +76,7 @@ use crate::utils::{
@@ -2613,7 +2859,7 @@ index 5c4dd639e416e169469c223a078c942f828f3aec..fe8510114958a11c795f34cb35326e15
  pub mod floating;
  pub mod focus_ring;
  pub mod insert_hint_element;
-@@ -3155,7 +3156,7 @@ impl<W: LayoutElement> Layout<W> {
+@@ -3316,7 +3317,7 @@ impl<W: LayoutElement> Layout<W> {
                      move_.tile.animate_alpha(
                          INTERACTIVE_MOVE_ALPHA,
                          1.,
@@ -2622,7 +2868,7 @@ index 5c4dd639e416e169469c223a078c942f828f3aec..fe8510114958a11c795f34cb35326e15
                      );
  
                      // Unlock the view on the workspaces.
-@@ -3167,7 +3168,7 @@ impl<W: LayoutElement> Layout<W> {
+@@ -3328,7 +3329,7 @@ impl<W: LayoutElement> Layout<W> {
                      move_.tile.animate_alpha(
                          1.,
                          INTERACTIVE_MOVE_ALPHA,
@@ -2631,7 +2877,7 @@ index 5c4dd639e416e169469c223a078c942f828f3aec..fe8510114958a11c795f34cb35326e15
                      );
                      move_.tile.hold_alpha_animation_after_done();
                  }
-@@ -3994,7 +3995,7 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4185,7 +4186,7 @@ impl<W: LayoutElement> Layout<W> {
                      tile.animate_alpha(
                          1.,
                          INTERACTIVE_MOVE_ALPHA,
@@ -2640,7 +2886,7 @@ index 5c4dd639e416e169469c223a078c942f828f3aec..fe8510114958a11c795f34cb35326e15
                      );
                      tile.hold_alpha_animation_after_done();
                  }
-@@ -4146,7 +4147,7 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4337,7 +4338,7 @@ impl<W: LayoutElement> Layout<W> {
              move_.tile.animate_alpha(
                  INTERACTIVE_MOVE_ALPHA,
                  1.,
@@ -2649,6 +2895,28 @@ index 5c4dd639e416e169469c223a078c942f828f3aec..fe8510114958a11c795f34cb35326e15
              );
          }
  
+diff --git a/src/layout/monitor.rs b/src/layout/monitor.rs
+index 0a5a05c3cef5a76c4aa88a659b971a3e27b056ef..81849a92f42c066f022b4f55fc42b065e0fda4aa 100644
+--- a/src/layout/monitor.rs
++++ b/src/layout/monitor.rs
+@@ -876,7 +876,7 @@ impl<W: LayoutElement> Monitor<W> {
+         let config = if activate {
+             self.options.animations.workspace_switch.0
+         } else {
+-            self.options.animations.window_movement.0
++            self.options.animations.window_movement.anim
+         };
+ 
+         self.add_tile(
+@@ -969,7 +969,7 @@ impl<W: LayoutElement> Monitor<W> {
+         let config = if activate {
+             self.options.animations.workspace_switch.0
+         } else {
+-            self.options.animations.window_movement.0
++            self.options.animations.window_movement.anim
+         };
+ 
+         let new_id = self.workspaces[new_idx].id();
 diff --git a/src/layout/opening_window.rs b/src/layout/opening_window.rs
 index 5ba97a3598ec7dcb7e5797d5e764298be28ec4d7..6877db315a48a588eb3b14f1d3c1f9d22b3f3f78 100644
 --- a/src/layout/opening_window.rs
@@ -2667,22 +2935,366 @@ index 5ba97a3598ec7dcb7e5797d5e764298be28ec4d7..6877db315a48a588eb3b14f1d3c1f9d2
      pub fn is_done(&self) -> bool {
          self.anim.is_done()
      }
+diff --git a/src/layout/resize_close.rs b/src/layout/resize_close.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..314b6e4790dde8c7d954f3baa30f0924778c0be1
+--- /dev/null
++++ b/src/layout/resize_close.rs
+@@ -0,0 +1,334 @@
++//! Frozen, target-separated material for resize-to-close handoff.
++use std::cell::RefCell;
++
++use anyhow::Context as _;
++use smithay::backend::allocator::Fourcc;
++use smithay::backend::renderer::element::{Element as _, Kind};
++use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
++use smithay::backend::renderer::{ContextId, Renderer as _};
++use smithay::utils::{Logical, Point, Rectangle, Scale, Size, Transform};
++
++use super::focus_ring::FocusRing;
++use super::shadow::Shadow;
++use super::tile::TileRenderElement;
++use crate::animation::SizeAnimation;
++use crate::render_helpers::offscreen::OffscreenBuffer;
++use crate::render_helpers::resize::FrozenResizeMaterial;
++use crate::render_helpers::texture::{TextureBuffer, TextureRenderElement};
++use crate::render_helpers::{render_to_encompassing_texture, RenderTarget};
++
++/// Commit only a complete target set. On any allocation/render error, Rust drops
++/// every earlier target and the caller keeps its separately protected snapshot.
++pub(super) fn capture_targets<T, E>(
++    mut capture: impl FnMut(RenderTarget) -> Result<T, E>,
++) -> Result<[T; 3], E> {
++    Ok([
++        capture(RenderTarget::Output)?,
++        capture(RenderTarget::Screencast)?,
++        capture(RenderTarget::ScreenCapture)?,
++    ])
++}
++
++#[derive(Debug)]
++struct Plane {
++    buffer: TextureBuffer<GlesTexture>,
++    offset: Point<f64, Logical>,
++}
++
++impl Plane {
++    fn capture(
++        renderer: &mut GlesRenderer,
++        scale: Scale<f64>,
++        elements: Vec<TileRenderElement<GlesRenderer>>,
++    ) -> anyhow::Result<Option<Self>> {
++        if elements.is_empty() {
++            return Ok(None);
++        }
++        let result = render_to_encompassing_texture(
++            renderer,
++            scale,
++            Transform::Normal,
++            Fourcc::Abgr8888,
++            &elements,
++        );
++        // Neutralize offscreen binding before the caller rebinds its EGL surface,
++        // including the allocation/render failure path.
++        renderer.with_context(|gl| unsafe {
++            gl.BindFramebuffer(smithay::backend::renderer::gles::ffi::FRAMEBUFFER, 0);
++        })?;
++        let (texture, _, geo) = result.context("freezing resize decoration plane")?;
++        Ok(Some(Self {
++            buffer: TextureBuffer::from_texture(
++                renderer,
++                texture,
++                scale,
++                Transform::Normal,
++                Vec::new(),
++            ),
++            offset: geo.loc.to_f64().to_logical(scale),
++        }))
++    }
++
++    fn render(
++        &self,
++        offset: Point<f64, Logical>,
++        ratio: Size<f64, Logical>,
++    ) -> TextureRenderElement<GlesTexture> {
++        let location = Point::new(self.offset.x * ratio.w, self.offset.y * ratio.h) + offset;
++        let size = self.buffer.logical_size();
++        TextureRenderElement::from_texture_buffer(
++            self.buffer.clone(),
++            location,
++            1.,
++            Some(Rectangle::from_size(size)),
++            Some(Size::new(size.w * ratio.w, size.h * ratio.h)),
++            Kind::Unspecified,
++        )
++    }
++}
++
++#[derive(Debug)]
++pub struct ResizeClosingTarget {
++    material: FrozenResizeMaterial,
++    front: Option<Plane>,
++    back: Option<Plane>,
++    composite: OffscreenBuffer,
++}
++
++impl ResizeClosingTarget {
++    pub fn capture(
++        renderer: &mut GlesRenderer,
++        scale: Scale<f64>,
++        elements: Vec<TileRenderElement<GlesRenderer>>,
++    ) -> anyhow::Result<Self> {
++        let mut front = Vec::new();
++        let mut back = Vec::new();
++        let mut material = None;
++        for element in elements {
++            match element {
++                TileRenderElement::Resize(element) => {
++                    anyhow::ensure!(material.is_none(), "multiple resize materials in tile");
++                    material = element.into_frozen();
++                    anyhow::ensure!(
++                        material.is_some(),
++                        "resize material has no retained program"
++                    );
++                }
++                element if material.is_none() => front.push(element),
++                element => back.push(element),
++            }
++        }
++        let material = material.context("resize material unavailable")?;
++        Ok(Self {
++            material,
++            front: Plane::capture(renderer, scale, front)?,
++            back: Plane::capture(renderer, scale, back)?,
++            composite: OffscreenBuffer::default(),
++        })
++    }
++}
++
++/// All three targets must freeze successfully before this continuation is used.
++/// Failure retains the ordinary protected snapshot; targets never borrow Output.
++#[derive(Debug)]
++pub struct ResizeClosing {
++    targets: [ResizeClosingTarget; 3],
++    context: ContextId<GlesTexture>,
++    capture_scale: Scale<f64>,
++    window: SizeAnimation,
++    tile: SizeAnimation,
++    original_tile_size: Size<f64, Logical>,
++    original_window_location: Point<f64, Logical>,
++    border: RefCell<FocusRing>,
++    shadow: RefCell<Shadow>,
++    border_width: Option<f64>,
++    shadow_visible: bool,
++    bob_offset: Point<f64, Logical>,
++    pub alpha: f32,
++}
++
++impl ResizeClosing {
++    #[allow(clippy::too_many_arguments)]
++    pub(crate) fn new(
++        renderer: &mut GlesRenderer,
++        targets: [ResizeClosingTarget; 3],
++        capture_scale: Scale<f64>,
++        window: SizeAnimation,
++        tile: SizeAnimation,
++        original_tile_size: Size<f64, Logical>,
++        original_window_location: Point<f64, Logical>,
++        border: FocusRing,
++        shadow: Shadow,
++        border_width: Option<f64>,
++        shadow_visible: bool,
++        bob_offset: Point<f64, Logical>,
++        alpha: f32,
++    ) -> Self {
++        Self {
++            targets,
++            context: renderer.context_id(),
++            capture_scale,
++            window,
++            tile,
++            original_tile_size,
++            original_window_location,
++            border: RefCell::new(border),
++            shadow: RefCell::new(shadow),
++            border_width,
++            shadow_visible,
++            bob_offset,
++            alpha,
++        }
++    }
++
++    pub fn matches_scale(&self, scale: Scale<f64>) -> bool {
++        self.capture_scale == scale
++    }
++
++    pub fn render(
++        &self,
++        renderer: &mut GlesRenderer,
++        target: RenderTarget,
++        scale: Scale<f64>,
++    ) -> anyhow::Result<(
++        TextureBuffer<GlesTexture>,
++        Point<f64, Logical>,
++        Size<f64, Logical>,
++    )> {
++        anyhow::ensure!(
++            self.context == renderer.context_id(),
++            "resize closing renderer was replaced"
++        );
++        let target = &self.targets[target as usize];
++        let window_size = self
++            .window
++            .value()
++            .to_physical_precise_round(scale)
++            .to_logical(scale);
++        let tile_size = self
++            .tile
++            .value()
++            .to_physical_precise_round(scale)
++            .to_logical(scale);
++        let window_location = Point::new(
++            (tile_size.w - window_size.w) / 2.,
++            (tile_size.h - window_size.h) / 2.,
++        )
++        .to_physical_precise_round(scale)
++        .to_logical(scale);
++        let mut elements: Vec<TileRenderElement<GlesRenderer>> = Vec::new();
++        if let Some(front) = &target.front {
++            elements.push(
++                crate::render_helpers::primary_gpu_texture::PrimaryGpuTextureRenderElement(
++                    front.render(
++                        window_location - self.original_window_location,
++                        Size::new(1., 1.),
++                    ),
++                )
++                .into(),
++            );
++        }
++        let material =
++            target
++                .material
++                .render(window_size, window_location + self.bob_offset, scale);
++        elements.push(material.into());
++        if let Some(width) = self.border_width {
++            let mut border = self.border.borrow_mut();
++            border.resize_frozen(
++                Size::new(
++                    (tile_size.w - 2. * width).max(0.),
++                    (tile_size.h - 2. * width).max(0.),
++                ),
++                scale.x,
++            );
++            border.render(
++                renderer,
++                self.bob_offset + Point::new(width, width),
++                &mut |elem| elements.push(elem.into()),
++            );
++        }
++        if self.shadow_visible {
++            let mut shadow = self.shadow.borrow_mut();
++            shadow.resize_frozen(tile_size, scale.x);
++            shadow.render(renderer, self.bob_offset, &mut |elem| {
++                elements.push(elem.into())
++            });
++        }
++        if let Some(back) = &target.back {
++            let ratio = Size::new(
++                tile_size.w / self.original_tile_size.w,
++                tile_size.h / self.original_tile_size.h,
++            );
++            elements.push(
++                crate::render_helpers::primary_gpu_texture::PrimaryGpuTextureRenderElement(
++                    back.render(Point::new(0., 0.), ratio),
++                )
++                .into(),
++            );
++        }
++        let result = target.composite.render(renderer, scale, &elements);
++        renderer.with_context(|gl| unsafe {
++            gl.BindFramebuffer(smithay::backend::renderer::gles::ffi::FRAMEBUFFER, 0);
++        })?;
++        let (element, _, _) = result?;
++        let offset = element.geometry(scale).loc.to_f64().to_logical(scale);
++        let texture = TextureBuffer::from_texture(
++            renderer,
++            element.texture().clone(),
++            scale,
++            Transform::Normal,
++            Vec::new(),
++        );
++        Ok((texture, offset, tile_size))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::cell::Cell;
++    use std::rc::Rc;
++
++    #[test]
++    fn freezing_is_atomic_for_each_target_failure() {
++        struct Allocation(Rc<Cell<usize>>);
++        impl Drop for Allocation {
++            fn drop(&mut self) {
++                self.0.set(self.0.get() - 1);
++            }
++        }
++        for failure in 0..3 {
++            let live = Rc::new(Cell::new(0));
++            let mut visited = Vec::new();
++            let result = capture_targets(|target| {
++                visited.push(target);
++                if target as usize == failure {
++                    return Err(());
++                }
++                live.set(live.get() + 1);
++                Ok(Allocation(live.clone()))
++            });
++            assert!(result.is_err());
++            assert_eq!(live.get(), 0, "partial GPU ownership must be released");
++            assert_eq!(
++                visited.len(),
++                failure + 1,
++                "never substitute a different target"
++            );
++        }
++    }
++
++    #[test]
++    fn freezing_keeps_three_independent_target_slots() {
++        let targets: [RenderTarget; 3] = capture_targets(|target| Ok::<_, ()>(target)).unwrap();
++        assert_eq!(
++            targets,
++            [
++                RenderTarget::Output,
++                RenderTarget::Screencast,
++                RenderTarget::ScreenCapture
++            ]
++        );
++    }
++}
 diff --git a/src/layout/scrolling.rs b/src/layout/scrolling.rs
-index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e31813c3640e3 100644
+index 045722b519aa6fb4ef151193e548bf29534b54c7..9e85c3cad2c7c918f557a0c9923d76f364aaab69 100644
 --- a/src/layout/scrolling.rs
 +++ b/src/layout/scrolling.rs
-@@ -16,7 +16,7 @@ use super::tab_indicator::{TabIndicator, TabIndicatorRenderElement, TabInfo};
+@@ -16,10 +16,11 @@ use super::tab_indicator::{TabIndicator, TabIndicatorRenderElement, TabInfo};
  use super::tile::{Tile, TileRenderElement, TileRenderSnapshot};
  use super::workspace::{InteractiveResize, ResolvedSize};
  use super::{ConfigureIntent, HitType, InteractiveResizeData, LayoutElement, Options, RemovedTile};
 -use crate::animation::{Animation, Clock};
 +use crate::animation::{Animation, Clock, MoveAnimation, ResizePath};
  use crate::input::swipe_tracker::SwipeTracker;
- use crate::layout::SizingMode;
+ use crate::layout::{RenderLayer, SizingMode};
  use crate::niri_render_elements;
-@@ -195,6 +195,9 @@ pub struct Column<W: LayoutElement> {
-     /// Animation of the render offset during window swapping.
-     move_animation: Option<MoveAnimation>,
++use crate::render_helpers::movement::MovementState;
+ use crate::render_helpers::renderer::NiriRenderer;
+ use crate::render_helpers::xray::XrayPos;
+ use crate::render_helpers::RenderCtx;
+@@ -218,6 +219,9 @@ pub struct Column<W: LayoutElement> {
+     /// Animation of a column visually moving vertically.
+     move_y_animation: Option<MoveAnimation>,
  
 +    /// Shared visible maximum of independently resizing tiles in this column.
 +    resize_width: Option<ResizePath>,
@@ -2690,7 +3302,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
      /// Latest known view size for this column's workspace.
      view_size: Size<f64, Logical>,
  
-@@ -276,12 +279,6 @@ pub enum ScrollDirection {
+@@ -302,16 +306,6 @@ pub enum ScrollDirection {
      Right,
  }
  
@@ -2698,12 +3310,16 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
 -struct MoveAnimation {
 -    anim: Animation,
 -    from: f64,
+-    /// Whether this animation is for moving the tile between workspaces.
+-    ///
+-    /// Controls whether the tile is rendered uncropped and above others.
+-    is_between_workspaces: bool,
 -}
 -
  impl<W: LayoutElement> ScrollingSpace<W> {
      pub fn new(
          view_size: Size<f64, Logical>,
-@@ -328,6 +325,8 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -358,6 +352,8 @@ impl<W: LayoutElement> ScrollingSpace<W> {
          self.working_area = working_area;
          self.parent_area = parent_area;
          self.scale = scale;
@@ -2712,7 +3328,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
          self.options = options;
  
          // Apply always-center and such right away.
-@@ -920,11 +919,11 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -955,11 +951,11 @@ impl<W: LayoutElement> ScrollingSpace<W> {
              if target_column.active_tile_idx == tile_idx {
                  // Fade out the previously active tile.
                  let tile = &mut target_column.tiles[prev_active_tile_idx];
@@ -2726,7 +3342,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
              }
          }
  
-@@ -993,7 +992,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1029,7 +1025,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
  
          // Animate movement of other columns.
          let offset = self.column_x(idx + 1) - self.column_x(idx);
@@ -2734,8 +3350,8 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
 +        let config = anim_config.unwrap_or(self.options.animations.window_movement.anim);
          if self.active_column_idx <= idx {
              for col in &mut self.columns[idx + 1..] {
-                 col.animate_move_from_with_config(-offset, config);
-@@ -1070,7 +1069,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+                 col.animate_move_x_from_with_config(-offset, config);
+@@ -1092,7 +1088,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
          let column = &mut self.columns[column_idx];
          let prev_width = self.data[column_idx].width;
  
@@ -2744,7 +3360,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
  
          // Animate movement of other tiles.
          // FIXME: tiles can move by X too, in a centered or resizing layout with one window smaller
-@@ -1165,7 +1164,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1195,7 +1191,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
          anim_config: Option<niri_config::Animation>,
      ) -> Column<W> {
          // Animate movement of the other columns.
@@ -2753,7 +3369,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
          let offset = self.column_x(column_idx + 1) - self.column_x(column_idx);
          if self.active_column_idx <= column_idx {
              for col in &mut self.columns[column_idx + 1..] {
-@@ -1279,7 +1278,24 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1309,7 +1305,24 @@ impl<W: LayoutElement> ScrollingSpace<W> {
  
          // Move other columns in tandem with resizing.
          let ongoing_resize_anim = column.tiles[tile_idx].resize_animation().is_some();
@@ -2779,7 +3395,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
              if self.active_column_idx <= col_idx {
                  for col in &mut self.columns[col_idx + 1..] {
                      // If there's a resize animation on the tile (that may have just started in
-@@ -1530,7 +1546,15 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1560,7 +1573,15 @@ impl<W: LayoutElement> ScrollingSpace<W> {
  
          let scale = Scale::from(self.scale);
          let res = ClosingWindow::new(
@@ -2796,19 +3412,16 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
          );
          match res {
              Ok(closing) => {
-@@ -1711,7 +1735,10 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1741,7 +1762,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
              }
          }
  
--        self.activate_column_with_anim_config(new_idx, self.options.animations.window_movement.0);
-+        self.activate_column_with_anim_config(
-+            new_idx,
-+            self.options.animations.window_movement.anim,
-+        );
-     }
- 
-     pub fn move_left(&mut self) -> bool {
-@@ -1825,7 +1852,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+-        let config = self.options.animations.window_movement.0;
++        let config = self.options.animations.window_movement.anim;
+         if focus {
+             self.activate_column_with_anim_config(new_idx, config);
+         } else {
+@@ -1869,7 +1890,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
                  source_col_idx,
                  0,
                  Transaction::new(),
@@ -2817,7 +3430,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
              );
              self.add_tile_to_column(target_column_idx, None, tile, source_tile_was_active);
  
-@@ -1851,7 +1878,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1895,7 +1916,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
                  source_tile_was_active,
                  removed.width,
                  removed.is_full_width,
@@ -2826,7 +3439,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
              );
  
              if source_tile_was_active {
-@@ -1921,7 +1948,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1965,7 +1986,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
                  source_col_idx,
                  0,
                  Transaction::new(),
@@ -2835,7 +3448,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
              );
              self.add_tile_to_column(target_column_idx, None, tile, source_tile_was_active);
  
-@@ -1945,7 +1972,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1989,7 +2010,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
                  source_tile_was_active,
                  removed.width,
                  removed.is_full_width,
@@ -2844,7 +3457,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
              );
  
              offset.x += if self.active_column_idx <= target_column_idx {
-@@ -2019,7 +2046,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -2062,7 +2083,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
              false,
              removed.width,
              removed.is_full_width,
@@ -2853,19 +3466,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
          );
  
          offset.x += cur_x - self.column_x(target_col_idx);
-@@ -2910,8 +2937,9 @@ impl<W: LayoutElement> ScrollingSpace<W> {
-         // Draw the closing windows on top of the other windows.
-         let view_rect = Rectangle::new(Point::from((self.view_pos(), 0.)), self.view_size);
-         for closing in self.closing_windows.iter().rev() {
--            let elem = closing.render(ctx.as_gles(), view_rect, scale);
--            push(elem.into());
-+            if let Some(elem) = closing.render(ctx.as_gles(), view_rect, scale) {
-+                push(elem.into());
-+            }
-         }
- 
-         if self.columns.is_empty() {
-@@ -2957,9 +2985,24 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -3070,9 +3091,14 @@ impl<W: LayoutElement> ScrollingSpace<W> {
                  }
  
                  let xray_pos = xray_pos.offset(tile_pos);
@@ -2877,31 +3478,21 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
 +                    tile_pos,
 +                    xray_pos,
 +                    focus_ring,
-+                    col.move_animation.as_ref().map(|m| {
-+                        crate::render_helpers::movement::MovementState::from_animation(
-+                            &m.render_animation(),
-+                            Point::from((-m.distance(), 0.)),
-+                            self.clock.now(),
-+                        )
-+                        .with_layout(
-+                            Point::from((-m.offset(), 0.)),
-+                            Point::from((m.velocity(), 0.)),
-+                        )
-+                    }),
++                    col.movement_state(),
 +                    &mut |elem| push(elem.into()),
 +                );
              }
          }
      }
-@@ -3971,6 +4014,7 @@ impl<W: LayoutElement> Column<W> {
-             display_mode,
+@@ -4061,6 +4087,7 @@ impl<W: LayoutElement> Column<W> {
              tab_indicator: TabIndicator::new(options.layout.tab_indicator),
-             move_animation: None,
+             move_x_animation: None,
+             move_y_animation: None,
 +            resize_width: None,
              view_size,
              working_area,
              parent_area,
-@@ -3997,7 +4041,7 @@ impl<W: LayoutElement> Column<W> {
+@@ -4088,7 +4115,7 @@ impl<W: LayoutElement> Column<W> {
              // Usually new columns are created together with window movement actions. For new
              // windows, we handle that in start_open_animation().
              rv.tab_indicator
@@ -2910,52 +3501,107 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
          }
  
          rv
-@@ -4073,7 +4117,7 @@ impl<W: LayoutElement> Column<W> {
+@@ -4168,12 +4195,12 @@ impl<W: LayoutElement> Column<W> {
  
      pub fn advance_animations(&mut self) {
-         if let Some(move_) = &mut self.move_animation {
+         if let Some(move_) = &mut self.move_x_animation {
 -            if move_.anim.is_done() {
 +            if move_.is_done() {
-                 self.move_animation = None;
+                 self.move_x_animation = None;
              }
          }
-@@ -4157,16 +4201,20 @@ impl<W: LayoutElement> Column<W> {
+         if let Some(move_) = &mut self.move_y_animation {
+-            if move_.anim.is_done() {
++            if move_.is_done() {
+                 self.move_y_animation = None;
+             }
+         }
+@@ -4287,17 +4314,48 @@ impl<W: LayoutElement> Column<W> {
          let mut offset = Point::from((0., 0.));
  
-         if let Some(move_) = &self.move_animation {
+         if let Some(move_) = &self.move_x_animation {
 -            offset.x += move_.from * move_.anim.value();
 +            offset.x += move_.offset();
+         }
+         if let Some(move_) = &self.move_y_animation {
+-            offset.y += move_.from * move_.anim.value();
++            offset.y += move_.offset();
          }
  
          offset
      }
  
-+    fn follow_resize_x(&mut self, path: ResizePath, factor: f64, delta: f64) {
-+        MoveAnimation::follow_resize(&mut self.move_animation, path, factor, delta);
++    /// Combined shader motion of the column itself, including moves between workspaces.
++    fn movement_state(&self) -> Option<MovementState> {
++        let state = |movement: &MoveAnimation, axis: Point<f64, Logical>| {
++            MovementState::from_animation(
++                &movement.render_animation(),
++                axis.upscale(-movement.distance()),
++                self.clock.now(),
++            )
++            .with_layout(
++                axis.upscale(-movement.offset()),
++                axis.upscale(movement.velocity()),
++            )
++        };
++        let x = self
++            .move_x_animation
++            .as_ref()
++            .map(|movement| state(movement, Point::from((1., 0.))));
++        let y = self
++            .move_y_animation
++            .as_ref()
++            .map(|movement| state(movement, Point::from((0., 1.))));
++        match (x, y) {
++            (Some(x), Some(y)) => Some(x.combined(y)),
++            (x, y) => x.or(y),
++        }
 +    }
 +
-     pub fn animate_move_from(&mut self, from_x_offset: f64) {
-         self.animate_move_from_with_config(
++    fn follow_resize_x(&mut self, path: ResizePath, factor: f64, delta: f64) {
++        MoveAnimation::follow_resize(&mut self.move_x_animation, path, factor, delta);
++    }
++
+     pub fn animate_move_from(&mut self, from: Point<f64, Logical>) {
+-        self.animate_move_from_with_config(from, self.options.animations.window_movement.0);
++        self.animate_move_from_with_config(from, self.options.animations.window_movement.anim);
+     }
+ 
+     pub fn animate_move_from_with_config(
+@@ -4312,7 +4370,7 @@ impl<W: LayoutElement> Column<W> {
+     pub fn animate_move_x_from(&mut self, from_x_offset: f64) {
+         self.animate_move_x_from_with_config(
              from_x_offset,
 -            self.options.animations.window_movement.0,
 +            self.options.animations.window_movement.anim,
          );
      }
  
-@@ -4178,23 +4226,43 @@ impl<W: LayoutElement> Column<W> {
-         let current_offset = self
-             .move_animation
-             .as_ref()
--            .map_or(0., |move_| move_.from * move_.anim.value());
+@@ -4321,23 +4379,52 @@ impl<W: LayoutElement> Column<W> {
+         from_x_offset: f64,
+         config: niri_config::Animation,
+     ) {
+-        let (current_offset, current_between) =
+-            self.move_x_animation.as_ref().map_or((0., false), |move_| {
+-                (move_.from * move_.anim.value(), move_.is_between_workspaces)
+-            });
++        let current_offset = self
++            .move_x_animation
++            .as_ref()
 +            .map_or(0., |move_| move_.offset());
  
 -        let anim = Animation::new(self.clock.clone(), 1., 0., 0., config);
--        self.move_animation = Some(MoveAnimation {
+-        self.move_x_animation = Some(MoveAnimation {
 -            anim,
 -            from: from_x_offset + current_offset,
+-            is_between_workspaces: current_between,
 -        });
++        let current_between = self
++            .move_x_animation
++            .as_ref()
++            .is_some_and(|move_| move_.is_between_workspaces);
 +        let velocity = self
-+            .move_animation
++            .move_x_animation
 +            .as_ref()
 +            .filter(|movement| {
 +                (self
@@ -2971,7 +3617,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
 +        // Opted-in active handoffs keep their timing just like tile movements.
 +        // A config reload applies after the current path has settled.
 +        let anim = if velocity.is_some() {
-+            self.move_animation
++            self.move_x_animation
 +                .as_ref()
 +                .unwrap()
 +                .render_animation()
@@ -2980,14 +3626,79 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
 +            Animation::new(self.clock.clone(), 1., 0., 0., config)
 +        };
 +
-+        self.move_animation = Some(
++        self.move_x_animation = Some(
 +            MoveAnimation::new(anim, from_x_offset + current_offset, velocity)
-+                .with_folded_sources(self.move_animation.as_ref()),
++                .with_folded_sources(self.move_x_animation.as_ref())
++                .between_workspaces(current_between),
++        );
+     }
+ 
+     pub fn animate_move_y_from(&mut self, from_y_offset: f64) {
+         self.animate_move_y_from_with_config(
+             from_y_offset,
+-            self.options.animations.window_movement.0,
++            self.options.animations.window_movement.anim,
+         );
+     }
+ 
+@@ -4346,27 +4433,51 @@ impl<W: LayoutElement> Column<W> {
+         from_y_offset: f64,
+         config: niri_config::Animation,
+     ) {
+-        let (current_offset, current_between) =
+-            self.move_y_animation.as_ref().map_or((0., false), |move_| {
+-                (move_.from * move_.anim.value(), move_.is_between_workspaces)
+-            });
++        let current_offset = self
++            .move_y_animation
++            .as_ref()
++            .map_or(0., |move_| move_.offset());
+ 
+-        let anim = Animation::new(self.clock.clone(), 1., 0., 0., config);
+-        self.move_y_animation = Some(MoveAnimation {
+-            anim,
+-            from: from_y_offset + current_offset,
+-            is_between_workspaces: current_between,
+-        });
++        let current_between = self
++            .move_y_animation
++            .as_ref()
++            .is_some_and(|move_| move_.is_between_workspaces);
++        let velocity = self
++            .move_y_animation
++            .as_ref()
++            .filter(|movement| {
++                (self
++                    .options
++                    .animations
++                    .window_movement
++                    .custom_shader
++                    .is_some()
++                    || movement.has_resize())
++                    && !movement.is_done()
++            })
++            .map(MoveAnimation::velocity);
++        // Opted-in active handoffs keep their timing just like tile movements.
++        // A config reload applies after the current path has settled.
++        let anim = if velocity.is_some() {
++            self.move_y_animation
++                .as_ref()
++                .unwrap()
++                .render_animation()
++                .restarted(1., 0., 0.)
++        } else {
++            Animation::new(self.clock.clone(), 1., 0., 0., config)
++        };
++
++        self.move_y_animation = Some(
++            MoveAnimation::new(anim, from_y_offset + current_offset, velocity)
++                .with_folded_sources(self.move_y_animation.as_ref())
++                .between_workspaces(current_between),
 +        );
      }
  
      pub fn offset_move_anim_current(&mut self, offset: f64) {
-         if let Some(move_) = self.move_animation.as_mut() {
+         if let Some(move_) = self.move_x_animation.as_mut() {
 -            // If the anim is almost done, there's little point trying to offset it; we can let
 -            // things jump. If it turns out like a bad idea, we could restart the anim instead.
 -            let value = move_.anim.value();
@@ -2998,7 +3709,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
          }
      }
  
-@@ -4339,6 +4407,7 @@ impl<W: LayoutElement> Column<W> {
+@@ -4517,6 +4628,7 @@ impl<W: LayoutElement> Column<W> {
          let offset = prev_height - self.data[tile_idx].size.h;
  
          let is_tabbed = self.display_mode == ColumnDisplay::Tabbed;
@@ -3006,7 +3717,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
  
          // Move windows below in tandem with resizing.
          //
-@@ -4347,7 +4416,11 @@ impl<W: LayoutElement> Column<W> {
+@@ -4525,7 +4637,11 @@ impl<W: LayoutElement> Column<W> {
          // animated vs. non-animated resizes? For example, an animated +20 resize followed by two
          // non-animated -10 resizes.
          if !is_tabbed && offset != 0. {
@@ -3019,7 +3730,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
                  // If there's a resize animation (that may have just started in
                  // tile.update_window()), then the apparent size change is smooth with no sudden
                  // jumps. This corresponds to adding an Y animation to tiles below.
-@@ -4709,6 +4782,24 @@ impl<W: LayoutElement> Column<W> {
+@@ -4896,6 +5012,24 @@ impl<W: LayoutElement> Column<W> {
          }
      }
  
@@ -3044,7 +3755,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
      fn width(&self) -> f64 {
          let mut tiles_width = self
              .data
-@@ -5149,7 +5240,7 @@ impl<W: LayoutElement> Column<W> {
+@@ -5339,7 +5473,7 @@ impl<W: LayoutElement> Column<W> {
                  } else {
                      (0., 1.)
                  };
@@ -3053,7 +3764,7 @@ index 007bcaf5a8eef18dc13ce1672ba3a263275b673d..01c493132f4aa6e373085fb2af4e3181
              }
          }
  
-@@ -5157,7 +5248,7 @@ impl<W: LayoutElement> Column<W> {
+@@ -5347,7 +5481,7 @@ impl<W: LayoutElement> Column<W> {
          if display == ColumnDisplay::Tabbed {
              self.tab_indicator.start_open_animation(
                  self.clock.clone(),
@@ -3135,7 +3846,7 @@ index 509ad728ccde2fa6059af0c33a91a2747d9519e6..b531c83fdb4e9be5f7c96b2deb8d5e28
 +    }
 +}
 diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
-index 85df548c10d78083c7bb0094fdc9421fd67e0047..5ab2291337eb9c000bcd0eff2f6124e4d679db0a 100644
+index 22bd2756dfaa9d76a666e1e074717dbd9d1297a1..acba38386882370bfc90c9cfca2fc6b97bf95b70 100644
 --- a/src/layout/tests/animations.rs
 +++ b/src/layout/tests/animations.rs
 @@ -36,11 +36,302 @@ fn make_options() -> Options {
@@ -3451,9 +4162,9 @@ index 85df548c10d78083c7bb0094fdc9421fd67e0047..5ab2291337eb9c000bcd0eff2f6124e4
      let mut layout = check_ops_with_options(options, ops);
  
      // The resize is in progress.
-@@ -1097,3 +1388,496 @@ fn width_resize_and_cancel_of_column_to_the_left() {
-     200 × 200 at x:100 y:  0
-     ");
+@@ -1273,3 +1564,496 @@ fn unfocused_first_column_skips_view_anim() {
+     // x should not be 0.
+     assert_snapshot!(format_monitor_tiles(&layout), @"1 on ws0 at x: 590 y:   0");
  }
 +
 +#[test]
@@ -3598,9 +4309,9 @@ index 85df548c10d78083c7bb0094fdc9421fd67e0047..5ab2291337eb9c000bcd0eff2f6124e4
 +        };
 +        let before = positions(&swapped);
 +        if vertical {
-+            Op::MoveWindowDown.apply(&mut swapped);
++            Op::MoveWindowDown(true).apply(&mut swapped);
 +        } else {
-+            Op::MoveColumnRight.apply(&mut swapped);
++            Op::MoveColumnRight { focus: true }.apply(&mut swapped);
 +        }
 +        let after = positions(&swapped);
 +        for ((id, before), (other, after)) in before.iter().zip(&after) {
@@ -3725,9 +4436,9 @@ index 85df548c10d78083c7bb0094fdc9421fd67e0047..5ab2291337eb9c000bcd0eff2f6124e4
 +            Op::AdvanceAnimations { msec_delta: 400 }.apply(&mut layout);
 +            Op::FocusWindow(2).apply(&mut layout);
 +            if vertical {
-+                Op::MoveWindowDown.apply(&mut layout);
++                Op::MoveWindowDown(true).apply(&mut layout);
 +            } else {
-+                Op::MoveColumnRight.apply(&mut layout);
++                Op::MoveColumnRight { focus: true }.apply(&mut layout);
 +            }
 +            Op::AdvanceAnimations { msec_delta: delay }.apply(&mut layout);
 +            let before = resize_render_positions(&layout, vertical);
@@ -3949,7 +4660,7 @@ index 85df548c10d78083c7bb0094fdc9421fd67e0047..5ab2291337eb9c000bcd0eff2f6124e4
 +    }
 +}
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c1212c64109e 100644
+index 2ff84fa2a13649b01de6d8d2b8e9028a1ac9246d..9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -1,4 +1,5 @@
@@ -4021,7 +4732,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
      anim: Animation,
      size_from: Size<f64, Logical>,
      snapshot: LayoutElementRenderSnapshot,
-@@ -154,12 +171,18 @@ struct ResizeAnimation {
+@@ -154,16 +171,18 @@ struct ResizeAnimation {
      fullscreen_progress: Option<Animation>,
      // Similar to above but for fullscreen-or-maximized.
      expanded_progress: Option<Animation>,
@@ -4037,13 +4748,17 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 -struct MoveAnimation {
 -    anim: Animation,
 -    from: f64,
+-    /// Whether this animation is for moving the tile between workspaces.
+-    ///
+-    /// Controls whether the tile is rendered uncropped and above others.
+-    is_between_workspaces: bool,
 +struct ResizeGeometry {
 +    window: SizeAnimation,
 +    tile: SizeAnimation,
  }
  
  #[derive(Debug)]
-@@ -204,6 +227,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -209,6 +228,7 @@ impl<W: LayoutElement> Tile<W> {
              resize_animation: None,
              move_x_animation: None,
              move_y_animation: None,
@@ -4051,7 +4766,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              alpha_animation: None,
              interactive_move_offset: Point::from((0., 0.)),
              unmap_snapshot: None,
-@@ -232,6 +256,18 @@ impl<W: LayoutElement> Tile<W> {
+@@ -237,6 +257,18 @@ impl<W: LayoutElement> Tile<W> {
          self.view_size = view_size;
          self.scale = scale;
          self.options = options;
@@ -4068,9 +4783,9 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 +            self.resize_animation = None;
 +        }
  
-         let round_max1 = |logical| round_logical_in_physical_max1(self.scale, logical);
- 
-@@ -265,7 +301,30 @@ impl<W: LayoutElement> Tile<W> {
+         self.fullscreen_backdrop
+             .set_color(self.options.layout.fullscreen_backdrop_color);
+@@ -273,7 +305,30 @@ impl<W: LayoutElement> Tile<W> {
          let prev_sizing_mode = self.sizing_mode;
          self.sizing_mode = self.window.sizing_mode();
  
@@ -4102,7 +4817,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              let params = if let Some(resize) = self.resize_animation.take() {
                  // Compute like in animated_window_size(), but using the snapshot geometry (since
                  // the current one is already overwritten).
-@@ -277,6 +336,9 @@ impl<W: LayoutElement> Tile<W> {
+@@ -285,6 +340,9 @@ impl<W: LayoutElement> Tile<W> {
  
                  size.w = size_from.w + (size.w - size_from.w) * val;
                  size.h = size_from.h + (size.h - size_from.h) * val;
@@ -4112,7 +4827,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
  
                  let mut tile_size = animate_from.size;
                  if prev_sizing_mode.is_fullscreen() {
-@@ -290,6 +352,9 @@ impl<W: LayoutElement> Tile<W> {
+@@ -298,6 +356,9 @@ impl<W: LayoutElement> Tile<W> {
  
                  tile_size.w = tile_size_from.w + (tile_size.w - tile_size_from.w) * val;
                  tile_size.h = tile_size_from.h + (tile_size.h - tile_size_from.h) * val;
@@ -4122,7 +4837,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
  
                  let fullscreen_from = resize
                      .fullscreen_progress
-@@ -312,6 +377,8 @@ impl<W: LayoutElement> Tile<W> {
+@@ -320,6 +381,8 @@ impl<W: LayoutElement> Tile<W> {
                      fullscreen_from,
                      expanded_from,
                      resize.offscreen,
@@ -4131,7 +4846,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
                  )
              } else {
                  let size = animate_from.size;
-@@ -341,16 +408,33 @@ impl<W: LayoutElement> Tile<W> {
+@@ -349,16 +412,33 @@ impl<W: LayoutElement> Tile<W> {
                      fullscreen_from,
                      expanded_from,
                      OffscreenBuffer::default(),
@@ -4167,7 +4882,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
                  let anim = Animation::new(
                      self.clock.clone(),
                      0.,
-@@ -370,6 +454,25 @@ impl<W: LayoutElement> Tile<W> {
+@@ -378,6 +458,25 @@ impl<W: LayoutElement> Tile<W> {
                  let expanded_progress = (expanded_from != expanded_to)
                      .then(|| anim.restarted(expanded_from, expanded_to, 0.));
  
@@ -4193,7 +4908,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
                  self.resize_animation = Some(ResizeAnimation {
                      anim,
                      size_from,
-@@ -378,12 +481,49 @@ impl<W: LayoutElement> Tile<W> {
+@@ -386,12 +485,49 @@ impl<W: LayoutElement> Tile<W> {
                      tile_size_from,
                      fullscreen_progress,
                      expanded_progress,
@@ -4243,7 +4958,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
          let round_max1 = |logical| round_logical_in_physical_max1(self.scale, logical);
  
          let rules = self.window.rules();
-@@ -418,18 +558,27 @@ impl<W: LayoutElement> Tile<W> {
+@@ -426,18 +562,27 @@ impl<W: LayoutElement> Tile<W> {
          }
  
          if let Some(resize) = &mut self.resize_animation {
@@ -4274,7 +4989,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
                  self.move_y_animation = None;
              }
          }
-@@ -547,10 +696,10 @@ impl<W: LayoutElement> Tile<W> {
+@@ -565,10 +710,10 @@ impl<W: LayoutElement> Tile<W> {
          let mut offset = Point::from((0., 0.));
  
          if let Some(move_) = &self.move_x_animation {
@@ -4287,7 +5002,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
          }
  
          offset += self.interactive_move_offset;
-@@ -572,57 +721,93 @@ impl<W: LayoutElement> Tile<W> {
+@@ -590,8 +735,21 @@ impl<W: LayoutElement> Tile<W> {
          self.resize_animation.as_ref().map(|resize| &resize.anim)
      }
  
@@ -4305,8 +5020,12 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 +    }
 +
      pub fn animate_move_from(&mut self, from: Point<f64, Logical>) {
-         self.animate_move_x_from(from.x);
-         self.animate_move_y_from(from.y);
+-        self.animate_move_from_with_config(from, self.options.animations.window_movement.0);
++        self.animate_move_from_with_config(from, self.options.animations.window_movement.anim);
+     }
+ 
+     pub fn animate_move_from_with_config(
+@@ -604,61 +762,82 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      pub fn animate_move_x_from(&mut self, from: f64) {
@@ -4318,7 +5037,8 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
          let current_offset = self.render_offset().x;
  
          // Preserve the previous config if ongoing.
--        let anim = self.move_x_animation.take().map(|move_| move_.anim);
+-        let move_ = self.move_x_animation.take();
+-        let current_between = move_
 +        let previous = self.move_x_animation.take();
 +        let velocity = previous
 +            .as_ref()
@@ -4333,6 +5053,10 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 +                    && !movement.is_done()
 +            })
 +            .map(MoveAnimation::velocity);
++        let current_between = previous
+             .as_ref()
+             .is_some_and(|move_| move_.is_between_workspaces);
+-        let anim = move_.map(|move_| move_.anim);
 +        let anim = previous.as_ref().map(MoveAnimation::render_animation);
          let anim = anim
              .map(|anim| anim.restarted(1., 0., 0.))
@@ -4341,10 +5065,12 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 -        self.move_x_animation = Some(MoveAnimation {
 -            anim,
 -            from: from + current_offset,
+-            is_between_workspaces: current_between,
 -        });
 +        self.move_x_animation = Some(
 +            MoveAnimation::new(anim, from + current_offset, velocity)
-+                .with_folded_sources(previous.as_ref()),
++                .with_folded_sources(previous.as_ref())
++                .between_workspaces(current_between),
 +        );
      }
  
@@ -4357,7 +5083,8 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
          let current_offset = self.render_offset().y;
  
          // Preserve the previous config if ongoing.
--        let anim = self.move_y_animation.take().map(|move_| move_.anim);
+-        let move_ = self.move_y_animation.take();
+-        let current_between = move_
 +        let previous = self.move_y_animation.take();
 +        let velocity = previous
 +            .as_ref()
@@ -4372,6 +5099,10 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 +                    && !movement.is_done()
 +            })
 +            .map(MoveAnimation::velocity);
++        let current_between = previous
+             .as_ref()
+             .is_some_and(|move_| move_.is_between_workspaces);
+-        let anim = move_.map(|move_| move_.anim);
 +        let anim = previous.as_ref().map(MoveAnimation::render_animation);
          let anim = anim
              .map(|anim| anim.restarted(1., 0., 0.))
@@ -4380,10 +5111,12 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 -        self.move_y_animation = Some(MoveAnimation {
 -            anim,
 -            from: from + current_offset,
+-            is_between_workspaces: current_between,
 -        });
 +        self.move_y_animation = Some(
 +            MoveAnimation::new(anim, from + current_offset, velocity)
-+                .with_folded_sources(previous.as_ref()),
++                .with_folded_sources(previous.as_ref())
++                .between_workspaces(current_between),
 +        );
      }
  
@@ -4399,7 +5132,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
          }
      }
  
-@@ -826,6 +1011,11 @@ impl<W: LayoutElement> Tile<W> {
+@@ -868,6 +1047,11 @@ impl<W: LayoutElement> Tile<W> {
  
              size.w = f64::max(1., size_from.w + (size.w - size_from.w) * val);
              size.h = f64::max(1., size_from.h + (size.h - size_from.h) * val);
@@ -4411,7 +5144,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              size = size
                  .to_physical_precise_round(self.scale)
                  .to_logical(self.scale);
-@@ -843,6 +1033,11 @@ impl<W: LayoutElement> Tile<W> {
+@@ -885,6 +1069,11 @@ impl<W: LayoutElement> Tile<W> {
  
              size.w = f64::max(1., size_from.w + (size.w - size_from.w) * val);
              size.h = f64::max(1., size_from.h + (size.h - size_from.h) * val);
@@ -4423,7 +5156,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              size = size
                  .to_physical_precise_round(self.scale)
                  .to_logical(self.scale);
-@@ -1022,14 +1217,27 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1066,14 +1255,27 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      fn render_inner<R: NiriRenderer>(
@@ -4451,7 +5184,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
  
          let scale = Scale::from(self.scale);
          let fullscreen_progress = self.fullscreen_progress();
-@@ -1124,19 +1332,73 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1168,19 +1370,73 @@ impl<W: LayoutElement> Tile<W> {
                          // inside the geometry() call gives us the same physical result back.
                          let texture_current_geo = elem_current.geometry(scale);
  
@@ -4532,7 +5265,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
  
                          // We're drawing the resize shader, not the offscreen directly.
                          data.id = elem.id().clone();
-@@ -1279,7 +1541,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1323,7 +1579,7 @@ impl<W: LayoutElement> Tile<W> {
              }
          }
  
@@ -4541,7 +5274,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              self.border.render(
                  ctx.renderer,
                  location + Point::from((width, width)),
-@@ -1296,7 +1558,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1340,7 +1596,7 @@ impl<W: LayoutElement> Tile<W> {
                  .render(ctx.renderer, location, &mut |elem| push(elem.into()));
          }
  
@@ -4550,7 +5283,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              self.shadow
                  .render(ctx.renderer, location, &mut |elem| push(elem.into()));
          }
-@@ -1315,11 +1577,25 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1359,11 +1615,25 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      pub fn render<R: NiriRenderer>(
@@ -4575,8 +5308,8 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
 +        parent_motion: Option<MovementState>,
          push: &mut dyn FnMut(TileRenderElement<R>),
      ) {
-         let _span = tracy_client::span!("Tile::render");
-@@ -1334,6 +1610,49 @@ impl<W: LayoutElement> Tile<W> {
+         if ctx.target.should_hide(self.window.rules().block_out_from) {
+@@ -1382,6 +1652,49 @@ impl<W: LayoutElement> Tile<W> {
          let mut pushed = false;
          self.window().set_offscreen_data(None);
  
@@ -4626,7 +5359,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
          if let Some(open) = &self.open_animation {
              let mut ctx = ctx.as_gles();
              let mut elements = Vec::new();
-@@ -1361,6 +1680,34 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1409,6 +1722,34 @@ impl<W: LayoutElement> Tile<W> {
                      warn!("error rendering window opening animation: {err:?}");
                  }
              }
@@ -4661,7 +5394,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
          } else if let Some(alpha) = &self.alpha_animation {
              let mut ctx = ctx.as_gles();
              let mut elements = Vec::new();
-@@ -1415,8 +1762,39 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1463,8 +1804,39 @@ impl<W: LayoutElement> Tile<W> {
      ) -> TileRenderSnapshot {
          let _span = tracy_client::span!("Tile::render_snapshot");
  
@@ -4702,7 +5435,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              RenderCtx {
                  target: RenderTarget::Output,
                  renderer,
-@@ -1467,7 +1845,8 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1515,7 +1887,8 @@ impl<W: LayoutElement> Tile<W> {
                  xray.backdrop[output_idx] = screencast_backdrop.clone().unwrap();
  
                  let mut contents = Vec::new();
@@ -4712,7 +5445,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
                      RenderCtx {
                          target: RenderTarget::Output,
                          renderer,
-@@ -1487,7 +1866,8 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1535,7 +1908,8 @@ impl<W: LayoutElement> Tile<W> {
  
          // A bit of a hack to render blocked out as for screencast, but I think it's fine here.
          let mut blocked_out_contents = Vec::new();
@@ -4722,7 +5455,7 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
              RenderCtx {
                  target: RenderTarget::Screencast,
                  renderer,
-@@ -1510,16 +1890,100 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1558,16 +1932,100 @@ impl<W: LayoutElement> Tile<W> {
              }
          }
  
@@ -4833,19 +5566,19 @@ index 86c7ebadb120ad9fa023a43e3f6cf403351ebbd3..5ba21e504171606238ea17949a08c121
  
      pub fn take_unmap_snapshot(&mut self) -> Option<TileRenderSnapshot> {
 diff --git a/src/niri.rs b/src/niri.rs
-index ec40e01c140b02847fb3337df29d98b7dcc68014..974d340228a0c076bcaa4072e174f355886bc64a 100644
+index d89cfd2452057d3cbfbdbed63b6c753e925698fc..b4cef44def0d46ff0cff0da88540ea21d6cfee0a 100644
 --- a/src/niri.rs
 +++ b/src/niri.rs
 @@ -1,5 +1,5 @@
- use std::cell::{Cell, RefCell};
+ use std::cell::{Cell, LazyCell, RefCell};
 -use std::collections::{HashMap, HashSet};
 +use std::collections::{HashMap, HashSet, VecDeque};
  use std::ffi::OsString;
  use std::os::unix::net::UnixStream;
  use std::path::PathBuf;
-@@ -128,7 +128,9 @@ use crate::dbus::gnome_shell_introspect::{self, IntrospectToNiri, NiriToIntrospe
- use crate::dbus::gnome_shell_screenshot::{NiriToScreenshot, ScreenshotToNiri};
- use crate::frame_clock::FrameClock;
+@@ -145,7 +145,9 @@ use crate::handlers::image_copy_capture::{
+ };
+ use crate::handlers::virtual_keyboard::VirtualKeyboardKeymap;
  use crate::handlers::{configure_lock_surface, XDG_ACTIVATION_TOKEN_TIMEOUT};
 +use crate::input::backend_ext::PointerDeviceId;
  use crate::input::pick_color_grab::PickColorGrab;
@@ -4853,9 +5586,9 @@ index ec40e01c140b02847fb3337df29d98b7dcc68014..974d340228a0c076bcaa4072e174f355
  use crate::input::scroll_swipe_gesture::ScrollSwipeGesture;
  use crate::input::scroll_tracker::ScrollTracker;
  use crate::input::{
-@@ -260,6 +262,9 @@ pub struct Niri {
-     // When false, we're idling with monitors powered off.
-     pub monitors_active: bool,
+@@ -291,6 +293,9 @@ pub struct Niri {
+     // Whether to clean up the renderer cache at the end of this event loop iteration.
+     pub cleanup_renderer_cache: bool,
  
 +    /// Bounded diagnostics only; no clients, textures or monitor identifiers.
 +    pub fx_frame_timings: VecDeque<niri_ipc::NiriFxFrameTiming>,
@@ -4863,18 +5596,27 @@ index ec40e01c140b02847fb3337df29d98b7dcc68014..974d340228a0c076bcaa4072e174f355
      /// Whether the laptop lid is closed.
      ///
      /// Libinput guarantees that the lid switch starts in open state, and if it was closed during
-@@ -324,8 +329,8 @@ pub struct Niri {
+@@ -373,14 +378,16 @@ pub struct Niri {
      pub seat: Seat<State>,
      /// Scancodes of the keys to suppress.
      pub suppressed_keys: HashSet<Keycode>,
 -    /// Button codes of the mouse buttons to suppress.
--    pub suppressed_buttons: HashSet<u32>,
++    /// Button codes of the tablet tool buttons to suppress.
+     pub suppressed_buttons: HashSet<u32>,
+     /// Binds whose release action is pending, keyed by the key code.
+     pub pending_release_binds: HashMap<Keycode, Bind>,
+-    /// Same as `pending_release_binds`, but for mouse buttons, keyed by the button code.
+-    pub pending_mouse_release_binds: HashMap<u32, Bind>,
++    /// Same as `pending_release_binds`, but for mouse buttons, keyed by the device and button code.
++    pub pending_mouse_release_binds: HashMap<(PointerDeviceId, u32), Bind>,
+     /// Same as `pending_release_binds`, but for tablet tool buttons, keyed by the button code.
+     pub pending_tablet_release_binds: HashMap<u32, Bind>,
 +    /// Per-device button owners, including compositor-consumed presses.
 +    pub pointer_buttons: PointerButtons<PointerDeviceId>,
      pub bind_cooldown_timers: HashMap<Key, RegistrationToken>,
      pub bind_repeat_timer: Option<RegistrationToken>,
-     pub keyboard_focus: KeyboardFocus,
-@@ -1574,6 +1579,15 @@ impl State {
+     pub key_repeat: KeyRepeat<State>,
+@@ -1948,6 +1955,15 @@ impl State {
              });
              shaders_changed = true;
          }
@@ -4890,25 +5632,32 @@ index ec40e01c140b02847fb3337df29d98b7dcc68014..974d340228a0c076bcaa4072e174f355
  
          if config.cursor.hide_after_inactive_ms != old_config.cursor.hide_after_inactive_ms {
              cursor_inactivity_timeout_changed = true;
-@@ -2509,6 +2523,7 @@ impl Niri {
-             blocker_cleared_tx,
+@@ -3050,6 +3066,7 @@ impl Niri {
              blocker_cleared_rx,
              monitors_active: true,
+             cleanup_renderer_cache: false,
 +            fx_frame_timings: VecDeque::with_capacity(512),
              is_lid_closed: false,
- 
-             devices: HashSet::new(),
-@@ -2551,7 +2566,7 @@ impl Niri {
-             popups: PopupManager::default(),
-             popup_grab: None,
-             suppressed_keys: HashSet::new(),
--            suppressed_buttons: HashSet::new(),
+             ignore_power_key_until: None,
+             touchpad_disabled_by_toggle: false,
+@@ -3104,6 +3121,7 @@ impl Niri {
+             pending_release_binds: HashMap::new(),
+             pending_mouse_release_binds: HashMap::new(),
+             pending_tablet_release_binds: HashMap::new(),
 +            pointer_buttons: PointerButtons::default(),
              bind_cooldown_timers: HashMap::new(),
              bind_repeat_timer: Option::default(),
-             presentation_state,
+             key_repeat,
+@@ -7362,6 +7380,7 @@ impl Niri {
+     pub fn clear_input_state(&mut self) {
+         self.suppressed_keys.clear();
+         self.suppressed_buttons.clear();
++        self.pointer_buttons.clear_consumed();
+         self.pending_release_binds.clear();
+         self.pending_mouse_release_binds.clear();
+         self.pending_tablet_release_binds.clear();
 diff --git a/src/render_helpers/mod.rs b/src/render_helpers/mod.rs
-index 474437af4511b5d34de9aec66c2a0451949ef8b7..fe6157cd893d9d8e9414b8c3a08134fc3fc3bc3e 100644
+index 4caf50e2210e44e14ba9e3840ba73959f053aefa..18305b95d31717d125921507ba5efd91ba3b9384 100644
 --- a/src/render_helpers/mod.rs
 +++ b/src/render_helpers/mod.rs
 @@ -36,6 +36,7 @@ pub mod effect_buffer;
@@ -5445,7 +6194,7 @@ index 0000000000000000000000000000000000000000..1712d7e9bcc763358027ed917a822ab5
 +    }
 +}
 diff --git a/src/render_helpers/resize.rs b/src/render_helpers/resize.rs
-index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb581744e7ad 100644
+index 491b1997df2fba36cdd34d97e28eba8f50609b76..d041c0fde16554db3aec3c0c3bcd2e250308e8b2 100644
 --- a/src/render_helpers/resize.rs
 +++ b/src/render_helpers/resize.rs
 @@ -1,3 +1,4 @@
@@ -5498,8 +6247,7 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
 +/// One phase/reference and at most two retained material textures per capture
 +/// target. Retargeting promotes a flat undeformed composite, never a chain of
 +/// snapshots or an image that already contains the custom deformation.
- #[derive(Debug)]
--pub struct ResizeRenderElement(ShaderRenderElement);
++#[derive(Debug)]
 +pub struct ResizeMaterial {
 +    pub phase: Animation,
 +    pub reference_size: Size<f64, Logical>,
@@ -5675,7 +6423,8 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
 +
 +/// A single flat, target-specific texture captured at the unmap content clock.
 +/// It contains no resize deformation, popup, blur or decoration pixels.
-+#[derive(Debug)]
+ #[derive(Debug)]
+-pub struct ResizeRenderElement(ShaderRenderElement);
 +pub struct FrozenResizeMaterial {
 +    texture: (GlesTexture, Rectangle<i32, Physical>),
 +    size: Size<f64, Logical>,
@@ -5719,8 +6468,8 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
 +}
  
  impl ResizeRenderElement {
-     #[allow(clippy::too_many_arguments)]
-@@ -33,7 +278,21 @@ impl ResizeRenderElement {
+     pub fn new(
+@@ -32,7 +277,21 @@ impl ResizeRenderElement {
          corner_radius: CornerRadius,
          clip_to_geometry: bool,
          result_alpha: f32,
@@ -5742,7 +6491,7 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
          let curr_geo = area;
  
          let (texture_prev, tex_prev_geo) = texture_prev;
-@@ -88,7 +347,7 @@ impl ResizeRenderElement {
+@@ -87,7 +346,7 @@ impl ResizeRenderElement {
          // Create the shader.
          Self(
              ShaderRenderElement::new(
@@ -5751,7 +6500,7 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
                  area.size,
                  None,
                  scale.x,
-@@ -104,6 +363,33 @@ impl ResizeRenderElement {
+@@ -103,6 +362,33 @@ impl ResizeRenderElement {
                      Uniform::new("niri_clamped_progress", clamped_progress),
                      Uniform::new("niri_corner_radius", <[f32; 4]>::from(corner_radius)),
                      Uniform::new("niri_clip_to_geometry", clip_to_geometry),
@@ -5785,7 +6534,7 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
                  ]),
                  HashMap::from([
                      (String::from("niri_tex_prev"), texture_prev),
-@@ -112,10 +398,24 @@ impl ResizeRenderElement {
+@@ -111,10 +397,24 @@ impl ResizeRenderElement {
                  Kind::Unspecified,
              )
              .with_location(area.loc),
@@ -5810,7 +6559,7 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
          Shaders::get(renderer)
              .program(ProgramType::Resize)
              .is_some()
-@@ -215,3 +515,51 @@ impl<'render> RenderElement<TtyRenderer<'render>> for ResizeRenderElement {
+@@ -214,3 +514,51 @@ impl<'render> RenderElement<TtyRenderer<'render>> for ResizeRenderElement {
          self.0.underlying_storage(renderer)
      }
  }
@@ -5863,7 +6612,7 @@ index 79b26dbf341a59a3be83b5b6478df0651c8e9438..7abb1db299d5c64af3791cd97434cb58
 +    }
 +}
 diff --git a/src/render_helpers/shader_element.rs b/src/render_helpers/shader_element.rs
-index f1bf978b73a11ff42b758aa66187b436b54000ee..7309e62d00b111adcf90b65d584fa028f7f58f6f 100644
+index 07f760df14f68c323309ca6f23a09bc2326202c2..c5cede8ee9baeadeefa67cd7ad41917b2a4d33c1 100644
 --- a/src/render_helpers/shader_element.rs
 +++ b/src/render_helpers/shader_element.rs
 @@ -22,6 +22,7 @@ use crate::backend::tty::{TtyFrame, TtyRenderer, TtyRendererError};
@@ -5885,7 +6634,7 @@ index f1bf978b73a11ff42b758aa66187b436b54000ee..7309e62d00b111adcf90b65d584fa028
      pub fn destroy(self, renderer: &mut GlesRenderer) -> Result<(), GlesError> {
          renderer.with_context(move |gl| unsafe {
              gl.DeleteProgram(self.0.normal.program);
-@@ -192,6 +197,7 @@ impl ShaderRenderElement {
+@@ -191,6 +196,7 @@ impl ShaderRenderElement {
      ) -> Self {
          Self {
              program,
@@ -5893,7 +6642,7 @@ index f1bf978b73a11ff42b758aa66187b436b54000ee..7309e62d00b111adcf90b65d584fa028
              id: Id::new(),
              commit_counter: CommitCounter::default(),
              area: Rectangle::from_size(size),
-@@ -207,6 +213,7 @@ impl ShaderRenderElement {
+@@ -206,6 +212,7 @@ impl ShaderRenderElement {
      pub fn empty(program: ProgramType, kind: Kind) -> Self {
          Self {
              program,
@@ -5901,7 +6650,7 @@ index f1bf978b73a11ff42b758aa66187b436b54000ee..7309e62d00b111adcf90b65d584fa028
              id: Id::new(),
              commit_counter: CommitCounter::default(),
              area: Rectangle::default(),
-@@ -219,6 +226,11 @@ impl ShaderRenderElement {
+@@ -218,6 +225,11 @@ impl ShaderRenderElement {
          }
      }
  
@@ -5913,7 +6662,7 @@ index f1bf978b73a11ff42b758aa66187b436b54000ee..7309e62d00b111adcf90b65d584fa028
      pub fn damage_all(&mut self) {
          self.commit_counter.increment();
      }
-@@ -300,7 +312,11 @@ impl RenderElement<GlesRenderer> for ShaderRenderElement {
+@@ -299,7 +311,11 @@ impl RenderElement<GlesRenderer> for ShaderRenderElement {
  
          let frame = frame.as_gles_frame();
  
@@ -6241,610 +6990,31 @@ index 51c57f7380c47a5e51cfac0a92ff0d76c324ef62..c2cd6f5cfe51d14e6a5bba2da818e1d6
      let mut f = Fixture::with_config(config);
      f.niri_state().backend.headless().add_renderer().unwrap();
 diff --git a/src/tests/mod.rs b/src/tests/mod.rs
-index 92a40569fd715dfb9fecd0e7cf01fd78f3cb2af9..fe5de9677de64ffd34949309e52798ed6ba1a015 100644
+index 3d725bc660ce908feb149dd365644a15b0bab671..67ffe8b0ff6217298b3888a61b72bfd3754bb3ea 100644
 --- a/src/tests/mod.rs
 +++ b/src/tests/mod.rs
-@@ -8,6 +8,7 @@ mod animations;
+@@ -10,6 +10,7 @@ mod binds;
  mod floating;
  mod fullscreen;
  mod layer_shell;
 +mod pointer_ownership;
+ mod pointer_warping;
  mod remove_output;
  mod transactions;
- mod window_opening;
-diff --git a/src/ui/mru.rs b/src/ui/mru.rs
-index d8ec6de16e9f9995f6038e817415005127ff48a0..2f84334027389f47a3d9f3a69ce9b5c92b228955 100644
---- a/src/ui/mru.rs
-+++ b/src/ui/mru.rs
-@@ -1291,7 +1291,7 @@ impl Inner {
-     }
- 
-     fn animate_view_pos_from(&mut self, from: f64) {
--        let config = self.config.borrow().animations.window_movement.0;
-+        let config = self.config.borrow().animations.window_movement.anim;
-         self.view_pos
-             .animate_from_with_config(from, config, self.clock.clone());
-     }
-@@ -1384,7 +1384,7 @@ impl Inner {
-             let prev_size = self.wmru.thumbnails[idx].preview_size(output_size, scale);
-             let delta = prev_size.w + gap;
- 
--            let config = self.config.borrow().animations.window_movement.0;
-+            let config = self.config.borrow().animations.window_movement.anim;
- 
-             // If the removed window is to the left of the currently selected one, we need to offset
-             // the view position to compensate for the change.
-@@ -1458,7 +1458,7 @@ impl Inner {
-         let padding = round(padding) + round(BORDER);
-         let gap = padding + round(GAP) + padding;
- 
--        let config = self.config.borrow().animations.window_movement.0;
-+        let config = self.config.borrow().animations.window_movement.anim;
- 
-         let mut delta = 0.;
-         for t in &mut self.wmru.thumbnails[idx + 1..] {
-diff --git a/src/input/pointer_buttons.rs b/src/input/pointer_buttons.rs
-new file mode 100644
---- /dev/null
-+++ b/src/input/pointer_buttons.rs
-@@ -0,0 +1,202 @@
-+use std::collections::{HashMap, HashSet};
-+use std::hash::Hash;
-+
-+use smithay::utils::Serial;
-+
-+/// A seat press may have several device owners, but Smithay receives one press
-+/// and one final release. None identifies a consumed bind/picker press.
-+#[derive(Debug)]
-+pub struct PointerButtons<D> {
-+    presses: HashMap<(D, u32), Option<Serial>>,
-+    sent: HashSet<u32>,
-+}
-+
-+#[derive(Debug, PartialEq, Eq)]
-+pub struct ReleasedButton {
-+    pub button: u32,
-+    pub serial: Serial,
-+    pub sent: bool,
-+}
-+
-+impl<D> Default for PointerButtons<D> {
-+    fn default() -> Self {
-+        Self {
-+            presses: HashMap::new(),
-+            sent: HashSet::new(),
-+        }
-+    }
-+}
-+
-+impl<D: Clone + Eq + Hash> PointerButtons<D> {
-+    /// Reserve a physical press before evaluating compositor bindings. Duplicate
-+    /// presses do not retrigger actions. A consumed press stays device-local.
-+    pub fn press(&mut self, device: D, button: u32) -> bool {
-+        if self.presses.contains_key(&(device.clone(), button)) {
-+            return false;
-+        }
-+        self.presses.insert((device, button), None);
-+        true
-+    }
-+
-+    /// Join the current seat press or start one with this serial. Keeping the
-+    /// original serial ties client-requested and compositor grabs to the same
-+    /// live owner set, even after the first device releases or disappears.
-+    pub fn forward(&mut self, device: &D, button: u32, serial: Serial) -> bool {
-+        let existing = self
-+            .presses
-+            .iter()
-+            .find_map(|((_, code), serial)| (*code == button).then_some(*serial).flatten());
-+        *self.presses.get_mut(&(device.clone(), button)).unwrap() =
-+            Some(existing.unwrap_or(serial));
-+        existing.is_none()
-+    }
-+
-+    pub fn sent(&mut self, button: u32) {
-+        self.sent.insert(button);
-+    }
-+
-+    pub fn release(&mut self, device: &D, button: u32) -> Option<ReleasedButton> {
-+        let serial = self.presses.remove(&(device.clone(), button))??;
-+        if self
-+            .presses
-+            .iter()
-+            .any(|((_, code), press)| *code == button && press.is_some())
-+        {
-+            return None;
-+        }
-+        Some(ReleasedButton {
-+            button,
-+            serial,
-+            sent: self.sent.remove(&button),
-+        })
-+    }
-+
-+    pub fn remove_device(&mut self, device: &D) -> Vec<ReleasedButton> {
-+        let mut buttons: Vec<_> = self
-+            .presses
-+            .keys()
-+            .filter_map(|(owner, code)| (owner == device).then_some(*code))
-+            .collect();
-+        buttons.sort_unstable();
-+        buttons
-+            .into_iter()
-+            .filter_map(|button| self.release(device, button))
-+            .collect()
-+    }
-+}
-+
-+#[cfg(test)]
-+mod tests {
-+    use super::*;
-+
-+    const LEFT: u32 = 0x110;
-+    const RIGHT: u32 = 0x111;
-+
-+    fn forwarded(ledger: &mut PointerButtons<u64>, device: u64, button: u32, serial: u32) {
-+        assert!(ledger.press(device, button));
-+        if ledger.forward(&device, button, Serial::from(serial)) {
-+            ledger.sent(button);
-+        }
-+    }
-+
-+    #[test]
-+    fn overlapping_same_button_has_one_press_and_one_final_release() {
-+        let mut ledger = PointerButtons::default();
-+        forwarded(&mut ledger, 1, LEFT, 10);
-+        assert!(ledger.press(2, LEFT));
-+        assert!(!ledger.forward(&2, LEFT, Serial::from(20)));
-+        assert_eq!(ledger.release(&1, LEFT), None);
-+        assert!(ledger.remove_device(&1).is_empty());
-+        assert_eq!(
-+            ledger.release(&2, LEFT),
-+            Some(ReleasedButton {
-+                button: LEFT,
-+                serial: 10.into(),
-+                sent: true
-+            })
-+        );
-+        assert_eq!(ledger.release(&2, LEFT), None);
-+    }
-+
-+    #[test]
-+    fn removal_releases_only_buttons_without_surviving_owners() {
-+        let mut ledger = PointerButtons::default();
-+        forwarded(&mut ledger, 1, LEFT, 10);
-+        forwarded(&mut ledger, 1, RIGHT, 11);
-+        forwarded(&mut ledger, 2, RIGHT, 20);
-+        assert!(ledger.remove_device(&3).is_empty());
-+        assert_eq!(
-+            ledger.remove_device(&1),
-+            vec![ReleasedButton {
-+                button: LEFT,
-+                serial: 10.into(),
-+                sent: true
-+            }]
-+        );
-+        assert_eq!(
-+            ledger.release(&2, RIGHT),
-+            Some(ReleasedButton {
-+                button: RIGHT,
-+                serial: 11.into(),
-+                sent: true
-+            })
-+        );
-+    }
-+
-+    #[test]
-+    fn suppressed_bind_is_not_an_owner_of_another_devices_press() {
-+        let mut ledger = PointerButtons::default();
-+        assert!(ledger.press(1, LEFT));
-+        forwarded(&mut ledger, 2, LEFT, 20);
-+        assert!(!ledger.press(1, LEFT));
-+        assert_eq!(ledger.release(&1, LEFT), None);
-+        assert_eq!(
-+            ledger.release(&2, LEFT),
-+            Some(ReleasedButton {
-+                button: LEFT,
-+                serial: 20.into(),
-+                sent: true
-+            })
-+        );
-+        assert!(ledger.press(1, LEFT));
-+        assert!(ledger.remove_device(&1).is_empty());
-+        forwarded(&mut ledger, 1, LEFT, 30);
-+        assert_eq!(ledger.release(&1, LEFT).unwrap().serial, Serial::from(30));
-+    }
-+
-+    #[test]
-+    fn no_client_release_for_consumed_or_never_delivered_press() {
-+        let mut ledger = PointerButtons::default();
-+        assert!(ledger.press(1, LEFT));
-+        assert_eq!(ledger.release(&2, LEFT), None);
-+        assert_eq!(ledger.release(&1, LEFT), None);
-+        assert!(ledger.press(1, RIGHT));
-+        assert!(ledger.forward(&1, RIGHT, Serial::from(10)));
-+        assert_eq!(
-+            ledger.remove_device(&1),
-+            vec![ReleasedButton {
-+                button: RIGHT,
-+                serial: 10.into(),
-+                sent: false
-+            }]
-+        );
-+    }
-+
-+    #[test]
-+    fn recreated_resource_does_not_inherit_old_suppression_or_ownership() {
-+        // Distinct resource generations may reuse the same advertised name or
-+        // Wayland protocol object number. The key is the full resource identity.
-+        let old = ("pointer", 1);
-+        let fresh = ("pointer", 2);
-+        let mut ledger = PointerButtons::default();
-+        assert!(ledger.press(old, LEFT));
-+        assert!(ledger.press(fresh, LEFT));
-+        assert!(ledger.forward(&fresh, LEFT, Serial::from(20)));
-+        ledger.sent(LEFT);
-+        assert!(ledger.remove_device(&old).is_empty());
-+        assert_eq!(
-+            ledger.release(&fresh, LEFT).unwrap().serial,
-+            Serial::from(20)
-+        );
-+    }
-+}
-diff --git a/src/layout/resize_close.rs b/src/layout/resize_close.rs
-new file mode 100644
---- /dev/null
-+++ b/src/layout/resize_close.rs
-@@ -0,0 +1,334 @@
-+//! Frozen, target-separated material for resize-to-close handoff.
-+use std::cell::RefCell;
-+
-+use anyhow::Context as _;
-+use smithay::backend::allocator::Fourcc;
-+use smithay::backend::renderer::element::{Element as _, Kind};
-+use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
-+use smithay::backend::renderer::{ContextId, Renderer as _};
-+use smithay::utils::{Logical, Point, Rectangle, Scale, Size, Transform};
-+
-+use super::focus_ring::FocusRing;
-+use super::shadow::Shadow;
-+use super::tile::TileRenderElement;
-+use crate::animation::SizeAnimation;
-+use crate::render_helpers::offscreen::OffscreenBuffer;
-+use crate::render_helpers::resize::FrozenResizeMaterial;
-+use crate::render_helpers::texture::{TextureBuffer, TextureRenderElement};
-+use crate::render_helpers::{render_to_encompassing_texture, RenderTarget};
-+
-+/// Commit only a complete target set. On any allocation/render error, Rust drops
-+/// every earlier target and the caller keeps its separately protected snapshot.
-+pub(super) fn capture_targets<T, E>(
-+    mut capture: impl FnMut(RenderTarget) -> Result<T, E>,
-+) -> Result<[T; 3], E> {
-+    Ok([
-+        capture(RenderTarget::Output)?,
-+        capture(RenderTarget::Screencast)?,
-+        capture(RenderTarget::ScreenCapture)?,
-+    ])
-+}
-+
-+#[derive(Debug)]
-+struct Plane {
-+    buffer: TextureBuffer<GlesTexture>,
-+    offset: Point<f64, Logical>,
-+}
-+
-+impl Plane {
-+    fn capture(
-+        renderer: &mut GlesRenderer,
-+        scale: Scale<f64>,
-+        elements: Vec<TileRenderElement<GlesRenderer>>,
-+    ) -> anyhow::Result<Option<Self>> {
-+        if elements.is_empty() {
-+            return Ok(None);
-+        }
-+        let result = render_to_encompassing_texture(
-+            renderer,
-+            scale,
-+            Transform::Normal,
-+            Fourcc::Abgr8888,
-+            &elements,
-+        );
-+        // Neutralize offscreen binding before the caller rebinds its EGL surface,
-+        // including the allocation/render failure path.
-+        renderer.with_context(|gl| unsafe {
-+            gl.BindFramebuffer(smithay::backend::renderer::gles::ffi::FRAMEBUFFER, 0);
-+        })?;
-+        let (texture, _, geo) = result.context("freezing resize decoration plane")?;
-+        Ok(Some(Self {
-+            buffer: TextureBuffer::from_texture(
-+                renderer,
-+                texture,
-+                scale,
-+                Transform::Normal,
-+                Vec::new(),
-+            ),
-+            offset: geo.loc.to_f64().to_logical(scale),
-+        }))
-+    }
-+
-+    fn render(
-+        &self,
-+        offset: Point<f64, Logical>,
-+        ratio: Size<f64, Logical>,
-+    ) -> TextureRenderElement<GlesTexture> {
-+        let location = Point::new(self.offset.x * ratio.w, self.offset.y * ratio.h) + offset;
-+        let size = self.buffer.logical_size();
-+        TextureRenderElement::from_texture_buffer(
-+            self.buffer.clone(),
-+            location,
-+            1.,
-+            Some(Rectangle::from_size(size)),
-+            Some(Size::new(size.w * ratio.w, size.h * ratio.h)),
-+            Kind::Unspecified,
-+        )
-+    }
-+}
-+
-+#[derive(Debug)]
-+pub struct ResizeClosingTarget {
-+    material: FrozenResizeMaterial,
-+    front: Option<Plane>,
-+    back: Option<Plane>,
-+    composite: OffscreenBuffer,
-+}
-+
-+impl ResizeClosingTarget {
-+    pub fn capture(
-+        renderer: &mut GlesRenderer,
-+        scale: Scale<f64>,
-+        elements: Vec<TileRenderElement<GlesRenderer>>,
-+    ) -> anyhow::Result<Self> {
-+        let mut front = Vec::new();
-+        let mut back = Vec::new();
-+        let mut material = None;
-+        for element in elements {
-+            match element {
-+                TileRenderElement::Resize(element) => {
-+                    anyhow::ensure!(material.is_none(), "multiple resize materials in tile");
-+                    material = element.into_frozen();
-+                    anyhow::ensure!(
-+                        material.is_some(),
-+                        "resize material has no retained program"
-+                    );
-+                }
-+                element if material.is_none() => front.push(element),
-+                element => back.push(element),
-+            }
-+        }
-+        let material = material.context("resize material unavailable")?;
-+        Ok(Self {
-+            material,
-+            front: Plane::capture(renderer, scale, front)?,
-+            back: Plane::capture(renderer, scale, back)?,
-+            composite: OffscreenBuffer::default(),
-+        })
-+    }
-+}
-+
-+/// All three targets must freeze successfully before this continuation is used.
-+/// Failure retains the ordinary protected snapshot; targets never borrow Output.
-+#[derive(Debug)]
-+pub struct ResizeClosing {
-+    targets: [ResizeClosingTarget; 3],
-+    context: ContextId<GlesTexture>,
-+    capture_scale: Scale<f64>,
-+    window: SizeAnimation,
-+    tile: SizeAnimation,
-+    original_tile_size: Size<f64, Logical>,
-+    original_window_location: Point<f64, Logical>,
-+    border: RefCell<FocusRing>,
-+    shadow: RefCell<Shadow>,
-+    border_width: Option<f64>,
-+    shadow_visible: bool,
-+    bob_offset: Point<f64, Logical>,
-+    pub alpha: f32,
-+}
-+
-+impl ResizeClosing {
-+    #[allow(clippy::too_many_arguments)]
-+    pub(crate) fn new(
-+        renderer: &mut GlesRenderer,
-+        targets: [ResizeClosingTarget; 3],
-+        capture_scale: Scale<f64>,
-+        window: SizeAnimation,
-+        tile: SizeAnimation,
-+        original_tile_size: Size<f64, Logical>,
-+        original_window_location: Point<f64, Logical>,
-+        border: FocusRing,
-+        shadow: Shadow,
-+        border_width: Option<f64>,
-+        shadow_visible: bool,
-+        bob_offset: Point<f64, Logical>,
-+        alpha: f32,
-+    ) -> Self {
-+        Self {
-+            targets,
-+            context: renderer.context_id(),
-+            capture_scale,
-+            window,
-+            tile,
-+            original_tile_size,
-+            original_window_location,
-+            border: RefCell::new(border),
-+            shadow: RefCell::new(shadow),
-+            border_width,
-+            shadow_visible,
-+            bob_offset,
-+            alpha,
-+        }
-+    }
-+
-+    pub fn matches_scale(&self, scale: Scale<f64>) -> bool {
-+        self.capture_scale == scale
-+    }
-+
-+    pub fn render(
-+        &self,
-+        renderer: &mut GlesRenderer,
-+        target: RenderTarget,
-+        scale: Scale<f64>,
-+    ) -> anyhow::Result<(
-+        TextureBuffer<GlesTexture>,
-+        Point<f64, Logical>,
-+        Size<f64, Logical>,
-+    )> {
-+        anyhow::ensure!(
-+            self.context == renderer.context_id(),
-+            "resize closing renderer was replaced"
-+        );
-+        let target = &self.targets[target as usize];
-+        let window_size = self
-+            .window
-+            .value()
-+            .to_physical_precise_round(scale)
-+            .to_logical(scale);
-+        let tile_size = self
-+            .tile
-+            .value()
-+            .to_physical_precise_round(scale)
-+            .to_logical(scale);
-+        let window_location = Point::new(
-+            (tile_size.w - window_size.w) / 2.,
-+            (tile_size.h - window_size.h) / 2.,
-+        )
-+        .to_physical_precise_round(scale)
-+        .to_logical(scale);
-+        let mut elements: Vec<TileRenderElement<GlesRenderer>> = Vec::new();
-+        if let Some(front) = &target.front {
-+            elements.push(
-+                crate::render_helpers::primary_gpu_texture::PrimaryGpuTextureRenderElement(
-+                    front.render(
-+                        window_location - self.original_window_location,
-+                        Size::new(1., 1.),
-+                    ),
-+                )
-+                .into(),
-+            );
-+        }
-+        let material =
-+            target
-+                .material
-+                .render(window_size, window_location + self.bob_offset, scale);
-+        elements.push(material.into());
-+        if let Some(width) = self.border_width {
-+            let mut border = self.border.borrow_mut();
-+            border.resize_frozen(
-+                Size::new(
-+                    (tile_size.w - 2. * width).max(0.),
-+                    (tile_size.h - 2. * width).max(0.),
-+                ),
-+                scale.x,
-+            );
-+            border.render(
-+                renderer,
-+                self.bob_offset + Point::new(width, width),
-+                &mut |elem| elements.push(elem.into()),
-+            );
-+        }
-+        if self.shadow_visible {
-+            let mut shadow = self.shadow.borrow_mut();
-+            shadow.resize_frozen(tile_size, scale.x);
-+            shadow.render(renderer, self.bob_offset, &mut |elem| {
-+                elements.push(elem.into())
-+            });
-+        }
-+        if let Some(back) = &target.back {
-+            let ratio = Size::new(
-+                tile_size.w / self.original_tile_size.w,
-+                tile_size.h / self.original_tile_size.h,
-+            );
-+            elements.push(
-+                crate::render_helpers::primary_gpu_texture::PrimaryGpuTextureRenderElement(
-+                    back.render(Point::new(0., 0.), ratio),
-+                )
-+                .into(),
-+            );
-+        }
-+        let result = target.composite.render(renderer, scale, &elements);
-+        renderer.with_context(|gl| unsafe {
-+            gl.BindFramebuffer(smithay::backend::renderer::gles::ffi::FRAMEBUFFER, 0);
-+        })?;
-+        let (element, _, _) = result?;
-+        let offset = element.geometry(scale).loc.to_f64().to_logical(scale);
-+        let texture = TextureBuffer::from_texture(
-+            renderer,
-+            element.texture().clone(),
-+            scale,
-+            Transform::Normal,
-+            Vec::new(),
-+        );
-+        Ok((texture, offset, tile_size))
-+    }
-+}
-+
-+#[cfg(test)]
-+mod tests {
-+    use super::*;
-+    use std::cell::Cell;
-+    use std::rc::Rc;
-+
-+    #[test]
-+    fn freezing_is_atomic_for_each_target_failure() {
-+        struct Allocation(Rc<Cell<usize>>);
-+        impl Drop for Allocation {
-+            fn drop(&mut self) {
-+                self.0.set(self.0.get() - 1);
-+            }
-+        }
-+        for failure in 0..3 {
-+            let live = Rc::new(Cell::new(0));
-+            let mut visited = Vec::new();
-+            let result = capture_targets(|target| {
-+                visited.push(target);
-+                if target as usize == failure {
-+                    return Err(());
-+                }
-+                live.set(live.get() + 1);
-+                Ok(Allocation(live.clone()))
-+            });
-+            assert!(result.is_err());
-+            assert_eq!(live.get(), 0, "partial GPU ownership must be released");
-+            assert_eq!(
-+                visited.len(),
-+                failure + 1,
-+                "never substitute a different target"
-+            );
-+        }
-+    }
-+
-+    #[test]
-+    fn freezing_keeps_three_independent_target_slots() {
-+        let targets: [RenderTarget; 3] = capture_targets(|target| Ok::<_, ()>(target)).unwrap();
-+        assert_eq!(
-+            targets,
-+            [
-+                RenderTarget::Output,
-+                RenderTarget::Screencast,
-+                RenderTarget::ScreenCapture
-+            ]
-+        );
-+    }
-+}
 diff --git a/src/tests/pointer_ownership.rs b/src/tests/pointer_ownership.rs
 new file mode 100644
+index 0000000000000000000000000000000000000000..ffdbf3f23778070cfe029a5bf44ddbd9d216361f
 --- /dev/null
 +++ b/src/tests/pointer_ownership.rs
-@@ -0,0 +1,291 @@
+@@ -0,0 +1,310 @@
 +//! Exercise real virtual resource identity and destruction through the server.
 +use smithay::input::pointer::{Focus, GrabStartData};
-+use smithay::reexports::wayland_protocols_wlr::virtual_pointer::v1::client::{
-+    zwlr_virtual_pointer_manager_v1::ZwlrVirtualPointerManagerV1,
-+    zwlr_virtual_pointer_v1::ZwlrVirtualPointerV1,
-+};
++use smithay::reexports::wayland_protocols_wlr::virtual_pointer::v1::client::zwlr_virtual_pointer_v1::ZwlrVirtualPointerV1;
 +use smithay::utils::SERIAL_COUNTER;
 +use wayland_client::protocol::wl_pointer::ButtonState;
-+use wayland_client::{delegate_noop, Proxy as _};
++use wayland_client::Proxy as _;
 +
-+use super::client::{ClientId, State as ClientState};
++use super::client::ClientId;
 +use super::Fixture;
 +use crate::input::pick_window_grab::PickWindowGrab;
 +use crate::input::spatial_movement_grab::SpatialMovementGrab;
@@ -6852,21 +7022,9 @@ new file mode 100644
 +const LEFT: u32 = 0x110;
 +const RIGHT: u32 = 0x111;
 +
-+delegate_noop!(ClientState: ZwlrVirtualPointerManagerV1);
-+delegate_noop!(ClientState: ZwlrVirtualPointerV1);
-+
 +fn virtual_pointer(f: &mut Fixture) -> (ClientId, ZwlrVirtualPointerV1) {
 +    let id = f.add_client();
-+    let client = f.client(id);
-+    let global = client
-+        .state
-+        .globals
-+        .iter()
-+        .find(|g| g.interface == ZwlrVirtualPointerManagerV1::interface().name)
-+        .unwrap();
-+    let registry = client.display.get_registry(&client.qh, ());
-+    let manager: ZwlrVirtualPointerManagerV1 = registry.bind(global.name, 1, &client.qh, ());
-+    let pointer = manager.create_virtual_pointer(None, &client.qh, ());
++    let pointer = f.client(id).state.virtual_pointer();
 +    f.roundtrip(id);
 +    (id, pointer)
 +}
@@ -7112,6 +7270,7 @@ new file mode 100644
 +                move_state: None,
 +            },
 +            show_pointer: false,
++            send_notification: false,
 +            open_anim,
 +            clock,
 +            config,
@@ -7125,3 +7284,67 @@ new file mode 100644
 +        assert_eq!(matches!(button, Button::Down { .. }), touch_slot.is_some());
 +    }
 +}
++
++#[test]
++fn release_binding_belongs_to_the_device_that_pressed_it() {
++    let config =
++        niri_config::Config::parse_mem("binds { MouseLeft { release { toggle-overview; }; }; }");
++    let mut f = Fixture::with_config(config.unwrap());
++    f.add_output(1, (1280, 800));
++    let (a, pa) = virtual_pointer(&mut f);
++    let (b, pb) = virtual_pointer(&mut f);
++    button(&mut f, a, &pa, LEFT, ButtonState::Pressed);
++    // B never pressed the button, so its stray release must not run A's binding.
++    button(&mut f, b, &pb, LEFT, ButtonState::Released);
++    assert!(!f.niri().layout.is_overview_open());
++    // Destroying the owner releases its held buttons, which completes the binding.
++    pa.destroy();
++    f.roundtrip(a);
++    assert!(f.niri().layout.is_overview_open());
++    assert!(f.niri().pending_mouse_release_binds.is_empty());
++}
++
++#[test]
++fn clearing_input_state_accepts_the_next_press_of_a_consumed_button() {
++    let config =
++        niri_config::Config::parse_mem("binds { MouseLeft { toggle-overview; }; }").unwrap();
++    let mut f = Fixture::with_config(config);
++    f.add_output(1, (1280, 800));
++    let (a, pa) = virtual_pointer(&mut f);
++    button(&mut f, a, &pa, LEFT, ButtonState::Pressed);
++    assert!(f.niri().layout.is_overview_open());
++    f.niri().clear_input_state();
++    button(&mut f, a, &pa, LEFT, ButtonState::Pressed);
++    assert!(!f.niri().layout.is_overview_open());
++}
+diff --git a/src/ui/mru.rs b/src/ui/mru.rs
+index 08521c9981c792d78c1c8d0dc5a14558569fdcbc..e1eae264526545ac979427ba14ad7e6eecc84bb5 100644
+--- a/src/ui/mru.rs
++++ b/src/ui/mru.rs
+@@ -1293,7 +1293,7 @@ impl Inner {
+     }
+ 
+     fn animate_view_pos_from(&mut self, from: f64) {
+-        let config = self.config.borrow().animations.window_movement.0;
++        let config = self.config.borrow().animations.window_movement.anim;
+         self.view_pos
+             .animate_from_with_config(from, config, self.clock.clone());
+     }
+@@ -1386,7 +1386,7 @@ impl Inner {
+             let prev_size = self.wmru.thumbnails[idx].preview_size(output_size, scale);
+             let delta = prev_size.w + gap;
+ 
+-            let config = self.config.borrow().animations.window_movement.0;
++            let config = self.config.borrow().animations.window_movement.anim;
+ 
+             // If the removed window is to the left of the currently selected one, we need to offset
+             // the view position to compensate for the change.
+@@ -1460,7 +1460,7 @@ impl Inner {
+         let padding = round(padding) + round(BORDER);
+         let gap = padding + round(GAP) + padding;
+ 
+-        let config = self.config.borrow().animations.window_movement.0;
++        let config = self.config.borrow().animations.window_movement.anim;
+ 
+         let mut delta = 0.;
+         for t in &mut self.wmru.thumbnails[idx + 1..] {

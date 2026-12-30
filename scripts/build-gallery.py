@@ -363,7 +363,7 @@ def document(clips):
 <p id="count" role="status" aria-live="polite">{len(clips)} examples</p><button id="pause-all" type="button" hidden>Pause playback</button> <button id="share-view" type="button">Share this view</button>
 <div id="copy-result" hidden><label id="copy-label" for="copy-text">Copy</label><input id="copy-text" readonly><p id="copy-note" role="status"></p></div>
 <section id="gallery" aria-label="Animation examples">{"".join(cards)}</section><p id="empty" hidden>No examples match. <button type="button" data-collection="all">Show all examples</button></p>
-<p class="legend">Shader previews use synthetic content in Studio. Stock clips run in Niri; experimental clips require the patched compositor. Concepts are simulations.</p>
+<p class="legend">Shader previews use synthetic content in Studio. Stock clips run in Niri; experimental clips require the patched compositor and were recorded on Niri 26.04. Concepts are simulations.</p>
 <section id="use-on-niri" class="getting-started" aria-labelledby="use-heading"><h2 id="use-heading">Found a look you like?</h2>
 <p>Previewing does not change your desktop. Opening, closing and optional resize work on stock Niri. Choose the setup you already use:</p>
 <div class="setup-links"><a href="https://github.com/jturbide/niri-fx/blob/main/docs/standalone.md">Plain Niri or Waybar</a><a href="https://github.com/jturbide/niri-fx/blob/main/docs/getting-started.md#inir-and-iris">iNiR / iRiS</a><a href="https://github.com/jturbide/niri-fx/blob/main/docs/dms.md">DankMaterialShell</a><a href="https://github.com/jturbide/niri-fx/blob/main/docs/noctalia.md">Noctalia</a></div>

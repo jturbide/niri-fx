@@ -74,6 +74,8 @@ shape renderer through the [experimental compositor](../experimental/README.md).
 Studio's older Canvas movement sketches support unrotated square fragments; use
 the native recordings to judge shaped swaps.
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 | Triangle swap | Hexagon swap |
 | --- | --- |
 | ![Native triangular swap in the experimental compositor](gifs/native-swap-triangle-shatter.gif) | ![Native hexagonal swap in the experimental compositor](gifs/native-swap-hex-swarm.gif) |

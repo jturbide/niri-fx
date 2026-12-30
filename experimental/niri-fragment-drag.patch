@@ -1,8 +1,8 @@
 diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
-index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10bb332cda 100644
+index ecc5127245da07847866ad8cb0ae1d5205727f92..75a1d4e055b43f69e3d160b8e734ab7dcd2eb24b 100644
 --- a/niri-config/src/animations.rs
 +++ b/niri-config/src/animations.rs
-@@ -89,6 +89,7 @@ impl MergeWith<AnimationsPart> for Animations {
+@@ -94,6 +94,7 @@ impl MergeWith<AnimationsPart> for Animations {
              if value.preserve_movement {
                  value.anim = self.window_movement.anim;
                  value.custom_shader = self.window_movement.custom_shader.clone();
@@ -10,7 +10,7 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
              }
              if value.preserve_pointer {
                  value.pointer_wobble = self.window_movement.pointer_wobble;
-@@ -227,6 +228,7 @@ pub struct WindowMovementAnim {
+@@ -287,6 +288,7 @@ pub struct WindowMovementAnim {
      pub anim: Animation,
      pub custom_shader: Option<String>,
      pub pointer_wobble: Option<PointerWobble>,
@@ -18,7 +18,7 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
      pub preserve_movement: bool,
      pub preserve_pointer: bool,
  }
-@@ -244,12 +246,104 @@ impl Default for WindowMovementAnim {
+@@ -304,12 +306,104 @@ impl Default for WindowMovementAnim {
              },
              custom_shader: None,
              pointer_wobble: None,
@@ -123,7 +123,7 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
  /// Pointer deformation is opt-in and independent of a timed movement shader.
  /// Damping is a percentage of critical damping, frequency is measured in Hz.
  #[derive(knuffel::Decode, Debug, Clone, Copy, PartialEq)]
-@@ -286,6 +380,51 @@ mod movement_shader_tests {
+@@ -346,6 +440,51 @@ mod movement_shader_tests {
          Ok(config)
      }
  
@@ -175,7 +175,7 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
      #[test]
      fn movement_pointer_merge_directives_preserve_only_the_selected_action() {
          let base = r#"animations { window-movement {
-@@ -607,6 +746,7 @@ where
+@@ -667,6 +806,7 @@ where
          let default = Self::default().anim;
          let mut custom_shader = None;
          let mut pointer_wobble = None;
@@ -183,7 +183,7 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
          let mut preserve_movement = false;
          let mut preserve_pointer = false;
          let anim = Animation::decode_node(node, ctx, default, |child, ctx| {
-@@ -629,6 +769,23 @@ where
+@@ -689,6 +829,23 @@ where
                  }
                  *flag = true;
                  Ok(true)
@@ -207,7 +207,7 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
              } else if &**child.node_name == "pointer-wobble" {
                  if pointer_wobble.is_some() {
                      ctx.emit_error(DecodeError::unexpected(
-@@ -655,7 +812,12 @@ where
+@@ -715,7 +872,12 @@ where
              && node.children().any(|child| {
                  matches!(
                      &**child.node_name,
@@ -221,7 +221,7 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
                  )
              })
          {
-@@ -674,6 +836,7 @@ where
+@@ -734,6 +896,7 @@ where
              anim,
              custom_shader,
              pointer_wobble,
@@ -230,10 +230,10 @@ index 24527698d492ed573297643663728328f08abe58..9d3682a85e9cd7f48e8d16b92405ff10
              preserve_pointer,
          })
 diff --git a/niri-config/src/lib.rs b/niri-config/src/lib.rs
-index 2120b4879a149f3b05ed843cde94bf7c7acc05d1..a0a488d08a2fd487e6706b38c429e21c47a2e583 100644
+index 3bffe88e7404ceb54e10d81e69fe74bbf1e5ff47..00395a02b6c6ae0c4e40ea3f703c02dba85c0c21 100644
 --- a/niri-config/src/lib.rs
 +++ b/niri-config/src/lib.rs
-@@ -1564,6 +1564,7 @@ mod tests {
+@@ -2091,6 +2091,7 @@ mod tests {
                      },
                      custom_shader: None,
                      pointer_wobble: None,
@@ -242,7 +242,7 @@ index 2120b4879a149f3b05ed843cde94bf7c7acc05d1..a0a488d08a2fd487e6706b38c429e21c
                      preserve_pointer: false,
                  },
 diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
-index a75e3ac913847c22178edabcd36eef0668d741f6..3600c7e4f18e4e04831102252b298fa0ffc410a1 100644
+index eed51a4b17b8781076c44516f14b874db014cb5c..bbbb29c346485cb976dba7ebec4d56b819e2f3b7 100644
 --- a/niri-ipc/src/lib.rs
 +++ b/niri-ipc/src/lib.rs
 @@ -71,6 +71,8 @@ pub enum Request {
@@ -292,7 +292,7 @@ index a75e3ac913847c22178edabcd36eef0668d741f6..3600c7e4f18e4e04831102252b298fa0
  #[derive(Serialize, Deserialize, Debug, Clone)]
 diff --git a/src/animation/fragment_motion.rs b/src/animation/fragment_motion.rs
 new file mode 100644
-index 0000000..dd9e5d9
+index 0000000000000000000000000000000000000000..dd9e5d9d467ff1c3bc9ffecfd79c67628c96dc6d
 --- /dev/null
 +++ b/src/animation/fragment_motion.rs
 @@ -0,0 +1,1922 @@
@@ -2234,10 +2234,10 @@ index 731cd4554614076326172ce0157aa17cb3938912..e7cdb3dfe49be27e4f3d577fc0fef1ce
  
  mod size;
 diff --git a/src/cli.rs b/src/cli.rs
-index 2b1cbd6bac7300d52a7b9c8550c47af85f9931bc..e9ed81c3095e710bdbbf12a13cc41ea413801a09 100644
+index 8afca806181da6215e21fc8b5b4cc70b98cc42f4..a94a32408294bd3acd122fe1e399278649195f6e 100644
 --- a/src/cli.rs
 +++ b/src/cli.rs
-@@ -65,6 +65,8 @@ pub enum Msg {
+@@ -67,6 +67,8 @@ pub enum Msg {
      NiriFxCapabilities,
      /// Query the independent opt-in pointer deformation experiment.
      NiriFxPointerCapabilities,
@@ -2247,18 +2247,18 @@ index 2b1cbd6bac7300d52a7b9c8550c47af85f9931bc..e9ed81c3095e710bdbbf12a13cc41ea4
      NiriFxFrameTimings,
      /// List connected outputs.
 diff --git a/src/input/move_grab.rs b/src/input/move_grab.rs
-index 8834b10087974aa246ccdb2b1d7a6d9abf4b2b9d..309d9555cbc913c043821b87b12471f6316e1fc1 100644
+index b10db89ba9d31c1320db673e72eb96b2b8ed2912..40d38437d7bd1f7bc7b76a1feb884c26c9af57cd 100644
 --- a/src/input/move_grab.rs
 +++ b/src/input/move_grab.rs
-@@ -21,6 +21,7 @@ use crate::niri::State;
- use crate::utils::get_monotonic_time;
+@@ -22,6 +22,7 @@ use crate::input::AnyStartData;
+ use crate::niri::State;
  
  pub struct MoveGrab {
 +    fragment_press: bool,
-     start_data: PointerOrTouchStartData<State>,
+     start_data: AnyStartData<State>,
      start_output: Output,
      start_pos_within_output: Point<f64, Logical>,
-@@ -53,8 +54,18 @@ impl MoveGrab {
+@@ -54,8 +55,18 @@ impl MoveGrab {
      ) -> Option<Self> {
          let location = start_data.location();
          let (output, pos_within_output) = state.niri.output_under(location)?;
@@ -2277,7 +2277,7 @@ index 8834b10087974aa246ccdb2b1d7a6d9abf4b2b9d..309d9555cbc913c043821b87b12471f6
              last_location: location,
              start_data,
              start_output: output.clone(),
-@@ -80,6 +91,10 @@ impl MoveGrab {
+@@ -81,6 +92,10 @@ impl MoveGrab {
  
      fn on_ungrab(&mut self, data: &mut State) {
          let layout = &mut data.niri.layout;
@@ -2288,7 +2288,7 @@ index 8834b10087974aa246ccdb2b1d7a6d9abf4b2b9d..309d9555cbc913c043821b87b12471f6
          match self.gesture {
              GestureState::Recognizing => {
                  // Activate the window on release. This is most prominent in the overview where
-@@ -138,6 +153,10 @@ impl MoveGrab {
+@@ -139,6 +154,10 @@ impl MoveGrab {
  
      fn begin_view_offset(&mut self, data: &mut State) -> bool {
          let layout = &mut data.niri.layout;
@@ -2300,10 +2300,10 @@ index 8834b10087974aa246ccdb2b1d7a6d9abf4b2b9d..309d9555cbc913c043821b87b12471f6
              let ws_idx = ws
                  .windows()
 diff --git a/src/ipc/client.rs b/src/ipc/client.rs
-index 8a8beb2c12d1edc288d0324591738cbdc586bbf5..4810d247aa5bb8adefc0642b179157a786d27c82 100644
+index 74d1d0e00414a3638e7964d49ddf16c929fdc3b4..3fe872dca1e06185a0289b1a4384ac69d9c31989 100644
 --- a/src/ipc/client.rs
 +++ b/src/ipc/client.rs
-@@ -32,6 +32,7 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
+@@ -32,6 +32,7 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
      let request = match &msg {
          Msg::NiriFxCapabilities => Request::NiriFxCapabilities,
          Msg::NiriFxPointerCapabilities => Request::NiriFxPointerCapabilities,
@@ -2311,7 +2311,7 @@ index 8a8beb2c12d1edc288d0324591738cbdc586bbf5..4810d247aa5bb8adefc0642b179157a7
          Msg::NiriFxFrameTimings => Request::NiriFxFrameTimings,
          Msg::Version => Request::Version,
          Msg::Outputs => Request::Outputs,
-@@ -114,7 +115,10 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
+@@ -130,7 +131,10 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
      let response = reply.map_err(|err_msg| anyhow!(err_msg).context("niri returned an error"))?;
  
      match msg {
@@ -2324,10 +2324,10 @@ index 8a8beb2c12d1edc288d0324591738cbdc586bbf5..4810d247aa5bb8adefc0642b179157a7
              println!("{}", serde_json::to_string(&response)?);
          }
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
-index c265d53381ce010258aff3cd794dedcc848133b4..3cbc92aa6ee43d49ac4f7d8fc0d5459eb71e5f66 100644
+index d69c5239a74ca84334498787a0790aaa57813749..1f5a55707e20b940e15a826a000f386f688d42a6 100644
 --- a/src/ipc/server.rs
 +++ b/src/ipc/server.rs
-@@ -335,6 +335,52 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
+@@ -338,6 +338,52 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
                      .map_err(|_| String::from("error verifying pointer renderer"))?,
              )
          }
@@ -2381,7 +2381,7 @@ index c265d53381ce010258aff3cd794dedcc848133b4..3cbc92aa6ee43d49ac4f7d8fc0d5459e
              let (tx, rx) = async_channel::bounded(1);
              ctx.event_loop.insert_idle(move |state| {
 diff --git a/src/layout/mod.rs b/src/layout/mod.rs
-index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59898c5da7 100644
+index a8e9dda49479dcfb3ac9614fe33c3eb5921facb6..6b3db800952e1786296afe2ef8a4db1a5d5e8041 100644
 --- a/src/layout/mod.rs
 +++ b/src/layout/mod.rs
 @@ -76,12 +76,12 @@ use crate::utils::{
@@ -2398,7 +2398,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
  pub mod scrolling;
  pub mod shadow;
  pub mod tab_indicator;
-@@ -3791,6 +3791,69 @@ impl<W: LayoutElement> Layout<W> {
+@@ -3982,6 +3982,69 @@ impl<W: LayoutElement> Layout<W> {
          true
      }
  
@@ -2468,7 +2468,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
      pub fn interactive_move_begin(
          &mut self,
          window_id: W::Id,
-@@ -3906,7 +3969,10 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4097,7 +4160,10 @@ impl<W: LayoutElement> Layout<W> {
                          )
                      })
                      .unwrap();
@@ -2480,7 +2480,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
  
                  // Put it back to be able to easily return.
                  self.interactive_move = Some(InteractiveMoveState::Starting {
-@@ -3915,7 +3981,7 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4106,7 +4172,7 @@ impl<W: LayoutElement> Layout<W> {
                      pointer_ratio_within_window,
                  });
  
@@ -2489,7 +2489,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
                      return true;
                  }
  
-@@ -3944,6 +4010,8 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4135,6 +4201,8 @@ impl<W: LayoutElement> Layout<W> {
                              .unwrap();
  
                          let zoom = mon.overview_zoom();
@@ -2498,7 +2498,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
                          tile_pos = Some((ws_geo.loc + tile_offset.upscale(zoom), zoom));
                      }
                  }
-@@ -3984,7 +4052,9 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4175,7 +4243,9 @@ impl<W: LayoutElement> Layout<W> {
                      .adjusted_for_scale(scale);
                  tile.update_config(view_size, scale, Rc::new(options));
                  tile.begin_pointer_wobble(pointer_ratio_within_window);
@@ -2509,7 +2509,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
  
                  if is_floating {
                      // Unlock the view in case we locked it moving a fullscreen window that is
-@@ -4016,8 +4086,18 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4207,8 +4277,18 @@ impl<W: LayoutElement> Layout<W> {
  
                  if let Some((tile_pos, zoom)) = tile_pos {
                      let new_tile_pos = data.tile_render_location(zoom);
@@ -2530,7 +2530,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
                  }
  
                  self.interactive_move = Some(InteractiveMoveState::Moving(data));
-@@ -4028,6 +4108,8 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4219,6 +4299,8 @@ impl<W: LayoutElement> Layout<W> {
                      return false;
                  }
  
@@ -2539,7 +2539,7 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
                  let mut ws_id = None;
                  if let Some(mon) = self.monitor_for_output(&output) {
                      let (insert_ws, _) = mon.insert_position(move_.pointer_pos_within_output);
-@@ -4072,10 +4154,15 @@ impl<W: LayoutElement> Layout<W> {
+@@ -4263,10 +4345,15 @@ impl<W: LayoutElement> Layout<W> {
                      move_.tile.update_config(view_size, scale, Rc::new(options));
                  }
  
@@ -2558,10 +2558,10 @@ index 91f171dc7c1399a33192d68eadb7ec7cab199b0d..b8f87786ff7107a2581d9c6dcfca1a59
                  self.interactive_move = Some(InteractiveMoveState::Moving(move_));
              }
 diff --git a/src/layout/tests.rs b/src/layout/tests.rs
-index 31265dd9dfbc37c0c063808d45cf3f316b777d10..ff43c992f03251d36560fd3119d10dbfcd3484ba 100644
+index 6f7ded777aa8dabbf81dc2c63d86c87bbfe9b45b..340c619211014ebb9834f66c4bfd75229128e6ea 100644
 --- a/src/layout/tests.rs
 +++ b/src/layout/tests.rs
-@@ -3929,3 +3929,138 @@ proptest! {
+@@ -4957,3 +4957,138 @@ proptest! {
          check_ops_with_options(options, ops);
      }
  }
@@ -2701,10 +2701,10 @@ index 31265dd9dfbc37c0c063808d45cf3f316b777d10..ff43c992f03251d36560fd3119d10dbf
 +    assert!(!tile.are_transitions_ongoing());
 +}
 diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
-index af830730fb9f33d6e17786dd886733a9b0d19892..c2f79689d04000a3921dbb8ab320229f4ff1d09b 100644
+index 4c26e47918c3326686fbd92d5e416f464d6ba0c0..56f7260626a5f6ec1c88025a9965d23d912e7552 100644
 --- a/src/layout/tests/animations.rs
 +++ b/src/layout/tests/animations.rs
-@@ -2155,3 +2155,338 @@ fn resize_handoff_off_after_focus_reassignment_settles_shared_size_without_new_g
+@@ -2331,3 +2331,338 @@ fn resize_handoff_off_after_focus_reassignment_settles_shared_size_without_new_g
          }
      }
  }
@@ -3044,7 +3044,7 @@ index af830730fb9f33d6e17786dd886733a9b0d19892..c2f79689d04000a3921dbb8ab320229f
 +        .is_none());
 +}
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac6724322cca2 100644
+index 0155657857fbc542963cc7b8fde0e2441d092b1f..1bf99bcf4392a04ba687ac1585babeb251d21a91 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -16,6 +16,10 @@ use super::{
@@ -3069,7 +3069,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
  
      /// Input owns the grab; this only deforms its texture and settles after release.
      pub(super) pointer_wobble: Option<PointerWobble>,
-@@ -235,6 +243,8 @@ impl<W: LayoutElement> Tile<W> {
+@@ -236,6 +244,8 @@ impl<W: LayoutElement> Tile<W> {
              move_x_animation: None,
              move_y_animation: None,
              movement_effect: RefCell::new(None),
@@ -3078,7 +3078,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
              pointer_wobble: None,
              pointer_wobble_effect: RefCell::new(None),
              pointer_parent_end: Cell::new(None),
-@@ -275,7 +285,15 @@ impl<W: LayoutElement> Tile<W> {
+@@ -276,7 +286,15 @@ impl<W: LayoutElement> Tile<W> {
              self.pointer_wobble_effect.borrow_mut().take();
              self.pointer_parent_end.set(None);
          }
@@ -3094,7 +3094,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
          // Off is an explicit immediate choice, not a shader-reload handoff.
          if self.options.animations.off || self.options.animations.window_resize.anim.off {
              if let Some(geometry) = self
-@@ -312,6 +330,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -316,6 +334,7 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      pub fn update_shaders(&mut self) {
@@ -3102,7 +3102,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
          self.border.update_shaders();
          self.focus_ring.update_shaders();
          self.shadow.update_shaders();
-@@ -570,6 +589,36 @@ impl<W: LayoutElement> Tile<W> {
+@@ -574,6 +593,36 @@ impl<W: LayoutElement> Tile<W> {
          self.rounded_corner_damage.set_corner_radius(radius);
      }
  
@@ -3139,7 +3139,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
      fn pointer_wobble_enabled(&self) -> bool {
          !self.options.animations.off
              && !self.clock.should_complete_instantly()
-@@ -582,6 +631,47 @@ impl<W: LayoutElement> Tile<W> {
+@@ -586,6 +635,47 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      pub(super) fn begin_pointer_wobble(&mut self, ratio: (f64, f64)) {
@@ -3187,7 +3187,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
          if !self.pointer_wobble_enabled() {
              return;
          }
-@@ -608,18 +698,37 @@ impl<W: LayoutElement> Tile<W> {
+@@ -612,18 +702,37 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      pub(super) fn push_pointer_wobble(&mut self, delta: Point<f64, Logical>) {
@@ -3225,7 +3225,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
          if let Some(open) = &mut self.open_animation {
              if open.is_done() {
                  self.open_animation = None;
-@@ -688,6 +797,11 @@ impl<W: LayoutElement> Tile<W> {
+@@ -692,6 +801,11 @@ impl<W: LayoutElement> Tile<W> {
  
      pub fn are_transitions_ongoing(&self) -> bool {
          self.open_animation.is_some()
@@ -3237,7 +3237,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
              || self
                  .pointer_wobble
                  .as_ref()
-@@ -1743,22 +1857,82 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1785,22 +1899,82 @@ impl<W: LayoutElement> Tile<W> {
                  motion = Some(motion.map_or(own, |state| state.combined(own)));
              }
          }
@@ -3325,7 +3325,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
              self.movement_effect.borrow_mut().take();
          }
  
-@@ -1818,7 +1992,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1860,7 +2034,7 @@ impl<W: LayoutElement> Tile<W> {
                  }
                  Err(err) => warn!("error rendering pointer wobble: {err:?}"),
              }
@@ -3334,7 +3334,7 @@ index f4b37c727d6aeb3d98aef7d464462a0c75bcd40a..214c579d78d96c42a47d7e5cde5ac672
              let mut ctx = ctx.as_gles();
              let mut elements = Vec::new();
              self.render_inner(
-@@ -1828,23 +2002,35 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1870,23 +2044,35 @@ impl<W: LayoutElement> Tile<W> {
                  focus_ring,
                  &mut |elem| elements.push(elem),
              );
@@ -3386,7 +3386,7 @@ diff --git a/src/render_helpers/movement.rs b/src/render_helpers/movement.rs
 index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723c6c1f97a 100644
 --- a/src/render_helpers/movement.rs
 +++ b/src/render_helpers/movement.rs
-@@ -8,11 +8,12 @@
+@@ -8,11 +8,12 @@ use smithay::backend::renderer::element::{Element, Kind, RenderElement};
  use smithay::backend::renderer::gles::{GlesRenderer, Uniform};
  use smithay::backend::renderer::Texture;
  use smithay::utils::{Logical, Point, Rectangle, Scale, Size};
@@ -3400,7 +3400,7 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
  use crate::animation::{Animation, Clock};
  
  /// Layout samples use the compositor clock, so slow-motion and repeated render
-@@ -29,6 +30,22 @@
+@@ -29,6 +30,22 @@ pub struct MovementState {
  }
  
  impl MovementState {
@@ -3423,7 +3423,7 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
      pub fn end_time(&self) -> Duration {
          self.end
      }
-@@ -245,6 +262,7 @@
+@@ -245,6 +262,7 @@ pub struct MovementEffect {
      clock: Clock,
      buffer: OffscreenBuffer,
      continuity: RefCell<MotionContinuity>,
@@ -3431,19 +3431,18 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
  }
  
  impl MovementEffect {
-@@ -254,10 +272,20 @@
+@@ -254,10 +272,20 @@ impl MovementEffect {
              clock,
              buffer: OffscreenBuffer::default(),
              continuity: RefCell::new(MotionContinuity::default()),
--        }
 +            fragment_active: Cell::new(false),
-+        }
-+    }
-+
-+    pub fn start_fragment(&self) {
-+        self.fragment_active.set(true);
+         }
      }
  
++    pub fn start_fragment(&self) {
++        self.fragment_active.set(true);
++    }
++
      pub fn continuation(&self) -> Option<crate::layout::closing_window::AnimationContinuation> {
 +        // The timed close continuation has no fragment spring ABI. Freeze the
 +        // existing target-protected rendered snapshot instead of re-fragmenting it.
@@ -3453,7 +3452,7 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
          let state = self.continuity.borrow();
          let motion = state.previous?;
          let at = self.clock.now();
-@@ -307,9 +335,17 @@
+@@ -307,9 +335,17 @@ impl MovementEffect {
          location: Point<f64, Logical>,
          scale: Scale<f64>,
          alpha: f32,
@@ -3473,7 +3472,7 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
          let clamped_progress = progress.clamp(0., 1.);
          let (elem, _sync_point, mut data) = self
              .buffer
-@@ -321,14 +357,40 @@
+@@ -321,14 +357,40 @@ impl MovementEffect {
          let texture = elem.texture();
          let texture_size = elem.logical_size();
  
@@ -3520,7 +3519,7 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
          area.loc -= diff;
          area.size += diff.upscale(2.).to_size();
  
-@@ -364,7 +426,9 @@
+@@ -364,7 +426,9 @@ impl MovementEffect {
                  Uniform::new("niri_move_impulse", impulse),
                  Uniform::new(
                      "niri_move_delta",
@@ -3531,7 +3530,7 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
                  ),
              ]),
              HashMap::from([(String::from("niri_tex"), texture.clone())]),
-@@ -379,9 +443,442 @@
+@@ -379,9 +443,442 @@ impl MovementEffect {
      }
  }
  
@@ -3974,12 +3973,10 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
  
      fn state(progress: f64, x: f64, seconds: f64, end: f64) -> MovementState {
          MovementState {
-@@ -393,6 +890,29 @@
-             travel_velocity: Point::from((x, 0.)),
-             remaining: Point::from((x * (1. - progress), 0.)),
+@@ -395,6 +892,29 @@ mod tests {
          }
-+    }
-+
+     }
+ 
 +    #[test]
 +    fn fragment_motion_opposed_total_deltas_keep_real_combined_travel() {
 +        let parent = state(0.3, 500., 0.3, 1.3).with_layout((100., 0.).into(), (500., 0.).into());
@@ -4001,11 +3998,13 @@ index fddf12b49ee8c844a75b48c14f7157507e5ef246..7a2fd3881eed81df4bd9047ae8b16723
 +        assert!(effect.continuation().is_some());
 +        effect.start_fragment();
 +        assert!(effect.continuation().is_none());
-     }
- 
++    }
++
      #[test]
+     fn uninterrupted_phase_matches_layout() {
+         let mut motion = MotionContinuity::default();
 diff --git a/src/render_helpers/shader_element.rs b/src/render_helpers/shader_element.rs
-index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d325ab0fb 100644
+index c5cede8ee9baeadeefa67cd7ad41917b2a4d33c1..ca4b5c20a6f92525b57b15f9062cdd178d77a14c 100644
 --- a/src/render_helpers/shader_element.rs
 +++ b/src/render_helpers/shader_element.rs
 @@ -32,6 +32,9 @@ pub struct ShaderRenderElement {
@@ -4093,7 +4092,7 @@ index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d
          })?
      }
  
-@@ -206,6 +229,7 @@ impl ShaderRenderElement {
+@@ -205,6 +228,7 @@ impl ShaderRenderElement {
              alpha,
              additional_uniforms,
              textures,
@@ -4101,7 +4100,7 @@ index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d
              kind,
          }
      }
-@@ -222,6 +246,7 @@ impl ShaderRenderElement {
+@@ -221,6 +245,7 @@ impl ShaderRenderElement {
              alpha: 1.,
              additional_uniforms: Rc::new([]),
              textures: HashMap::new(),
@@ -4109,7 +4108,7 @@ index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d
              kind,
          }
      }
-@@ -231,6 +256,13 @@ impl ShaderRenderElement {
+@@ -230,6 +255,13 @@ impl ShaderRenderElement {
          self
      }
  
@@ -4123,7 +4122,7 @@ index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d
      pub fn damage_all(&mut self) {
          self.commit_counter.increment();
      }
-@@ -250,6 +282,7 @@ impl ShaderRenderElement {
+@@ -249,6 +281,7 @@ impl ShaderRenderElement {
          self.alpha = alpha;
          self.additional_uniforms = uniforms;
          self.textures = textures;
@@ -4131,7 +4130,7 @@ index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d
  
          self.commit_counter.increment();
      }
-@@ -298,6 +331,221 @@ impl Element for ShaderRenderElement {
+@@ -297,6 +330,221 @@ impl Element for ShaderRenderElement {
      }
  }
  
@@ -4353,7 +4352,7 @@ index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d
  impl RenderElement<GlesRenderer> for ShaderRenderElement {
      fn draw(
          &self,
-@@ -325,6 +573,10 @@ impl RenderElement<GlesRenderer> for ShaderRenderElement {
+@@ -324,6 +572,10 @@ impl RenderElement<GlesRenderer> for ShaderRenderElement {
          };
          let mut resources = resources.borrow_mut();
  
@@ -4364,7 +4363,7 @@ index 7309e62d00b111adcf90b65d584fa028f7f58f6f..6ac71b3a12af9755cc456eb398d8730d
          let supports_instancing = frame.capabilities().contains(&Capability::Instancing);
  
          // prepare the vertices
-@@ -563,3 +815,74 @@ impl<'render> RenderElement<TtyRenderer<'render>> for ShaderRenderElement {
+@@ -562,3 +814,74 @@ impl<'render> RenderElement<TtyRenderer<'render>> for ShaderRenderElement {
          None
      }
  }

@@ -12,6 +12,16 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+# Native clips recorded before a compositor base change stay valid evidence for that
+# base only. Their exact patch hashes remain checked, and every page that shows one must
+# say which Niri version it was recorded on. Drop an entry once its clips are re-recorded.
+EARLIER_RECORDINGS = {
+    "8ed0da44d974c32c6877d2f4630c314da0717ecb": {
+        "version": "26.04",
+        "patch_sha256": "53e92291068cb02f7eeb3e9ea93e53c12a3e11840ff552c21c8c73763264cce3",
+        "pointer_patch_sha256": "033d2b90a75ab608e6c8bfe223fa26d93fbb94b5ac403e5a6cf1bc475f5ac0c3",
+    }
+}
 
 
 def without_fences(text):
@@ -41,9 +51,27 @@ def recording_sources(clip, errors):
         ("pointer_patch_sha256", "niri-pointer-wobble.patch"),
     ):
         if key in clip:
+            earlier = EARLIER_RECORDINGS.get(clip.get("revision"))
+            if earlier:
+                if clip[key] != earlier[key]:
+                    errors.append(f"Recording does not match its Niri revision: {name}: {patch}")
+                continue
             digest = hashlib.sha256((ROOT / "experimental" / patch).read_bytes()).hexdigest()
             if digest != clip[key]:
                 errors.append(f"Native patch changed; regenerate {name}: {patch}")
+
+
+def recording_labels(pages, clips, errors):
+    """Require a visible version label wherever an earlier native recording is shown."""
+    versions = {
+        clip["file"]: EARLIER_RECORDINGS[clip["revision"]]["version"]
+        for clip in clips
+        if "patch_sha256" in clip and clip.get("revision") in EARLIER_RECORDINGS
+    }
+    for page, (text, gifs) in pages.items():
+        for version in sorted({versions[gif] for gif in gifs if gif in versions}):
+            if f"recorded on Niri {version}" not in " ".join(text.split()):
+                errors.append(f"{page}: label native clips as recorded on Niri {version}")
 
 
 def recorded_documents(clip, profile_sources, errors):
@@ -116,7 +144,9 @@ def main():
     )
     links = 0
     referenced_gifs = set()
+    pages = {}
     for doc in docs:
+        shown = set()
         text = without_fences(doc.read_text())
         targets = re.findall(r"!?\[[^\]]*\]\(([^\s)]+)(?:\s+\"[^\"]*\")?\)", text)
         targets += re.findall(r"(?:src|href)=[\"']([^\"']+)[\"']", text)
@@ -127,7 +157,7 @@ def main():
             links += 1
             dest = (doc.parent / unquote(url.path)).resolve() if url.path else doc
             if dest.suffix == ".gif" and dest.is_relative_to(ROOT):
-                referenced_gifs.add(str(dest.relative_to(ROOT)))
+                shown.add(str(dest.relative_to(ROOT)))
             if not dest.is_relative_to(ROOT) or not dest.exists():
                 errors.append(f"{doc.relative_to(ROOT)}: missing/outside local target {target}")
             elif (
@@ -136,6 +166,8 @@ def main():
                 and unquote(url.fragment) not in anchors(dest.read_text())
             ):
                 errors.append(f"{doc.relative_to(ROOT)}: missing heading {target}")
+        referenced_gifs |= shown
+        pages[str(doc.relative_to(ROOT))] = (text, shown)
 
     from niri_fx import __version__
 
@@ -303,6 +335,7 @@ def main():
             if asdict(Effect(**clip["effect"])) != asdict(expected):
                 errors.append(f"Scenario settings changed; regenerate {clip['name']}.gif")
         recording_sources(clip, errors)
+    recording_labels(pages, [*native, *scenarios], errors)
     gifs = list((ROOT / "docs/gifs").glob("*.gif"))
     listed = {clip["file"] for clip in manifest["clips"]} | {"docs/gifs/native-swap.gif"}
     listed |= {clip["file"] for clip in native}

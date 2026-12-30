@@ -6,8 +6,8 @@ desktop features and regression tests in one optimized build. Choose effects
 through Library or the CLI; individual patch variants below are for development
 and regression comparisons.
 
-This directory contains a patch for Niri **8ed0da44d974c32c6877d2f4630c314da0717ecb**
-(26.04). These rendering interfaces are maintained by NiriFX, not upstream Niri.
+This directory contains a patch for Niri **916ab0abcf2f5cb1021fd9c8e10689c01908aa54**
+(26.12). These rendering interfaces are maintained by NiriFX, not upstream Niri.
 The patches are **GPL-3.0-or-later**, matching Niri;
 see [COPYING-NIRI](COPYING-NIRI). NiriFX's original Python/GLSL code remains MIT.
 Niri's original source and copyright notices remain in the patched checkout.

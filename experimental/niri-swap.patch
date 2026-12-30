@@ -1,8 +1,8 @@
 diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
-index 9d3682a..ce33d06 100644
+index 75a1d4e055b43f69e3d160b8e734ab7dcd2eb24b..2c42fb7e447f815201e6f4b0f81bb78cbcf6f624 100644
 --- a/niri-config/src/animations.rs
 +++ b/niri-config/src/animations.rs
-@@ -13,6 +13,7 @@ pub struct Animations {
+@@ -18,6 +18,7 @@ pub struct Animations {
      pub window_close: WindowCloseAnim,
      pub horizontal_view_movement: HorizontalViewMovementAnim,
      pub window_movement: WindowMovementAnim,
@@ -10,7 +10,7 @@ index 9d3682a..ce33d06 100644
      pub window_resize: WindowResizeAnim,
      pub config_notification_open_close: ConfigNotificationOpenCloseAnim,
      pub exit_confirmation_open_close: ExitConfirmationOpenCloseAnim,
-@@ -29,6 +30,7 @@ impl Default for Animations {
+@@ -34,6 +35,7 @@ impl Default for Animations {
              workspace_switch: Default::default(),
              horizontal_view_movement: Default::default(),
              window_movement: Default::default(),
@@ -18,7 +18,7 @@ index 9d3682a..ce33d06 100644
              window_open: Default::default(),
              window_close: Default::default(),
              window_resize: Default::default(),
-@@ -60,6 +62,8 @@ pub struct AnimationsPart {
+@@ -65,6 +67,8 @@ pub struct AnimationsPart {
      #[knuffel(child)]
      pub window_movement: Option<WindowMovementAnim>,
      #[knuffel(child)]
@@ -27,7 +27,7 @@ index 9d3682a..ce33d06 100644
      pub window_resize: Option<WindowResizeAnim>,
      #[knuffel(child)]
      pub config_notification_open_close: Option<ConfigNotificationOpenCloseAnim>,
-@@ -99,6 +103,9 @@ impl MergeWith<AnimationsPart> for Animations {
+@@ -104,6 +108,9 @@ impl MergeWith<AnimationsPart> for Animations {
              value.preserve_pointer = false;
              self.window_movement = value;
          }
@@ -37,7 +37,7 @@ index 9d3682a..ce33d06 100644
          merge_clone!(
              (self, part),
              workspace_switch,
-@@ -380,6 +387,40 @@ mod movement_shader_tests {
+@@ -440,6 +447,40 @@ mod movement_shader_tests {
          Ok(config)
      }
  
@@ -78,7 +78,7 @@ index 9d3682a..ce33d06 100644
      #[test]
      fn fragment_motion_settings_are_bounded_and_preserved_with_movement() {
          let base = "animations { window-movement { fragment-motion {}; }; }";
-@@ -1307,3 +1348,39 @@ where
+@@ -1379,3 +1420,39 @@ where
          })
      }
  }
@@ -119,10 +119,10 @@ index 9d3682a..ce33d06 100644
 +    }
 +}
 diff --git a/niri-config/src/lib.rs b/niri-config/src/lib.rs
-index a0a488d..cca2a2d 100644
+index 00395a02b6c6ae0c4e40ea3f703c02dba85c0c21..24d47744db0e3a59f64efa84202205d961720962 100644
 --- a/niri-config/src/lib.rs
 +++ b/niri-config/src/lib.rs
-@@ -1568,6 +1568,7 @@ mod tests {
+@@ -2095,6 +2095,7 @@ mod tests {
                      preserve_movement: false,
                      preserve_pointer: false,
                  },
@@ -131,7 +131,7 @@ index a0a488d..cca2a2d 100644
                      anim: Animation {
                          off: false,
 diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
-index 3600c7e..17a9bcd 100644
+index bbbb29c346485cb976dba7ebec4d56b819e2f3b7..36c9627722bc1a5812832e68b1ccaa4a8807e97a 100644
 --- a/niri-ipc/src/lib.rs
 +++ b/niri-ipc/src/lib.rs
 @@ -69,6 +69,8 @@ pub enum Request {
@@ -152,7 +152,7 @@ index 3600c7e..17a9bcd 100644
      /// Pointer support is independent of the existing movement contract.
      NiriFxPointerCapabilities(NiriFxPointerCapabilities),
      /// Continuous square-fragment movement support in the current renderer.
-@@ -2196,3 +2200,17 @@ mod tests {
+@@ -2609,3 +2613,17 @@ mod tests {
          assert!("10% ".parse::<PositionChange>().is_err());
      }
  }
@@ -171,7 +171,7 @@ index 3600c7e..17a9bcd 100644
 +    pub configured: bool,
 +}
 diff --git a/src/animation/movement.rs b/src/animation/movement.rs
-index f27f87e..99cf79d 100644
+index 5a3c70547105fa956b87d992d301ce55357cbd29..99d99ed91844eb5bcbc6b402a614fec31936d045 100644
 --- a/src/animation/movement.rs
 +++ b/src/animation/movement.rs
 @@ -12,6 +12,7 @@ use super::{Animation, ResizePath};
@@ -182,7 +182,7 @@ index f27f87e..99cf79d 100644
      handoff: Option<Handoff>,
      minimum: Option<f64>,
      resize: Vec<(ResizePath, f64)>,
-@@ -77,6 +78,7 @@ impl MoveAnimation {
+@@ -81,6 +82,7 @@ impl MoveAnimation {
          Self {
              anim,
              from,
@@ -191,10 +191,10 @@ index f27f87e..99cf79d 100644
              minimum: None,
              resize: Vec::new(),
 diff --git a/src/backend/tty.rs b/src/backend/tty.rs
-index 665122d..2b8dbe8 100644
+index 7b7f0203e5944b41bcaf6cea559e9ea5608ca448..b06107b79cc083bea440161fd4954bf2055ab99f 100644
 --- a/src/backend/tty.rs
 +++ b/src/backend/tty.rs
-@@ -843,6 +843,14 @@ impl Tty {
+@@ -873,6 +873,14 @@ impl Tty {
              if let Some(src) = config.animations.window_open.custom_shader.as_deref() {
                  shaders::set_custom_open_program(gles_renderer, Some(src));
              }
@@ -210,10 +210,10 @@ index 665122d..2b8dbe8 100644
                  shaders::set_custom_move_program(gles_renderer, Some(src));
              }
 diff --git a/src/backend/winit.rs b/src/backend/winit.rs
-index 339f88d..0739d6a 100644
+index f5233322627e4a5ea224d55fec246d34ec2629c5..a132d5fb4944e5e3a04f0622681bdafe26299474 100644
 --- a/src/backend/winit.rs
 +++ b/src/backend/winit.rs
-@@ -168,6 +168,14 @@ impl Winit {
+@@ -212,6 +212,14 @@ impl Winit {
          if let Some(src) = config.animations.window_open.custom_shader.as_deref() {
              shaders::set_custom_open_program(renderer, Some(src));
          }
@@ -229,10 +229,10 @@ index 339f88d..0739d6a 100644
              shaders::set_custom_move_program(renderer, Some(src));
          }
 diff --git a/src/cli.rs b/src/cli.rs
-index e9ed81c..ed7d704 100644
+index a94a32408294bd3acd122fe1e399278649195f6e..199c24a3cd272ba21ad19b6d3e96bb18ff8b923e 100644
 --- a/src/cli.rs
 +++ b/src/cli.rs
-@@ -63,6 +63,8 @@ pub enum Sub {
+@@ -65,6 +65,8 @@ pub enum Sub {
  pub enum Msg {
      /// Verify the running experimental NiriFX shader interface without activation.
      NiriFxCapabilities,
@@ -242,10 +242,10 @@ index e9ed81c..ed7d704 100644
      NiriFxPointerCapabilities,
      /// Verify the additive continuous fragment movement interface.
 diff --git a/src/ipc/client.rs b/src/ipc/client.rs
-index 4810d24..18345d8 100644
+index 3fe872dca1e06185a0289b1a4384ac69d9c31989..55aa61d77f91d05201598bd2fb5d5c66bdcc1c3e 100644
 --- a/src/ipc/client.rs
 +++ b/src/ipc/client.rs
-@@ -31,6 +31,7 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
+@@ -31,6 +31,7 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
  
      let request = match &msg {
          Msg::NiriFxCapabilities => Request::NiriFxCapabilities,
@@ -253,7 +253,7 @@ index 4810d24..18345d8 100644
          Msg::NiriFxPointerCapabilities => Request::NiriFxPointerCapabilities,
          Msg::NiriFxFragmentCapabilities => Request::NiriFxFragmentCapabilities,
          Msg::NiriFxFrameTimings => Request::NiriFxFrameTimings,
-@@ -116,6 +117,7 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
+@@ -132,6 +133,7 @@ pub fn handle_msg(mut msg: Msg, json: bool, print_request: bool) -> anyhow::Resu
  
      match msg {
          Msg::NiriFxCapabilities
@@ -262,10 +262,10 @@ index 4810d24..18345d8 100644
          | Msg::NiriFxFragmentCapabilities
          | Msg::NiriFxFrameTimings => {
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
-index 3cbc92a..1ae5163 100644
+index 1f5a55707e20b940e15a826a000f386f688d42a6..a8307cb108e817a6d9ebdb04936769460e33e2fa 100644
 --- a/src/ipc/server.rs
 +++ b/src/ipc/server.rs
-@@ -272,6 +272,27 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
+@@ -275,6 +275,27 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
      let response = match request {
          Request::ReturnError => return Err(String::from("example compositor error")),
          Request::Version => Response::Version(version()),
@@ -294,7 +294,7 @@ index 3cbc92a..1ae5163 100644
              let (tx, rx) = async_channel::bounded(1);
              ctx.event_loop.insert_idle(move |state| {
 diff --git a/src/layout/closing_window.rs b/src/layout/closing_window.rs
-index 55e8f31..e247448 100644
+index b66d3aa0ab74f192e43d0d0ac906e06b567b0096..18f51d0a4aa75aaa646750b8f39a0b0e3634b085 100644
 --- a/src/layout/closing_window.rs
 +++ b/src/layout/closing_window.rs
 @@ -37,6 +37,7 @@ pub enum AnimationContinuation {
@@ -305,7 +305,7 @@ index 55e8f31..e247448 100644
      },
  }
  
-@@ -335,6 +336,7 @@ impl ClosingWindow {
+@@ -334,6 +335,7 @@ impl ClosingWindow {
          let closing = self.anim_state.progress();
          let fade = closing * closing * (3. - 2. * closing);
          let mut program = ProgramType::Close;
@@ -313,7 +313,7 @@ index 55e8f31..e247448 100644
          let mut progress = anim.value();
          let mut random_seed = self.random_seed;
          let mut alpha = if resizing {
-@@ -360,8 +362,10 @@ impl ClosingWindow {
+@@ -359,8 +361,10 @@ impl ClosingWindow {
                      path,
                      random_seed: seed,
                      delta: travel,
@@ -324,7 +324,7 @@ index 55e8f31..e247448 100644
                      let (phase, direction, displacement) = path.sample();
                      progress = phase;
                      random_seed = *seed;
-@@ -375,7 +379,7 @@ impl ClosingWindow {
+@@ -374,7 +378,7 @@ impl ClosingWindow {
          let clamped_progress = progress.clamp(0., 1.);
  
          if (!resizing || self.continuation.is_some())
@@ -333,7 +333,7 @@ index 55e8f31..e247448 100644
          {
              let area_loc = Vec2::new(view_rect.loc.x as f32, view_rect.loc.y as f32);
              let area_size = Vec2::new(view_rect.size.w as f32, view_rect.size.h as f32);
-@@ -416,20 +420,23 @@ impl ClosingWindow {
+@@ -415,20 +419,23 @@ impl ClosingWindow {
                      [delta.x as f32, delta.y as f32],
                  ));
              }
@@ -372,47 +372,47 @@ index 55e8f31..e247448 100644
  
          let elem = TextureRenderElement::from_texture_buffer(
 diff --git a/src/layout/scrolling.rs b/src/layout/scrolling.rs
-index 01c4931..3cae1d1 100644
+index 9e85c3cad2c7c918f557a0c9923d76f364aaab69..4c3387f0df0c3952bbb73b031cdc38d04738015f 100644
 --- a/src/layout/scrolling.rs
 +++ b/src/layout/scrolling.rs
-@@ -1702,6 +1702,10 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1729,6 +1729,10 @@ impl<W: LayoutElement> ScrollingSpace<W> {
      }
  
-     fn move_column_to(&mut self, new_idx: usize) {
-+        self.move_column_to_with_swap(new_idx, false);
+     fn move_column_to(&mut self, new_idx: usize, focus: bool) {
++        self.move_column_to_with_swap(new_idx, focus, false);
 +    }
 +
-+    fn move_column_to_with_swap(&mut self, new_idx: usize, swap: bool) {
++    fn move_column_to_with_swap(&mut self, new_idx: usize, focus: bool, swap: bool) {
          if self.active_column_idx == new_idx {
              return;
          }
-@@ -1721,17 +1725,17 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -1748,17 +1752,17 @@ impl<W: LayoutElement> ScrollingSpace<W> {
  
          // The column we just moved is offset by the difference between its new and old position.
          let new_col_x = self.column_x(new_idx);
--        self.columns[new_idx].animate_move_from(current_col_x - new_col_x);
+-        self.columns[new_idx].animate_move_x_from(current_col_x - new_col_x);
 +        self.columns[new_idx].animate_action_from(current_col_x - new_col_x, swap);
  
          // All columns in between moved by the width of the column that we just moved.
          let others_x_offset = next_col_x - current_col_x;
          if self.active_column_idx < new_idx {
              for col in &mut self.columns[self.active_column_idx..new_idx] {
--                col.animate_move_from(others_x_offset);
+-                col.animate_move_x_from(others_x_offset);
 +                col.animate_action_from(others_x_offset, swap);
              }
          } else {
              for col in &mut self.columns[new_idx + 1..=self.active_column_idx] {
--                col.animate_move_from(-others_x_offset);
+-                col.animate_move_x_from(-others_x_offset);
 +                col.animate_action_from(-others_x_offset, swap);
              }
          }
  
-@@ -2087,13 +2091,19 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -2124,13 +2128,19 @@ impl<W: LayoutElement> ScrollingSpace<W> {
          if self.columns[source_column_idx].tiles.len() == 1
              && self.columns[target_column_idx].tiles.len() == 1
          {
--            return self.move_column_to(target_column_idx);
-+            return self.move_column_to_with_swap(target_column_idx, true);
+-            return self.move_column_to(target_column_idx, focus);
++            return self.move_column_to_with_swap(target_column_idx, focus, true);
          }
  
          let source_tile_idx = self.columns[source_column_idx].active_tile_idx;
@@ -428,7 +428,7 @@ index 01c4931..3cae1d1 100644
          // capture the original positions of the tiles
          let (mut source_pt, mut target_pt) = (
              self.columns[source_column_idx].render_offset()
-@@ -2168,7 +2178,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -2205,7 +2215,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
  
          // Animations
          self.columns[target_column_idx].tiles[target_tile_idx]
@@ -437,7 +437,7 @@ index 01c4931..3cae1d1 100644
          self.columns[target_column_idx].tiles[target_tile_idx].ensure_alpha_animates_to_1();
  
          // FIXME: this stop_move_animations() causes the target tile animation to "reset" when
-@@ -2178,7 +2188,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+@@ -2215,7 +2225,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
          // cancel all ongoing target tile animations.
          self.columns[source_column_idx].tiles[source_tile_idx].stop_move_animations();
          self.columns[source_column_idx].tiles[source_tile_idx]
@@ -445,22 +445,22 @@ index 01c4931..3cae1d1 100644
 +            .animate_swap_from(target_pt - source_pt, target_swap);
          self.columns[source_column_idx].tiles[source_tile_idx].ensure_alpha_animates_to_1();
  
-         self.activate_column(target_column_idx);
-@@ -2996,6 +3006,7 @@ impl<W: LayoutElement> ScrollingSpace<W> {
-                             Point::from((-m.distance(), 0.)),
-                             self.clock.now(),
-                         )
-+                        .with_swap(m.swap.clone())
-                         .with_layout(
-                             Point::from((-m.offset(), 0.)),
-                             Point::from((m.velocity(), 0.)),
-@@ -4211,6 +4222,34 @@ impl<W: LayoutElement> Column<W> {
-         MoveAnimation::follow_resize(&mut self.move_animation, path, factor, delta);
+         if focus {
+@@ -4331,6 +4341,7 @@ impl<W: LayoutElement> Column<W> {
+                 axis.upscale(-movement.distance()),
+                 self.clock.now(),
+             )
++            .with_swap(movement.swap.clone())
+             .with_layout(
+                 axis.upscale(-movement.offset()),
+                 axis.upscale(movement.velocity()),
+@@ -4350,6 +4361,34 @@ impl<W: LayoutElement> Column<W> {
+         }
      }
  
 +    #[cfg(test)]
 +    pub(super) fn swap_animation(&self) -> Option<&Rc<niri_config::animations::WindowSwapAnim>> {
-+        self.move_animation
++        self.move_x_animation
 +            .as_ref()
 +            .and_then(|motion| motion.swap.as_ref())
 +    }
@@ -470,26 +470,26 @@ index 01c4931..3cae1d1 100644
 +            let config = if config.anim.off {
 +                Rc::new(config)
 +            } else {
-+                self.move_animation
++                self.move_x_animation
 +                    .as_ref()
 +                    .filter(|motion| !motion.is_done())
 +                    .and_then(|motion| motion.swap.clone())
-+                    .unwrap_or_else(|| std::rc::Rc::new(config))
++                    .unwrap_or_else(|| Rc::new(config))
 +            };
-+            if let Some(motion) = &mut self.move_animation {
++            if let Some(motion) = &mut self.move_x_animation {
 +                motion.swap = Some(config.clone());
 +            }
-+            self.animate_move_from_with_config(offset, config.anim);
-+            self.move_animation.as_mut().unwrap().swap = Some(config);
++            self.animate_move_x_from_with_config(offset, config.anim);
++            self.move_x_animation.as_mut().unwrap().swap = Some(config);
 +        } else {
-+            self.animate_move_from(offset);
++            self.animate_move_x_from(offset);
 +        }
 +    }
 +
-     pub fn animate_move_from(&mut self, from_x_offset: f64) {
-         self.animate_move_from_with_config(
-             from_x_offset,
-@@ -4238,13 +4277,14 @@ impl<W: LayoutElement> Column<W> {
+     fn follow_resize_x(&mut self, path: ResizePath, factor: f64, delta: f64) {
+         MoveAnimation::follow_resize(&mut self.move_x_animation, path, factor, delta);
+     }
+@@ -4398,13 +4437,14 @@ impl<W: LayoutElement> Column<W> {
                      .window_movement
                      .custom_shader
                      .is_some()
@@ -502,14 +502,23 @@ index 01c4931..3cae1d1 100644
          // A config reload applies after the current path has settled.
 -        let anim = if velocity.is_some() {
 +        let anim = if velocity.is_some() && !config.off {
-             self.move_animation
+             self.move_x_animation
+                 .as_ref()
+                 .unwrap()
+@@ -4458,7 +4498,7 @@ impl<W: LayoutElement> Column<W> {
+             .map(MoveAnimation::velocity);
+         // Opted-in active handoffs keep their timing just like tile movements.
+         // A config reload applies after the current path has settled.
+-        let anim = if velocity.is_some() {
++        let anim = if velocity.is_some() && !config.off {
+             self.move_y_animation
                  .as_ref()
                  .unwrap()
 diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
-index c2f7968..81c57a0 100644
+index 56f7260626a5f6ec1c88025a9965d23d912e7552..c15f4ab765ee268d6d00cd7cc34f882dd6aeddeb 100644
 --- a/src/layout/tests/animations.rs
 +++ b/src/layout/tests/animations.rs
-@@ -2490,3 +2490,118 @@ fn fragment_motion_renderer_reload_defers_verdict_and_retires_failed_episode() {
+@@ -2666,3 +2666,153 @@ fn fragment_motion_renderer_reload_defers_verdict_and_retires_failed_episode() {
          .borrow()
          .is_none());
  }
@@ -538,10 +547,14 @@ index c2f7968..81c57a0 100644
 +fn swap_routing_tags_both_singleton_columns_and_keeps_ordinary_moves_separate() {
 +    let mut layout = resize_handoff_layout_with_options(false, swap_test_options());
 +    assert!(swap_sources(&layout).is_empty());
-+    Op::SwapWindowInDirection(ScrollDirection::Right).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Right,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    assert_eq!(swap_sources(&layout), vec!["swap", "swap"]);
 +    Op::CompleteAnimations.apply(&mut layout);
-+    Op::MoveColumnLeft.apply(&mut layout);
++    Op::MoveColumnLeft { focus: true }.apply(&mut layout);
 +    assert!(swap_sources(&layout).is_empty());
 +}
 +
@@ -563,7 +576,10 @@ index c2f7968..81c57a0 100644
 +                params: TestWindowParams::new(3),
 +            },
 +            Op::CompleteAnimations,
-+            Op::SwapWindowInDirection(ScrollDirection::Left),
++            Op::SwapWindowInDirection {
++                direction: ScrollDirection::Left,
++                focus: true,
++            },
 +        ],
 +    );
 +    assert_eq!(swap_sources(&layout), vec!["swap", "swap"]);
@@ -576,7 +592,11 @@ index c2f7968..81c57a0 100644
 +        .unwrap()
 +        .custom_shader = Some("next".into());
 +    layout.update_options(changed);
-+    Op::SwapWindowInDirection(ScrollDirection::Right).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Right,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    assert_eq!(swap_sources(&layout), vec!["swap", "swap"]);
 +    Op::CompleteAnimations.apply(&mut layout);
 +    assert!(swap_sources(&layout).is_empty());
@@ -585,7 +605,11 @@ index c2f7968..81c57a0 100644
 +#[test]
 +fn swap_routing_config_reload_keeps_the_current_episode_material() {
 +    let mut layout = resize_handoff_layout_with_options(false, swap_test_options());
-+    Op::SwapWindowInDirection(ScrollDirection::Right).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Right,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    let mut changed = swap_test_options();
 +    changed
 +        .animations
@@ -595,10 +619,18 @@ index c2f7968..81c57a0 100644
 +        .custom_shader = Some("next".into());
 +    layout.update_options(changed);
 +    assert_eq!(swap_sources(&layout), vec!["swap", "swap"]);
-+    Op::SwapWindowInDirection(ScrollDirection::Left).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Left,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    assert_eq!(swap_sources(&layout), vec!["swap", "swap"]);
 +    Op::CompleteAnimations.apply(&mut layout);
-+    Op::SwapWindowInDirection(ScrollDirection::Right).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Right,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    assert_eq!(swap_sources(&layout), vec!["next", "next"]);
 +}
 +
@@ -607,7 +639,11 @@ index c2f7968..81c57a0 100644
 +    let mut options = swap_test_options();
 +    options.animations.window_swap = None;
 +    let mut layout = resize_handoff_layout_with_options(false, options);
-+    Op::SwapWindowInDirection(ScrollDirection::Right).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Right,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    assert!(swap_sources(&layout).is_empty());
 +    assert!(layout.are_animations_ongoing(None));
 +}
@@ -615,13 +651,21 @@ index c2f7968..81c57a0 100644
 +#[test]
 +fn swap_routing_off_overrides_an_active_material_on_repeat() {
 +    let mut layout = resize_handoff_layout_with_options(false, swap_test_options());
-+    Op::SwapWindowInDirection(ScrollDirection::Right).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Right,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    let mut changed = swap_test_options();
 +    let config = changed.animations.window_swap.as_mut().unwrap();
 +    config.anim.off = true;
 +    config.custom_shader = None;
 +    layout.update_options(changed);
-+    Op::SwapWindowInDirection(ScrollDirection::Left).apply(&mut layout);
++    Op::SwapWindowInDirection {
++        direction: ScrollDirection::Left,
++        focus: true,
++    }
++    .apply(&mut layout);
 +    let columns = layout.active_workspace().unwrap().scrolling();
 +    assert!(columns
 +        .columns()
@@ -629,10 +673,10 @@ index c2f7968..81c57a0 100644
 +    assert!(swap_sources(&layout).is_empty());
 +}
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index 214c579..caa75c1 100644
+index 1bf99bcf4392a04ba687ac1585babeb251d21a91..49a3e27b6691814ffdea7f673ead6b6cd03b0f9c 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
-@@ -944,6 +944,65 @@ impl<W: LayoutElement> Tile<W> {
+@@ -958,6 +958,65 @@ impl<W: LayoutElement> Tile<W> {
          MoveAnimation::follow_resize(&mut self.move_y_animation, path, 1., delta);
      }
  
@@ -696,9 +740,9 @@ index 214c579..caa75c1 100644
 +    }
 +
      pub fn animate_move_from(&mut self, from: Point<f64, Logical>) {
-         self.animate_move_x_from(from.x);
-         self.animate_move_y_from(from.y);
-@@ -967,12 +1026,14 @@ impl<W: LayoutElement> Tile<W> {
+         self.animate_move_from_with_config(from, self.options.animations.window_movement.anim);
+     }
+@@ -989,6 +1048,7 @@ impl<W: LayoutElement> Tile<W> {
                      .window_movement
                      .custom_shader
                      .is_some()
@@ -706,14 +750,15 @@ index 214c579..caa75c1 100644
                      || movement.has_resize())
                      && !movement.is_done()
              })
-             .map(MoveAnimation::velocity);
+@@ -998,6 +1058,7 @@ impl<W: LayoutElement> Tile<W> {
+             .is_some_and(|move_| move_.is_between_workspaces);
          let anim = previous.as_ref().map(MoveAnimation::render_animation);
          let anim = anim
 +            .filter(|_| !config.off)
              .map(|anim| anim.restarted(1., 0., 0.))
              .unwrap_or_else(|| Animation::new(self.clock.clone(), 1., 0., 0., config));
  
-@@ -1000,12 +1061,14 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1026,6 +1087,7 @@ impl<W: LayoutElement> Tile<W> {
                      .window_movement
                      .custom_shader
                      .is_some()
@@ -721,14 +766,15 @@ index 214c579..caa75c1 100644
                      || movement.has_resize())
                      && !movement.is_done()
              })
-             .map(MoveAnimation::velocity);
+@@ -1035,6 +1097,7 @@ impl<W: LayoutElement> Tile<W> {
+             .is_some_and(|move_| move_.is_between_workspaces);
          let anim = previous.as_ref().map(MoveAnimation::render_animation);
          let anim = anim
 +            .filter(|_| !config.off)
              .map(|anim| anim.restarted(1., 0., 0.))
              .unwrap_or_else(|| Animation::new(self.clock.clone(), 1., 0., 0., config));
  
-@@ -1823,7 +1886,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1865,7 +1928,7 @@ impl<W: LayoutElement> Tile<W> {
          // A dropped tiled window can still follow its column after its own
          // offset finishes. Keep pointer arbitration until that clock finishes.
          if self.pointer_wobble.is_some() {
@@ -737,7 +783,7 @@ index 214c579..caa75c1 100644
                  self.pointer_parent_end.set(Some(parent.end_time()));
              }
          }
-@@ -1853,11 +1916,15 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1895,11 +1958,15 @@ impl<W: LayoutElement> Tile<W> {
                      delta,
                      self.clock.now(),
                  )
@@ -756,7 +802,7 @@ index 214c579..caa75c1 100644
              && Shaders::get(ctx.renderer).fragment_configured(
                  self.options
                      .animations
-@@ -1874,9 +1941,16 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1916,9 +1983,16 @@ impl<W: LayoutElement> Tile<W> {
                  m.progress >= 0. && m.progress < 1. && (m.delta.x.abs() + m.delta.y.abs()) > 0.01
              };
              active
@@ -776,7 +822,7 @@ index 214c579..caa75c1 100644
          });
          let fragment = if fragment_enabled {
              let now = self.clock.now();
-@@ -1903,7 +1977,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1945,7 +2019,7 @@ impl<W: LayoutElement> Tile<W> {
                  .unwrap();
                  state.configure(config, grid);
                  state.advance(now);
@@ -786,10 +832,10 @@ index 214c579..caa75c1 100644
                      motion: handle.clone(),
                      at: now,
 diff --git a/src/niri.rs b/src/niri.rs
-index 974d340..e748b03 100644
+index b4cef44def0d46ff0cff0da88540ea21d6cfee0a..d6d3d567802daa38f9cf9c2affa29627779d9840 100644
 --- a/src/niri.rs
 +++ b/src/niri.rs
-@@ -1579,6 +1579,17 @@ impl State {
+@@ -1955,6 +1955,17 @@ impl State {
              });
              shaders_changed = true;
          }
@@ -808,7 +854,7 @@ index 974d340..e748b03 100644
              != old_config.animations.window_movement.custom_shader
          {
 diff --git a/src/render_helpers/movement.rs b/src/render_helpers/movement.rs
-index 7a2fd38..614e4e4 100644
+index 7a2fd3881eed81df4bd9047ae8b16723c6c1f97a..614e4e45fe83f0753ef20903e6b237161330e757 100644
 --- a/src/render_helpers/movement.rs
 +++ b/src/render_helpers/movement.rs
 @@ -18,9 +18,10 @@ use crate::animation::{Animation, Clock};
@@ -981,7 +1027,7 @@ index 7a2fd38..614e4e4 100644
              delta: Point::from((x, 0.)),
              at: Duration::from_secs_f64(seconds),
 diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.rs
-index 309f224..464a3bd 100644
+index 309f224c231a68ebe194926278a287452ffe831a..464a3bd4b222ebce790e7ac6b9a7a514977836fc 100644
 --- a/src/render_helpers/shaders/mod.rs
 +++ b/src/render_helpers/shaders/mod.rs
 @@ -23,6 +23,8 @@ pub struct Shaders {

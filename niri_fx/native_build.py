@@ -14,7 +14,7 @@ import stat
 from pathlib import Path
 
 SCHEMA = 1
-REVISION = "8ed0da44d974c32c6877d2f4630c314da0717ecb"
+REVISION = "916ab0abcf2f5cb1021fd9c8e10689c01908aa54"
 STACKS = {
     "unmodified": (),
     "movement": ("niri-movement.patch",),
