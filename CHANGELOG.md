@@ -13,11 +13,11 @@ prototype's interfaces. Migration notes accompany compatibility changes.
   package, cancel without changes and select the reviewed session for next login.
   Installed, running and selected versions remain distinct; updates preserve
   saved effects and keep the current desktop running.
-- Interactive continuous-fragment previews for grab, hold, movement, reversal,
-  release and regrab, including a keyboard-playable demo and reduced-motion controls.
 - `scripts/run-nested.py` runs the nested compositor checks without a Niri desktop,
   on an isolated headless output or in a window on another Wayland desktop. CI uses
   it for the swap, fallback, texture and capture-privacy checks.
+- Interactive continuous-fragment previews for grab, hold, movement, reversal,
+  release and regrab, including a keyboard-playable demo and reduced-motion controls.
 
 ### Changed
 
@@ -31,6 +31,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
   selected when Studio opens. No extra launch flag is needed.
 - Studio uses the newly installed tools for package adoption, then asks users to
   save their draft and reopen before applying more desktop changes.
+- Continuous-fragment checks detect colored compositor `ERROR` records, which were
+  previously missed, and no longer fail on warnings that mention `os error`.
 - Continuous fragments reuse spring coefficients during long recovery without
   changing particle trajectories or preset defaults. Paired CPU measurements show
   roughly 41–48% lower dense-history recovery costs after 2–4 second gaps;
@@ -40,8 +42,6 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Fixed
 
-- Continuous-fragment checks detect colored compositor `ERROR` records, which were
-  previously missed, and no longer fail on warnings that mention `os error`.
 - `doctor` checks the verified running NiriFX bundle automatically instead of
   inspecting stock Niri on `PATH`. It distinguishes the running session from the
   next-login selection, respects explicit config/binary choices and reports Swap
