@@ -1,0 +1,84 @@
+# Effects
+
+NiriFX has 14 families of effects. A preset is one ready-made setting of a family,
+and a look pairs an opening with a closing. Browse them all in the
+[gallery](https://jturbide.github.io/niri-fx/gallery/) or the
+[preset list](presets.md).
+
+| Family | What the window does | Resize | Move and swap |
+| --- | --- | --- | --- |
+| Fragments | Breaks into squares, triangles, circles, stars and other pieces | Yes | Yes |
+| Slices | Splits into strips that slide, fold or turn | Yes | Yes |
+| Elastic | Bends and wobbles as one sheet | Yes | Yes |
+| Distortion | Ripples, swirls, glitches or sends out a shockwave | Yes | Yes |
+| Pixels | Wipes, coarsens or blows away as pixels | No | Yes |
+| Dissolve | Erodes with glowing, frosted or inky edges | No | No |
+| Iris | Opens and closes like a shutter | No | No |
+| Wisps | Thins into smoke or ink threads | No | No |
+| Hexagons | Breaks into a honeycomb | No | No |
+| Burn | Burns away like paper | No | No |
+| Glass | Cracks and falls in shards | No | No |
+| Liquid | Pours and melts | No | No |
+| Hologram | Is scanned in and out by a projector | No | No |
+| Curl | Rolls and unrolls like a page | No | No |
+
+Every family supports opening and closing. Open, close and resize work in normal Niri.
+Move, swap and drag need the [NiriFX session](session.md).
+
+## Resize
+
+![A window stretching into its new size](gifs/elastic-resize.gif)
+
+Built-in looks leave your resize animation alone. To add one, open **Customize** in
+Studio, set **Resize** to **NiriFX Style** and pick an effect. Pieces can break up the
+whole window, only its edges (**Edge Rebuild**) or gently (**Soft Reflow**). Distortion
+adds **Edge Ripple** and **Torsion**.
+
+Niri plays the effect when a window changes to a new size, such as when you switch
+column width or maximize. It does not follow the mouse while you drag an edge.
+
+## Move and swap
+
+![Two windows trading places as ribbons](gifs/native-swap-ribbon-transfer.gif)
+
+**Move** runs when windows change place, including when you reorder columns. **Swap**
+runs for Niri's `swap-window-left` and `swap-window-right` actions, and follows Move
+unless you choose another effect for it. Two effects are never mixed between windows:
+each window animates its own content.
+
+The **Movement and swaps** collection has the presets tuned for this, such as Fragment
+Wake, Ribbon Transfer and Spring Rebound.
+
+## Drag
+
+There are two ways to animate a window while you drag it.
+
+**Continuous fragments** break the window into squares that trail behind your hand and
+come back together when you let go. Choose **Gentle**, **Tear** or **Cascade** under
+Move. They need square, unrotated pieces; other shapes play their normal move effect.
+
+![Pieces trailing behind a dragged window](gifs/fragment-preview-tear.gif)
+
+**Pointer wobble** bends the whole window like a sheet of rubber. Choose **Gentle**,
+**Rubber Sheet** or **Release Settle**.
+
+![A window bending as it is dragged](gifs/pointer-preview-rubber-sheet.gif)
+
+If you select both, continuous fragments win. Move **Off** turns off fragments; Pointer
+wobble **Off** turns off only the wobble.
+
+## Workspaces and overview
+
+![Workspace, camera and overview motion](gifs/stock-balanced-motion.gif)
+
+The **Desktop motion** collection also changes how fast Niri switches workspaces,
+scrolls and opens the overview. Choose Gentle, Balanced or Playful Motion. This works
+in normal Niri. Other looks leave those timings alone.
+
+## Performance
+
+Most effects are light, but they all cost more on large windows and high-resolution
+displays. Shattered Glass is the heaviest of the material effects. Drawing it takes up to
+about 13 ms per frame at 1080p on a small integrated GPU (Radeon 610M), where the others
+stay near 7 ms or less. If an effect stutters, lower its **Intensity**, use fewer pieces
+or choose another look. The [measurements](development/performance.md) have the details.

@@ -80,8 +80,8 @@ without the NiriFX session. Do not bypass a refused native reactivation.
 
 Use the installed version's `agent-info` operation map to discover these commands.
 The full session combines all compositor features; patch subsets are development
-controls. Source installation is available, while distribution packages and
-physical desktop acceptance remain separate work.
+controls. The Arch packages `niri-fx` and `niri-fx-git` include it; elsewhere it is
+built from source. It has not been verified yet as a real login.
 
 For an authorized tool upgrade, inspect `native tools-status`, then run
 `native tools-update --registered-entry PATH` from the newly installed persistent

@@ -7,6 +7,14 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+### Changed
+
+- Rewritten documentation. The README now covers what NiriFX is, how to install, use and
+  configure it, and its license. Seven guides replace about forty overlapping pages, every
+  option is listed in a new generated settings reference, and notes for contributors have
+  their own folder. The pages that Studio and earlier releases link to still lead to the
+  right place.
+
 ## 0.25.1 - 2026-12-30
 
 Use this version instead of 0.25.0, which was tagged but never published as a download.
@@ -93,7 +101,7 @@ Use this version instead of 0.25.0, which was tagged but never published as a do
   release and regrab, including a keyboard-playable demo and reduced-motion controls.
 - Local Studio shows when the build selected for the next NiriFX login is missing or
   damaged. It offers a reviewed return to the previous version, or clears the
-  selection when none can be used. See [session recovery](docs/native-session.md#recover-a-missing-or-damaged-build).
+  selection when none can be used. See [session recovery](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/native-session.md#recover-a-missing-or-damaged-build).
 
 ### Changed
 
@@ -152,14 +160,14 @@ compositor patches and document schemas are unchanged from 0.22.1.
   target also open the native editor after a reviewed tools update. Explicit
   conflicting targets still fail before writing configuration.
 
-Follow [the patch upgrade steps](docs/upgrading.md#from-0221-to-0222); installing
+Follow [the patch upgrade steps](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md#from-0221-to-0222); installing
 an update alone does not change an existing retained tools selection.
 
 ## 0.22.1 - 2026-10-07
 
 Effect defaults, compositor patches and document schemas are unchanged. Adopted
 sessions keep their retained tools until an explicit reviewed update; see
-[upgrade guidance](docs/upgrading.md#from-0220-to-0221).
+[upgrade guidance](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md#from-0220-to-0221).
 
 ### Changed
 
@@ -222,7 +230,7 @@ sessions keep their retained tools until an explicit reviewed update; see
 - `profile --fragment-preset gentle|tear|cascade` creates a complete recipe.
   `native export BUNDLE_ID` reads older managed recipes without changing their
   files, preserving the response recorded in the bundle even if preset defaults
-  have since changed. See the [migration guide](docs/upgrading.md#from-020-to-021).
+  have since changed. See the [migration guide](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md#from-020-to-021).
 - Four importable continuous-fragment combos and a Studio workflow showcase.
   The browser preview shows the movement material; continuous gesture response
   still needs the NiriFX compositor.
@@ -448,7 +456,7 @@ device unplug/replug and graphics-reset acceptance remain separate validation wo
 ### Upgrade
 
 Install the 0.20 tools in a new persistent environment and use the reviewed
-[shared tool update](docs/tool-updates.md) when launchers are already managed.
+[shared tool update](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/tool-updates.md) when launchers are already managed.
 Reopen Studio after switching tools. Existing profiles keep their behavior;
 schema 3 adds a separate Swap choice, while profiles without it remain schema 2.
 
@@ -457,7 +465,7 @@ tools compatible with the selected shared bundle; older tools cannot read the
 new bundle format. Complete session features still require a source-built NiriFX
 compositor. Independent Swap needs the updated four-patch build and a new login.
 No supported compositor binaries or distribution packages are included in this
-Python-tools prerelease. See [upgrade guidance](docs/upgrading.md#from-019-to-020).
+Python-tools prerelease. See [upgrade guidance](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md#from-019-to-020).
 
 ## 0.19.0 — 2026-10-04
 
@@ -509,7 +517,7 @@ preserves configuration, saved profiles, favorites, registrations and Restore
 history. Saving a profile writes schema 2, which older versions cannot read.
 Keep original exports for downgrades. Native activation requires a rebuilt
 contract-2 compositor; installing NiriFX does not replace it.
-See [upgrading from 0.18](docs/upgrading.md#from-018-to-019).
+See [upgrading from 0.18](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md#from-018-to-019).
 
 ## 0.18.0 — 2026-10-04
 
@@ -581,8 +589,8 @@ supported. Pointer settings are optional profile metadata; existing profiles kee
 pointer drag unset. The browser preview and agent commands are included in the
 package. Live pointer deformation requires a separately built, verified native
 extension and explicit activation. The compositor is not installed by the wheel.
-See the [upgrade guide](docs/upgrading.md#from-017-to-018) and
-[pointer validation limits](docs/pointer-wobble.md#reproduce-validation-and-showcases).
+See the [upgrade guide](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md#from-017-to-018) and
+[pointer validation limits](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/pointer-wobble.md#reproduce-validation-and-showcases).
 
 ## 0.17.0 — 2026-10-04
 
@@ -633,7 +641,7 @@ favorites, shell entries and CLI Restore snapshots remain valid. Named Library
 profiles and Library Apply history are new in this version. Five built-in combos
 have refined settings; re-export or re-register a shell pack to refresh them.
 Updating a pack does not select an active style. Resize and movement remain unset
-in every built-in profile. See the [upgrade guide](docs/upgrading.md#from-016-to-017).
+in every built-in profile. See the [upgrade guide](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md#from-016-to-017).
 
 ## 0.16.0 — 2026-10-03
 
@@ -1063,7 +1071,7 @@ experimental compositor patch is unchanged from 0.10.0.
   and launcher names. Remove the legacy package, executable and schema 1/2 style
   support. Single-style documents use schema 3; independent profiles use kind
   `profile`, schema 1. Historical snapshots remain recovery records; the
-  application does not migrate old formats. See [upgrading](docs/upgrading.md).
+  application does not migrate old formats. See [upgrading](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md).
 - One parameter catalog drives Python validation, CLI options, Studio controls,
   shader tokens and labels. Model, built-in preset data and renderers are separate.
 - Studio JavaScript and CSS are readable, separately linted source files,

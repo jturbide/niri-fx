@@ -24,7 +24,7 @@ backup/atomic replacement and does not activate the saved preset. The separate
 Library Review/Apply endpoints use conflict-aware configuration snapshots and
 validate the resulting Niri config. Paths and executable choices are fixed at
 launch; browser requests cannot supply them. Restore refuses external edits.
-NiriFX 0.21 limits imported recipe documents to 32 KiB (16 KiB in 0.20).
+Imported documents are limited to 32 KiB.
 Continuous-fragment recipes contain validated numeric controls and fixed choices,
 not shader source, SVG paths or executable content.
 Hosted/offline Studio has no local activation endpoints. The editor
@@ -32,11 +32,11 @@ does not fetch external page resources. Treat its session URL as a local secret;
 do not forward its port or embed it on an untrusted site.
 
 The NiriFX compositor has access to rendered window content. Its
-[managed session](docs/native-session.md) keeps a separate compositor and
+[managed session](docs/session.md) keeps a separate compositor and
 configuration, with reviewed selection and rollback. Live Apply in that session
 requires a verified matching renderer; build identity alone does not
 establish capture privacy. Physical capture, mixed-output and recovery acceptance
-remain incomplete; see the [native validation limits](docs/validation.md).
+remain incomplete; see the [native validation limits](docs/development/validation.md).
 Keep stock Niri available as a recovery path. Stock effects do not require the
 NiriFX compositor, a privileged service or an always-running daemon.
 
