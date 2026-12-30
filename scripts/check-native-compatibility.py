@@ -31,6 +31,7 @@ def load_matrix(path=MATRIX):
         "schema",
         "upstream_revision",
         "cargo_lock_sha256",
+        "patched_lock_sha256",
         "rust_toolchain",
         "target",
         "runner",
@@ -51,6 +52,16 @@ def load_matrix(path=MATRIX):
         r"[0-9a-f]{64}", value["cargo_lock_sha256"]
     ):
         raise ValueError("Matrix needs an exact Cargo.lock SHA-256")
+    patched_locks = value["patched_lock_sha256"]
+    if (
+        not isinstance(patched_locks, dict)
+        or not set(patched_locks) <= set(STACKS) - {"unmodified"}
+        or not all(
+            isinstance(item, str) and re.fullmatch(r"[0-9a-f]{64}", item)
+            for item in patched_locks.values()
+        )
+    ):
+        raise ValueError("Patched lockfiles need a known patched stack and exact SHA-256")
     if not isinstance(value["rust_toolchain"], str) or not re.fullmatch(
         r"[0-9]+\.[0-9]+\.[0-9]+", value["rust_toolchain"]
     ):
@@ -89,6 +100,11 @@ def load_matrix(path=MATRIX):
     if default is None or default["variant"] != "fragment" or not default["default_features"]:
         raise ValueError("Default CI case must compile the full NiriFX desktop feature stack")
     return value
+
+
+def expected_lock(matrix, variant):
+    """Only a stack whose patches change dependencies declares its own lockfile."""
+    return matrix["patched_lock_sha256"].get(variant, matrix["cargo_lock_sha256"])
 
 
 def actions_matrix(matrix, *, expanded=False):
@@ -136,8 +152,8 @@ def run_patch_check(matrix, variant, *, repository=ROOT, source_cache=None, pare
             candidate.source, matrix["upstream_revision"], frozen, verify_only=True
         )
         lock_hash = digest(candidate.source / "Cargo.lock")
-        if lock_hash != matrix["cargo_lock_sha256"]:
-            raise ValueError("Pinned Cargo.lock differs from the compatibility matrix")
+        if lock_hash != expected_lock(matrix, variant):
+            raise ValueError("Cargo.lock differs from the compatibility matrix")
         if any(digest(path) != hashes[path.name] for path in (*patches, *frozen)):
             raise ValueError("Patch inputs changed during the compatibility check")
         report.update(status="passed", patches=hashes, cargo_lock_sha256=lock_hash)
@@ -165,7 +181,7 @@ def verify_case_manifest(path, matrix, case, *, repository=ROOT):
         "default_features": case["default_features"],
         "enabled_features": expected_features,
         "target": matrix["target"],
-        "cargo_lock_sha256": matrix["cargo_lock_sha256"],
+        "cargo_lock_sha256": expected_lock(matrix, case["variant"]),
     }
     if any(inputs[key] != value for key, value in expected.items()) or not inputs[
         "rustc"

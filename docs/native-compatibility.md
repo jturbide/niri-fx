@@ -24,6 +24,10 @@ and `x86_64-unknown-linux-gnu` on Ubuntu 24.04. Rust 1.99.0 is an
 These are declared test inputs; consult the matching workflow run for results.
 Adding a matrix row alone does not establish compatibility.
 
+The full stack replaces the libdisplay-info crate so it builds with version 0.4.
+That changes its patched `Cargo.lock`, so the matrix records a separate exact hash
+for that stack under `patched_lock_sha256`. The other stacks keep the upstream lockfile.
+
 | Case | Ordered patch stack | Cargo feature policy |
 | --- | --- | --- |
 | `nirifx-desktop` (default) | Movement, pointer wobble, continuous fragments, independent swaps | Upstream defaults |

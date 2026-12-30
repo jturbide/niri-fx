@@ -2,6 +2,9 @@
   "schema": 1,
   "upstream_revision": "8ed0da44d974c32c6877d2f4630c314da0717ecb",
   "cargo_lock_sha256": "e71d9d5b104d297bc1185cebb4d7eb203f374c668c5739e41927e15a0b1e668c",
+  "patched_lock_sha256": {
+    "fragment": "e5e650451bd4048762a2ec697cc6a586e17ecbc739f75eba64b5953a561dfa4a"
+  },
   "rust_toolchain": "1.99.0",
   "target": "x86_64-unknown-linux-gnu",
   "runner": "ubuntu-24.04",

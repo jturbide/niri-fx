@@ -45,6 +45,10 @@ class NativeCompatibilityTests(unittest.TestCase):
             ("schema", True),
             ("upstream_revision", "main"),
             ("cargo_lock_sha256", "not-a-hash"),
+            ("patched_lock_sha256", None),
+            ("patched_lock_sha256", {"fragment": "not-a-hash"}),
+            ("patched_lock_sha256", {"unmodified": "0" * 64}),
+            ("patched_lock_sha256", {"next-nightly": "0" * 64}),
             ("rust_toolchain", "stable"),
             ("rust_toolchain", "nightly-2026-10-01"),
             ("target", "aarch64-unknown-linux-gnu"),
@@ -117,6 +121,7 @@ class NativeCompatibilityTests(unittest.TestCase):
         matrix = self.matrix | {
             "upstream_revision": revision,
             "cargo_lock_sha256": native.digest(source / "Cargo.lock"),
+            "patched_lock_sha256": {},
         }
         return source, matrix, git
 
@@ -154,6 +159,33 @@ class NativeCompatibilityTests(unittest.TestCase):
         self.assertEqual(json.loads((attempt / "attempt.json").read_text())["status"], "failed")
         self.assertTrue((attempt / "source/fixture.txt").exists())
         self.assertFalse((attempt / "manifest.json").exists())
+
+    def test_patched_lock_applies_only_to_its_declared_stack(self):
+        source, matrix, _ = self.git_fixture()
+        changed = matrix | {"patched_lock_sha256": {"movement": "0" * 64}}
+        for variant, expected in (("unmodified", "passed"), ("movement", "failed")):
+            with self.subTest(variant=variant), contextlib.redirect_stdout(io.StringIO()):
+                report = compatibility.run_patch_check(
+                    changed, variant, repository=self.root, source_cache=source
+                )
+                self.assertEqual(report["status"], expected)
+
+    def test_case_verification_requires_the_declared_patched_lock(self):
+        case = self.matrix["cases"][2]
+        path, matrix = self.manifest(case)
+        declared = matrix["cargo_lock_sha256"]
+        patched = matrix | {
+            "cargo_lock_sha256": "0" * 64,
+            "patched_lock_sha256": {"fragment": declared},
+        }
+        compatibility.verify_case_manifest(path, patched, case, repository=self.root)
+        with self.assertRaises(ValueError):
+            compatibility.verify_case_manifest(
+                path,
+                matrix | {"patched_lock_sha256": {"fragment": "0" * 64}},
+                case,
+                repository=self.root,
+            )
 
     def manifest(
         self, case, *, feature_override=None, target_override=None, compiler_override=None
@@ -195,7 +227,8 @@ class NativeCompatibilityTests(unittest.TestCase):
             rustc_verbose=f"{value['rustc']}\nhost: {target}\n",
         )
         return candidate.publish(value), self.matrix | {
-            "cargo_lock_sha256": native.digest(candidate.source / "Cargo.lock")
+            "cargo_lock_sha256": native.digest(candidate.source / "Cargo.lock"),
+            "patched_lock_sha256": {},
         }
 
     def test_case_verification_checks_actual_metadata_without_running_binary(self):
