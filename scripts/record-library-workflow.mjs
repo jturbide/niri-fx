@@ -20,7 +20,7 @@ try {
   const { evaluate, rpc } = browser;
   await rpc("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: root });
   await evaluate(
-    `const style=document.createElement('style');style.textContent='canvas{max-height:380px;min-height:0}aside{max-height:calc(100vh - 470px)}';document.head.append(style);const banner=document.createElement('div');banner.id='recording-step';banner.style.cssText='position:fixed;bottom:0;left:0;right:0;padding:14px 24px;background:#172434;color:#e4efff;font:600 19px system-ui;z-index:100';document.body.append(banner);seed=.43;`,
+    `const style=document.createElement('style');style.textContent='canvas{max-height:380px;min-height:0}#application-dock{position:static}body{padding-bottom:70px}';document.head.append(style);const banner=document.createElement('div');banner.id='recording-step';banner.style.cssText='position:fixed;bottom:0;left:0;right:0;padding:14px 24px;background:#172434;color:#e4efff;font:600 19px system-ui;z-index:100';document.body.append(banner);seed=.43;`,
   );
   let count = 0;
   async function frames(label, seconds = 1.5, animate = false) {
@@ -38,12 +38,13 @@ try {
     }
   }
   async function comboFrames(label) {
+    await evaluate("byId('preview-panel').scrollIntoView({block:'center'})");
     await evaluate(`byId('recording-step').textContent=${JSON.stringify(label)}`);
     const before = await evaluate(
       "({document:effectDocument(),history:editHistory,historyIndex,seed})",
     );
     const plan = await evaluate(`(() => {
-      byId('preview-combo').click();
+      cancelComboPreview();byId('replay-look').click();
       if(!window.niriFxComboPreview?.active)throw new Error('Combo button did not start playback');
       window.niriFxComboPreview.seek(0);
       return window.niriFxComboPreview.currentPlan;
@@ -66,11 +67,11 @@ try {
   }
   await frames("1 / Start with a recommended look");
   await evaluate(
-    `document.querySelector('[data-library-action=combo]').click();document.querySelector('[data-style=fragments-motion]').click()`,
+    `byId('workspace-looks').click();byId('library-collection').value='all';byId('library-collection').dispatchEvent(new Event('change'));document.querySelector('[data-style=fragments-motion]').click();cancelComboPreview()`,
   );
   await frames("Fragments Motion / Resize and movement preserve desktop settings", 2, true);
   await evaluate(
-    `byId('combo-options').open=true;byId('library-panel').scrollTop=byId('combo-actions').offsetTop-byId('library-panel').offsetTop-130;byId('combo-close').value='frost-vanish';byId('combo-close').dispatchEvent(new Event('change'))`,
+    `byId('workspace-customize').click();byId('combo-options').open=true;byId('combo-actions').scrollIntoView({block:'center'});byId('combo-close').value='frost-vanish';byId('combo-close').dispatchEvent(new Event('change'))`,
   );
   await frames("2 / Keep fragments for opening, choose Frost Vanish for closing", 2, true);
   await evaluate(
@@ -80,18 +81,18 @@ try {
   await comboFrames("4 / Preview your opening, resize and closing styles together");
   await frames("Preview complete / Your combo and active desktop settings stay the same", 1);
   await evaluate(
-    `byId('combo-pointer-mode').value='style';byId('combo-pointer-mode').dispatchEvent(new Event('change'));byId('combo-pointer').value='gentle';byId('combo-pointer').dispatchEvent(new Event('change'));byId('progress').value=0;byId('progress').dispatchEvent(new Event('input'));byId('library-panel').scrollTop+=byId('pointer-settings').getBoundingClientRect().top-byId('library-panel').getBoundingClientRect().top-80`,
+    `byId('combo-pointer-mode').value='style';byId('combo-pointer-mode').dispatchEvent(new Event('change'));byId('combo-pointer').value='gentle';byId('combo-pointer').dispatchEvent(new Event('change'));byId('progress').value=0;byId('progress').dispatchEvent(new Event('input'));byId('pointer-settings').scrollIntoView({block:'center'})`,
   );
   await frames("5 / Choose pointer drag / Live use requires the native extension", 1.25);
   await evaluate(
-    `byId('pointer-tuning').open=true;byId('pointer-strength').value=.75;byId('pointer-strength').dispatchEvent(new Event('change'));byId('library-panel').scrollTop+=byId('pointer-settings').getBoundingClientRect().top-byId('library-panel').getBoundingClientRect().top-80`,
+    `byId('pointer-tuning').open=true;byId('pointer-strength').value=.75;byId('pointer-strength').dispatchEvent(new Event('change'));byId('pointer-settings').scrollIntoView({block:'center'})`,
   );
   const pointerDocument = await evaluate("effectDocument()");
   assert.deepEqual(pointerDocument.pointer, { strength: 0.75, damping: 85, frequency: 10 });
   await frames("Customize the spring / Try pointer wobble to preview the response", 1.25);
   await comboFrames("Preview pointer drag and release together with your combo");
   await evaluate(
-    `byId('transfer-options').open=true;byId('export').click();byId('kdl').click();byId('pointer-kdl').click()`,
+    `byId('transfer-options').open=true;byId('transfer-options').scrollIntoView({block:'center'});byId('export').click();byId('kdl').click();byId('pointer-kdl').click()`,
   );
   await frames("JSON keeps pointer settings / Stock config leaves them out", 1.25);
   assert.deepEqual(
@@ -106,12 +107,12 @@ try {
   renameSync(join(root, "nirifx-preset.json"), join(root, "pointer-profile.json"));
   renameSync(join(root, "nirifx.kdl"), join(root, "pointer-stock.kdl"));
   await evaluate(
-    `byId('combo-mode').value='same';byId('combo-mode').dispatchEvent(new Event('change'))`,
+    `byId('combo-mode').value='same';byId('combo-mode').dispatchEvent(new Event('change'));byId('combo-mode').scrollIntoView({block:'center'})`,
   );
   assert.deepEqual(await evaluate("effectDocument().pointer"), pointerDocument.pointer);
   await frames("6 / Share one window style / Pointer settings stay with the combo", 2, true);
   await evaluate(
-    `byId('combo-pointer-mode').value='preserve';byId('combo-pointer-mode').dispatchEvent(new Event('change'));byId('pointer-tuning').open=false;byId('library-panel').scrollTop=byId('combo-actions').offsetTop-byId('library-panel').offsetTop-130`,
+    `byId('combo-pointer-mode').value='preserve';byId('combo-pointer-mode').dispatchEvent(new Event('change'));byId('pointer-tuning').open=false;byId('combo-actions').scrollIntoView({block:'center'})`,
   );
   assert.equal(await evaluate('Object.hasOwn(effectDocument(), "pointer")'), false);
   await frames("Preserve / Use the underlying pointer settings", 0.75);
@@ -122,17 +123,17 @@ try {
   await evaluate(`byId('profile-confirm').click()`);
   await evaluate("byId('progress').value=0;byId('progress').dispatchEvent(new Event('input'))");
   await evaluate("byId('store-profile').scrollIntoView({block:'center'})");
-  await frames("Saved to My profiles / Your active effects stay the same", 1.5);
+  await frames("Saved to My looks / Your active effects stay the same", 1.5);
   const expected = await evaluate("effectDocument()");
   assert.equal(expected.actions.open.family, "fragments");
   assert.equal(expected.actions.close.family, "dissolve");
   assert.equal(expected.actions.resize, null);
   await evaluate(
-    `byId('library-panel').scrollTop=0;byId('library-collection').value='customs';byId('library-collection').dispatchEvent(new Event('change'));byId('copy-profile').click()`,
+    `byId('workspace-saved').click();byId('workspace-customize').click();byId('copy-profile').click()`,
   );
   await frames("8 / Save a copy to try another variation", 1.5);
   await evaluate(`byId('profile-confirm').click()`);
-  await frames("The original stays in My profiles", 1);
+  await frames("The original stays in My looks", 1);
   await evaluate(
     `byId('rename-profile').click();byId('profile-save-name').value='Night Motion alternate';byId('profile-save-name').dispatchEvent(new Event('input'))`,
   );
@@ -142,8 +143,10 @@ try {
   await evaluate(`byId('remove-profile').click()`);
   await frames("10 / Remove the Library copy when it is no longer needed", 1.5);
   await evaluate(`byId('profile-confirm').click()`);
-  await frames("Removed from My profiles / The original remains", 1);
-  await evaluate(`document.querySelector('[data-style=custom-night-motion]').click()`);
+  await frames("Removed from My looks / The original remains", 1);
+  await evaluate(
+    `byId('workspace-saved').click();document.querySelector('[data-style=custom-night-motion]').click();cancelComboPreview();byId('workspace-customize').click();byId('transfer-options').open=true;byId('transfer-options').scrollIntoView({block:'center'})`,
+  );
   await evaluate(`byId('export').click();byId('kdl').click()`);
   await frames("11 / Export editable JSON and stock Niri config", 1.5);
   assert.deepEqual(JSON.parse(readFileSync(join(root, "nirifx-preset.json"))), expected);
@@ -186,7 +189,7 @@ try {
       "recommended selection",
       "independent open/close",
       "resize selection",
-      "actual Preview combo button",
+      "actual Replay look button",
       "complete action-specific open/resize/close cycle",
       "stable seed and unchanged document/history",
       "shared style",

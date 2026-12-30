@@ -61,7 +61,7 @@ optional. Importable examples are installed in `/usr/share/doc/niri-fx/examples/
 
 Stay in your normal Niri session and open Studio. Choose a style for each
 supported action, then **Review & apply**. Start with
-[the first-combo walkthrough](getting-started.md#choose-your-first-combo).
+[the first-look walkthrough](getting-started.md#choose-your-first-look).
 Native movement hooks are available only in the NiriFX session; installing the
 package does not add them to the running stock compositor.
 

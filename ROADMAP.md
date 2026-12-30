@@ -12,8 +12,11 @@ See [available features](README.md),
 
 ## Next priorities
 
-The next 0.x delivery focuses on session setup and motion quality:
+The next 0.x delivery focuses on Studio usability, session setup and motion quality:
 
+- [x] Make complete looks the Studio starting point, with immediate preview,
+      one Apply action after inline review, optional customization and clear Undo.
+      Shipped in [0.24.0](CHANGELOG.md#0240---2026-12-30) with thirteen more looks.
 - [x] Set up and update an installed NiriFX session directly from local Studio,
       with review, cancellation, preserved recipes and clear next-login status.
 - [x] Reduce dense-history fragment recovery costs while preserving queued
@@ -79,6 +82,8 @@ follow the core controls and reliability work below.
 - [x] Move the complete session to Niri 26.12 in [0.23.0](CHANGELOG.md#0230---2026-12-30),
       with session setup and continuous-fragment previews in Studio. Physical-session
       acceptance remains a separate gate.
+- [x] Open Studio on complete looks and offer a light `niri-fx-lite` Arch package in
+      [0.24.0](CHANGELOG.md#0240---2026-12-30).
 - [ ] Use subsequent 0.x releases for physical reliability and supported packaging;
       publish tested environments and remaining limits with each release.
 - [ ] Complete the [1.0 acceptance criteria](docs/stability.md#acceptance-criteria-for-10)

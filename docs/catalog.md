@@ -55,7 +55,7 @@ Counts are targets, not exact totals; square tiles adapt to each window's shape.
 
 ### Continuous fragment response
 
-Development Studio lets you drag a synthetic window with Gentle, Tear or Cascade
+Studio lets you drag a synthetic window with Gentle, Tear or Cascade
 response. These browser clips use native motion and mesh math through press,
 pause, reversal and release. Real window dragging requires the NiriFX session;
 the clips do not measure compositor performance.
@@ -482,6 +482,29 @@ See the [complete pairing table](profiles.md#choose-a-finished-pairing).
 | ![Dust Drift closes the window and Explosion reconstructs it](gifs/profile-burst-and-drift.gif) | ![Pixel Dust closes the window and Frost Vanish reconstructs it](gifs/profile-frost-and-fragments.gif) | ![Shockwave closes the window and Ghost Wisps reconstructs it](gifs/profile-ghost-and-shockwave.gif) |
 | Open: Explosion · Close: Dust Drift | Open: Frost Vanish · Close: Pixel Dust | Open: Ghost Wisps · Close: Shockwave |
 | [Import JSON](../examples/profiles/burst-and-drift.json) | [Import JSON](../examples/profiles/frost-and-fragments.json) | [Import JSON](../examples/profiles/ghost-and-shockwave.json) |
+
+Thirteen looks added in 0.24 cover quiet, geometric, atmospheric and playful
+styles. They all work in normal Niri.
+
+| Snappy | Spotlight | Event Horizon |
+| --- | --- | --- |
+| ![Fast and quiet; windows simply settle in and out](gifs/profile-snappy.gif) | ![A circle opens onto the window, then closes to a point](gifs/profile-spotlight.gif) | ![Windows unwind from a swirl and are pulled back into it](gifs/profile-event-horizon.gif) |
+
+| Sliding Halves | Window Blinds | Lost Signal |
+| --- | --- | --- |
+| ![Two halves slide together, then slide apart](gifs/profile-sliding-halves.gif) | ![Slats turn open in place, then shut](gifs/profile-window-blinds.gif) | ![A brief glitch tunes in; colors split on exit](gifs/profile-lost-signal.gif) |
+
+| Ink Wash | Slow Burn | Honeycomb |
+| --- | --- | --- |
+| ![The window fills in around an ink blot, then soaks away](gifs/profile-ink-wash.gif) | ![Glowing edges burn the window in and out](gifs/profile-slow-burn.gif) | ![Hexagon cells lock together, then fold inward](gifs/profile-honeycomb.gif) |
+
+| Gravity Drop | Tile Sweep | Starfall |
+| --- | --- | --- |
+| ![Pieces rise into place, then fall away](gifs/profile-gravity-drop.gif) | ![Small tiles build the window from one side to the other](gifs/profile-tile-sweep.gif) | ![Stars gather into a window, then rain down](gifs/profile-starfall.gif) |
+
+| Jelly Twist |
+| --- |
+| ![A wobbly arrival and a twisting exit](gifs/profile-jelly-twist.gif) |
 
 [Preview or export these profiles](../examples/profiles/README.md).
 

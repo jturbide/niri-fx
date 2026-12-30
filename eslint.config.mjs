@@ -24,6 +24,7 @@ export default [
         createPointerDemo: "readonly",
         POINTER_PREVIEW_SHADER: "readonly",
         createSessionSetup: "readonly",
+        createLookThumbnails: "readonly",
         createFragmentPreviewControls: "readonly",
       },
     },
@@ -53,6 +54,10 @@ export default [
   {
     files: ["niri_fx/session-setup.js"],
     rules: { "no-unused-vars": ["error", { varsIgnorePattern: "^createSessionSetup$" }] },
+  },
+  {
+    files: ["niri_fx/look-thumbnails.js"],
+    rules: { "no-unused-vars": ["error", { varsIgnorePattern: "^createLookThumbnails$" }] },
   },
   {
     files: ["niri_fx/combo-preview.js"],

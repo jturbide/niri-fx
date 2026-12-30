@@ -7,8 +7,14 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.24.0 - 2026-12-30
+
 ### Added
 
+- Thirteen complete looks for normal Niri: Snappy, Spotlight, Slow Burn, Event
+  Horizon, Honeycomb, Gravity Drop, Sliding Halves, Window Blinds, Lost Signal,
+  Ink Wash, Tile Sweep, Starfall and Jelly Twist.
+- Look cards show a frame of their own effect, drawn with the preview's shaders.
 - `niri-fx-lite` Arch package recipe: Studio, CLI and presets for open, close and
   resize effects in normal Niri, without building the NiriFX session. `niri-fx` and
   `niri-fx-git` keep their contents, so existing users do not need to change anything.
@@ -16,6 +22,18 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Changed
 
+- **Customize** puts the action choices directly above the matching styles. Detailed
+  settings stay below under **Fine-tune**.
+- Studio offers to apply movement only when the running compositor supports it. In
+  normal Niri, the summary says which chosen effects need the NiriFX session.
+- Studio opens on recommended complete looks with a large live preview. Selecting
+  a look prepares a read-only inline review; one **Apply look** action applies
+  that exact selection. Customization, saved looks and desktop settings have
+  dedicated controls, and saving a profile remains optional.
+- Studio keeps selections editable while a review is pending and discards older
+  responses after a change. Apply stays unavailable until the current draft and
+  activation choices have a matching review. Existing Restore snapshots and
+  conflict checks continue to protect earlier settings.
 - Studio, `native adopt` and Move or pointer refusals name the package to install
   when an effect needs the NiriFX session, instead of reporting a missing file or
   asking for a matching binary.

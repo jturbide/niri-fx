@@ -46,6 +46,7 @@ _STUDIO_ASSETS = (
     "studio.css",
     "studio.js",
     "library.js",
+    "look-thumbnails.js",
     "effect-core.js",
     "motion-preview.js",
     "pointer-preview.js",
@@ -247,6 +248,10 @@ def preview_document(effect, name="balanced", connection=None, preferences=None,
         .replace(
             "<!--@COMBO_PREVIEW_JS@-->",
             "<script>" + root.joinpath("combo-preview.js").read_text() + "</script>",
+        )
+        .replace(
+            "<!--@LOOK_THUMBNAILS_JS@-->",
+            "<script>" + root.joinpath("look-thumbnails.js").read_text() + "</script>",
         )
         .replace(
             "<!--@SESSION_SETUP_JS@-->",

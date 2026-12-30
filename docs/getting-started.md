@@ -1,8 +1,10 @@
 # Getting started
 
-Install NiriFX, choose a combo in **Library**, then review and apply it. You can
-return to your previous settings with **Restore previous**. Choosing a preview
-or saving a profile leaves the desktop unchanged.
+Install NiriFX, choose a complete look in **Studio**, then apply it. Choosing a
+preview or saving a profile leaves the desktop unchanged.
+
+This guide describes Studio in version 0.24 and newer. Earlier versions open on
+**Combos → Recommended** and use **Review & apply**.
 
 This guide covers the app on stock Niri. For movement, swaps, continuous
 fragments and pointer wobble, use the [complete NiriFX session](native-session.md).
@@ -35,7 +37,7 @@ Download the wheel and `SHA256SUMS` from the same
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index --no-deps ./niri_fx-0.21.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index --no-deps ./niri_fx-0.24.0-py3-none-any.whl
 .venv/bin/niri-fx studio
 ```
 
@@ -44,24 +46,24 @@ and a checkout are optional. Installing the package does not activate effects.
 In the examples below, use `.venv/bin/niri-fx` wherever you see `niri-fx`, or
 activate the environment with `source .venv/bin/activate`.
 
-## Choose your first combo
+## Choose your first look
 
-1. In Library, choose **Combos → Recommended**, then **Fragment Flow**. Try **Soft Landing**
-   for a quieter frosted exit, **Ribbon Current** for strips, **Playful Motion**
-   for a spring and bubbles, or **Geometric Flow** for triangles and hexagons.
-2. Press **Preview combo** to see the opening and closing sequence. The recommended
-   combos preserve resize, movement and pointer drag.
-3. Choose each action's mode: **Preserve** keeps the underlying desktop or shell
-   configuration; **NiriFX Style** uses the preset you select; **Off** disables
-   that action. For example, keep Fragment Flow for Open, set Close to Off, and
-   leave Resize, Move, Swap and Pointer wobble on Preserve.
-4. Optionally use **Save to My profiles** and give the combo a name. This keeps
-   an editable copy; it does not apply it. **Download JSON** makes a portable backup.
-5. Press **Review & apply** and inspect the listed files. **Cancel** leaves them
-   unchanged. **Apply these changes** applies the reviewed selection and keeps
-   a restore snapshot.
-6. Open and close a test window. Use **Restore previous** to recover the settings
-   from before Apply. Your saved Library profile remains available.
+1. Studio opens on **Looks → Recommended**. Choose **Fragment Flow**, or try **Snappy**
+   for something quick and quiet, **Soft Landing** for a frosted exit, **Slow Burn**
+   for glowing edges or **Honeycomb** for hexagons. **See all 29 looks** shows the rest.
+2. The preview plays automatically; **Replay look** plays it again. Read the
+   change summary beside **Apply look**. Studio checks the selection without
+   changing files and enables Apply when that review is ready.
+3. Press **Apply look**, then open and close a test window. The summary explains
+   whether changes take effect now or at the next NiriFX login. Use **Undo last
+   apply** to recover the previous settings.
+
+Recommended looks preserve resize, movement and pointer drag. For individual
+action choices, open **Customize**. **Preserve** (**Don't change** on the quick
+buttons) keeps the underlying desktop or
+shell configuration; **NiriFX Style** uses your selected effect; **Off** disables
+that action. Saving a named copy is optional; **My looks** returns to saved
+profiles, and **Download look** makes a portable JSON backup.
 
 Keep the same target, config and `--state` when reopening the app to access its
 Restore history. Restore reports a conflict if those files changed afterward.
@@ -83,10 +85,10 @@ To choose the owner explicitly and start from the recognized active look:
 niri-fx studio --target inir --active
 ```
 
-Use the same Library, action choices, **Review & apply** and **Restore previous**
+Use the same Studio, action choices, **Apply look** and **Undo last apply**
 flow above. The iNiR helper serializes the animation block; NiriFX reviews and
 snapshots the resulting files. You do not need to register the full catalog or
-find each NiriFX entry in iRiS Settings first. Saving to My profiles remains
+find each NiriFX entry in iRiS Settings first. Saving to My looks remains
 separate from activation.
 
 NiriFX preserves the other settings from your recognized shell preset. An
@@ -115,7 +117,7 @@ niri-fx studio --target standalone
 
 Use the first-combo flow above. Apply creates a managed `nirifx/animations.kdl`
 include beside the main config and adds its include after existing settings.
-Niri reloads it. **Restore previous** removes the first managed include and
+Niri reloads it. **Undo last apply** removes the first managed include and
 restores the original config, or steps back to the previous NiriFX change.
 For a different main config, add `--config /path/to/config.kdl` when launching.
 
@@ -151,8 +153,8 @@ Follow [Updating NiriFX](upgrading.md) when replacing an installed version.
 Restart Studio afterward; installing a newer version does not change the active
 shader. Choose a look and review/apply again when you want updated settings.
 
-To undo a Library activation, reopen the same connection and use **Restore
-previous** before removing NiriFX. For changes made through `setup` or the terminal,
+To undo a Library activation, reopen the same connection and use **Undo last
+apply** before removing NiriFX. For changes made through `setup` or the terminal,
 use their printed Restore/Undo instructions. If you registered a pack for iRiS,
 select a non-NiriFX shell style before [unregistering it](integration.md).
 

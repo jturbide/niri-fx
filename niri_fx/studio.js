@@ -31,8 +31,9 @@ const initialPreset =
   )
     ? catalog.name
     : "");
-let progress = Number(query.get("breakup") ?? 0.45);
-progress = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0.45;
+const initialProgress = catalog.connection?.view === "editor" || requestedPreset ? 0.45 : 0;
+let progress = Number(query.get("breakup") ?? initialProgress);
+progress = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : initialProgress;
 const title = (s) => s.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 for (const [id, collection] of Object.entries(catalog.collections)) {
   const option = document.createElement("option");
@@ -61,11 +62,13 @@ for (const [id, doc] of Object.entries(catalog.profiles)) {
   option.textContent = doc.name;
   byId("profile").append(option);
 }
-let actions = catalog.profile ? structuredClone(catalog.profile.actions) : null;
-let desktopMotion = catalog.profile?.motion ? structuredClone(catalog.profile.motion) : null;
-let pointerSettings = catalog.profile?.pointer ? structuredClone(catalog.profile.pointer) : null;
-let fragmentMotion = catalog.profile?.fragment_motion
-  ? structuredClone(catalog.profile.fragment_motion)
+// An explicit preview link wins over the look the page would open on.
+const startingProfile = requestedPreset ? null : catalog.profile;
+let actions = startingProfile ? structuredClone(startingProfile.actions) : null;
+let desktopMotion = startingProfile?.motion ? structuredClone(startingProfile.motion) : null;
+let pointerSettings = startingProfile?.pointer ? structuredClone(startingProfile.pointer) : null;
+let fragmentMotion = startingProfile?.fragment_motion
+  ? structuredClone(startingProfile.fragment_motion)
   : null;
 const isActionStyle = (value) => value !== null && typeof value === "object";
 const actionMode = (value) =>
@@ -624,13 +627,9 @@ if (catalog.connection && !catalog.hosted) {
       // a successful retry may have removed the notice and its button entirely.
       if (focusedControl && document.activeElement === document.body) {
         const target =
-          focusedControl === retryButton && retryButton.hidden
-            ? byId(
-                document.documentElement.dataset.workspace === "editor"
-                  ? "show-editor"
-                  : "show-library",
-              )
-            : focusedControl;
+          focusedControl.getClientRects().length > 0
+            ? focusedControl
+            : byId("workspace-" + (document.documentElement.dataset.studioSection || "looks"));
         target.focus({ preventScroll: true });
       }
       if (manual)
@@ -770,6 +769,8 @@ try {
     },
   });
   cancelFragmentPreview = fragmentPreview.stop;
+  const thumbnails = createLookThumbnails({ shaderFor, sample });
+  window.niriFxThumbnails = thumbnails;
   window.niriFxFragmentPreview = fragmentPreview;
   const nextSample = document.createElement("canvas");
   nextSample.width = 800;
@@ -1030,7 +1031,7 @@ try {
             : `NiriFX ${editingAction === "swap" ? "swap" : "movement"} shader preview · ${parameters.movement_ms} ms · Stock exports omit this action`
           : mode === "resize"
             ? `Resize · ${parameters.resize_ms} ms · ${(actions ? actions.resize : parameters.resize) ? "Included when you save" : "Preview only: resize is disabled for this style"}`
-            : `${parameters.family === "slices" ? parameters.slice_count + " slices" : parameters.family !== "fragments" ? catalog.families[parameters.family].label + " window" : "About " + count + " pieces in this window"} · ${parameters.open_ms} ms opening · ${parameters.close_ms} ms closing`;
+            : `${parameters.family === "slices" ? parameters.slice_count + " slices" : parameters.family !== "fragments" ? catalog.families[parameters.family].label + " window" : "About " + count + " pieces in this window"} · ${(isActionStyle(actions?.open) ? actions.open : parameters).open_ms} ms opening · ${(isActionStyle(actions?.close) ? actions.close : parameters).close_ms} ms closing`;
       byId("caption").textContent =
         actions && byId("action-mode").value !== "style"
           ? title(editingAction) + " · " + byId("action-mode-note").textContent
@@ -1326,8 +1327,10 @@ try {
 
   let comboView = null;
   function comboButton(active) {
-    byId("preview-combo").textContent = active ? "Stop preview" : "Preview combo";
+    byId("preview-combo").textContent = active ? "Stop preview" : "Preview full look";
     byId("preview-combo").setAttribute("aria-pressed", String(active));
+    byId("replay-look-text").textContent = active ? "Stop preview" : "Replay look";
+    byId("replay-look").setAttribute("aria-pressed", String(active));
   }
   const comboPreview = createComboPreview({
     normalizeDocument: normalizePreset,
@@ -1376,6 +1379,7 @@ try {
   };
   byId("preview-combo").onclick = () => {
     cancelPointerPreview();
+    cancelFragmentPreview();
     if (comboPreview.active) {
       cancelComboPreview();
       return;
@@ -1412,6 +1416,7 @@ try {
       byId("error").textContent = "Cannot preview combo: " + error.message;
     }
   };
+  byId("replay-look").onclick = () => byId("preview-combo").click();
   // Stop before event handlers edit or export the document. Keep an incoming
   // slider value: restoring the original view also redraws its progress control.
   for (const eventName of ["click", "input", "change"])
@@ -1421,7 +1426,7 @@ try {
         if (
           !comboView ||
           !(event.target instanceof Element) ||
-          event.target.closest("#preview-combo") ||
+          event.target.closest("#preview-combo,#replay-look") ||
           !event.target.closest("button,input,select")
         )
           return;
@@ -1811,7 +1816,7 @@ try {
     byId("compare").setAttribute("aria-pressed", String(comparing));
     refresh();
   };
-  if (catalog.profile) loadDocument(catalog.profile);
+  if (startingProfile) loadDocument(startingProfile);
   populate();
   refresh();
   recordHistory();
@@ -1856,11 +1861,12 @@ try {
   addEventListener("hashchange", loadSharedSettings);
   workspace = createFxLibrary({
     catalog,
+    thumbnails,
     getDocument: effectDocument,
     select: (doc, action) => {
       cancelAnimationFrame(frame);
       comparing = false;
-      loadDocument(normalizePreset(doc), action);
+      loadDocument(normalizePreset(doc), action === "combo" ? "open" : action);
       byId("preset").value = "";
       populate();
       document.querySelector(`[data-mode=${previewModeForAction(action)}]`).click();
@@ -1871,6 +1877,15 @@ try {
       cancelPointerPreview();
       cancelComboPreview();
       cancelFragmentPreview();
+      if (action === "combo") {
+        if (byId("reduced-motion").checked) {
+          refresh();
+          draw(0);
+          return;
+        }
+        byId("preview-combo").click();
+        return;
+      }
       if (actions) chooseAction(action);
       populate();
       document.querySelector(`[data-mode=${previewModeForAction(action)}]`).click();
@@ -1920,6 +1935,78 @@ try {
       filterPresets();
     },
   });
+  let studioSection = "looks";
+  function closeCustomization() {
+    byId("customization-panel").hidden = byId("action-picker").hidden = true;
+    byId("workspace-customize").setAttribute("aria-expanded", "false");
+  }
+  function showWorkspace(section, { browse = false } = {}) {
+    const desktop = section === "desktop";
+    studioSection = section;
+    byId("looks-workspace").hidden = desktop;
+    byId("desktop-panel").hidden = !desktop;
+    byId("application-dock").hidden = desktop;
+    document.documentElement.dataset.studioSection = section;
+    for (const name of ["looks", "saved", "desktop"]) {
+      const button = byId("workspace-" + name);
+      button.setAttribute("aria-pressed", String(section === name));
+      if (section === name) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    if (desktop || browse) closeCustomization();
+    if (desktop) {
+      cancelAnimationFrame(frame);
+      cancelPointerPreview();
+      cancelComboPreview();
+      cancelFragmentPreview();
+    } else if (browse) workspace.browseLooks({ saved: section === "saved" });
+  }
+  byId("workspace-looks").onclick = () => showWorkspace("looks", { browse: true });
+  byId("workspace-saved").onclick = () => showWorkspace("saved", { browse: true });
+  byId("workspace-desktop").onclick = () => showWorkspace("desktop");
+  byId("session-attention-open").onclick = () => {
+    showWorkspace("desktop");
+    focusWorkspaceTarget("desktop-title");
+  };
+  function focusWorkspaceTarget(id) {
+    const target = byId(id);
+    target.tabIndex = -1;
+    target.focus();
+  }
+  byId("desktop-back").onclick = () => {
+    showWorkspace("looks");
+    focusWorkspaceTarget("library-heading");
+  };
+  for (const link of document.querySelectorAll('a[href="#library-heading"]')) {
+    link.onclick = (event) => {
+      event.preventDefault();
+      showWorkspace("looks", { browse: true });
+      focusWorkspaceTarget("library-heading");
+    };
+  }
+  byId("workspace-customize").onclick = () => {
+    const open = byId("customization-panel").hidden;
+    if (open) {
+      workspace.customize();
+      byId("action-picker").scrollIntoView({ block: "start" });
+    } else {
+      closeCustomization();
+      workspace.browseLooks({ saved: studioSection === "saved" });
+    }
+  };
+  byId("close-customization").onclick = () => {
+    closeCustomization();
+    workspace.browseLooks({ saved: studioSection === "saved" });
+    byId("workspace-customize").focus({ preventScroll: true });
+  };
+  document.addEventListener("nirifx:review", () => {
+    // The initiating button is disabled while reviewing and may already have
+    // lost focus before its response arrives.
+    const returningFromDesktop = studioSection === "desktop";
+    showWorkspace("looks");
+    if (returningFromDesktop) focusWorkspaceTarget("review-summary");
+  });
+  showWorkspace("looks");
   if (catalog.connection?.session?.reopen_required)
     workspace.sessionChanged({ uncertain: catalog.connection.session.apply_uncertain });
   else if (catalog.connection?.session?.activation_locked)

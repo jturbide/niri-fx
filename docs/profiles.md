@@ -17,6 +17,9 @@ Each action has the same three choices:
 | **NiriFX Style** | Apply the selected effect or pointer preset. |
 | **Off** | Disable that action's animation. |
 
+The quick buttons under **Customize this look** use plainer names for the same
+choices: **Don't change** is Preserve and **Turn off** is Off.
+
 Choose independently for Open, Close, Resize, Move, Swap and Pointer wobble.
 Updated NiriFX builds support an independent Swap override for explicit left/right
 window swaps. Ordinary moves, pointer drags and column reordering use Move. Shared styles change only actions
@@ -95,9 +98,10 @@ managed NiriFX session.
 
 ## Choose a finished pairing
 
-Start with **Recommended** in Library for five complete combos: Fragment Flow,
-Soft Landing, Ribbon Current, Playful Motion and Geometric Flow. Their opening
-and closing effects have coordinated timing and modest refinements to travel,
+Start with **Recommended** in Studio for ten complete looks: Fragment Flow,
+Soft Landing, Slow Burn, Ribbon Current, Snappy, Event Horizon, Playful Motion,
+Honeycomb, Spotlight and Geometric Flow. **See all 29 looks** opens the rest.
+Their opening and closing effects have coordinated timing and modest refinements to travel,
 rotation or spring settling. The individual source presets keep their settings.
 
 Choose any built-in pairing by name. Select **profiles** in the
@@ -112,6 +116,19 @@ registrations and Noctalia preset packs need a reviewed update to add the new na
 | `ribbon-current` | Ribbon Wave | Ribbon Transfer | Flowing waves and an exit with matching alternating strips |
 | `playful-motion` | Spring Wobble | Bubble Burst | A damped spring, light bubbles and bouncing desktop springs |
 | `geometric-flow` | Triangle Shatter | Hex Swarm | Triangles assemble and hexagons drift away at matching density |
+| `snappy` | Momentum Glide | Momentum Glide | Fast and quiet; windows simply settle in and out |
+| `spotlight` | Iris Bloom | Iris Bloom | A circle opens onto the window, then closes to a point |
+| `event-horizon` | Vortex Fold | Black Hole | Windows unwind from a swirl and are pulled back into it |
+| `sliding-halves` | Split Curtain | Split Curtain | Two halves slide together, then slide apart |
+| `window-blinds` | Venetian Shutter | Venetian Shutter | Slats turn open in place, then shut |
+| `lost-signal` | Signal Glitch | Chromatic Glitch | A brief glitch tunes in; colors split on exit |
+| `ink-wash` | Ink Spread | Ink Spread | The window fills in around an ink blot, then soaks away |
+| `slow-burn` | Ember Erosion | Ember Erosion | Glowing edges burn the window in and out |
+| `honeycomb` | Hexagon Burst | Hive Collapse | Hexagon cells lock together, then fold inward |
+| `gravity-drop` | Earth | Earth | Pieces rise into place, then fall away |
+| `tile-sweep` | Directional Wave | Directional Wave | Small tiles build the window from one side to the other |
+| `starfall` | Mixed Confetti | Mixed Confetti | Stars gather into a window, then rain down |
+| `jelly-twist` | Jelly | Twist Snap | A wobbly arrival and a twisting exit |
 | `burst-and-drift` | Explosion | Dust Drift | A strong arrival followed by drifting dust |
 | `frost-and-fragments` | Frost Vanish | Pixel Dust | A frosted reveal that breaks into pixels |
 | `spring-and-ember` | Spring Wobble | Ember Erosion | A playful spring with a monochrome fade |
@@ -133,7 +150,7 @@ registrations and Noctalia preset packs need a reviewed update to add the new na
 | ![A damped spring arrival and a light bubble exit](gifs/profile-playful-motion.gif) | ![Triangles assemble and hexagons drift away at matching density](gifs/profile-geometric-flow.gif) |
 
 Browse by look in the [preset collections](collections.md). Pairings build on
-the named source presets; the five recommended combos refine their action settings
+the named source presets; the recommended looks refine their action settings
 as described above. Their JSON files contain the exact resolved parameters.
 The [motion packs](desktop-motion.md) and [coordinated action sets](action-sets.md)
 additionally coordinate stock desktop springs. Action sets suggest resize and
@@ -162,7 +179,8 @@ so a change cannot silently target the wrong action. Open it in Studio to custom
 
 ## Preview a complete combo
 
-Choose a card in Library, then press **Preview combo**. The sequence plays the
+Choose a complete card in **Looks**, then press **Replay look**. Versions
+before 0.24 use **Library → Combos** and **Preview combo**. The sequence plays the
 opening effect, holds the intact window and plays the closing effect using each
 action's own style and duration. Selected resize and movement effects are included
 when those profile slots are enabled; leaving them at shell defaults skips them.
@@ -239,14 +257,15 @@ control in the same NiriFX build, described below.
 
 **Available in NiriFX 0.21:** continuous-fragment recipes
 travel with the profile. In Library's Move view, choose **Gentle**, **Tear** or
-**Cascade**, or use **Fragment response** under **Customize your combo**. The
+**Cascade**, or use **Fragment response** in the action controls under **Customize**
+(**Customize your combo** before 0.24). The
 prefab sets its square movement material and response together. Other actions
 keep their choices. **Customize fragment response** exposes delays, batches,
 catch-up times, spread, rotation, tilt and release timing. Edited values show
 **Custom response**.
 
-These controls work in local, hosted and offline Studio. **Save to My profiles**,
-**Download JSON**, **Share settings**, import and Undo/Redo retain all response
+These controls work in local, hosted and offline Studio. Saving a look,
+downloading JSON, **Share settings**, import and Undo/Redo retain all response
 values. The document stores values rather than a preset ID, so changing a
 prefab's defaults cannot change an existing recipe. The browser previews the
 movement material; it does not simulate the compositor's continuous gesture.
@@ -335,7 +354,7 @@ explicit activation. See [reviewed pointer Apply and Restore](setup.md#activate-
 In the managed session target, review **Select for next login** instead; all
 selected actions are prepared together without changing the running compositor.
 
-![Independent action editing in Studio](studio-profiles.png)
+![Customize one action at a time in Studio](studio-profiles.png)
 
 ## Studio workflow
 

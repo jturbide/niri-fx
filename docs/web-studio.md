@@ -5,18 +5,19 @@ browser. No Niri installation is needed to preview effects. The hosted editor
 uses the same portable shader templates and controls as local Studio, with synthetic
 window content. It cannot change desktop settings or capture your windows.
 
+The complete-look interface below arrived in 0.24. Check the Studio version and UI
+build in **About this Studio** when comparing it with an installed version.
+
 ## Start from a showcase
 
 Opening [Web Studio](https://jturbide.github.io/niri-fx/studio/) directly starts in
-Library. Choose Open, Close, Resize, Move or Swap, then click a style to preview
-and assign it. **Combos** offers complete looks: Fragment Flow, Soft Landing,
-Ribbon Current, Playful Motion and Geometric Flow. **Customize your combo** lets
-you share a style across selected actions; **Advanced editor** opens detailed
-controls. **Save to My profiles** uses
-this browser's local storage; **Download JSON** keeps a portable copy. Local Apply
+**Looks**. Choose a card such as Fragment Flow, Slow Burn or Honeycomb to preview a
+complete look, or **See all 29 looks**. **Customize** opens independent action
+choices and **Detailed editor** opens tuning controls. **Save to My looks** uses
+this browser's local storage; **Download look** keeps a portable JSON copy. Local Apply
 and Restore controls are absent from the hosted page. See [Library](library.md).
 
-Press **Preview combo** to try the selected opening and closing effects as one
+Press **Replay look** to try the selected opening and closing effects as one
 sequence, with an intact hold between them. Each action uses its own style and
 timing. Selected Resize, Move and Swap effects are included;
 an unset optional action is skipped. This works online and in the installed app
@@ -37,17 +38,17 @@ Move and Swap settings for the matching native build. Read the
 [pointer guide](pointer-wobble.md) before using that configuration.
 
 **NiriFX 0.21:** **Gentle / Tear / Cascade** fragment responses
-and their custom controls can be saved to My profiles, downloaded and shared
+and their custom controls can be saved to My looks, downloaded and shared
 online. Values travel with the profile, even while Move is Off, preserved or
 using an incompatible material. **Timed movement** removes the response.
 Stock config exports omit it; native exports need an eligible material and a
-compatible NiriFX compositor. Development Studio adds **Try fragment dragging**
+compatible NiriFX compositor. Studio adds **Try fragment dragging**
 and **Play drag demo** to preview grab, hold, reversal and reconstruction with
 native-checked math. These synthetic previews do not verify desktop input,
 capture or performance. See [portable fragment recipes](profiles.md#portable-fragment-response).
 
 1. Open the [gallery](https://jturbide.github.io/niri-fx/gallery/) and start with
-   nine recommended looks. **Open/close pairings** shows sixteen finished combinations;
+   nine recommended looks. **Open/close pairings** shows 29 finished combinations;
    **All examples** opens the full collection. Searching from Start here explores
    the full catalog. Filter by family, scenario or renderer, then press **Play**.
    Only one animation plays at a time.
@@ -56,7 +57,7 @@ capture or performance. See [portable fragment recipes](profiles.md#portable-fra
    concept cards say **Edit open/close style**: Web Studio does not run a compositor.
 3. Adjust the controls. Use **Basic** for the main look or **Advanced** for detailed
    tuning. **Pause** and the timeline let you inspect a single frame.
-4. **Download JSON** keeps editable settings; **Export stock Niri config** exports stock shaders.
+4. **Download look** keeps editable settings; **Export stock Niri config** exports stock shaders.
    Neither download activates an effect. The config preserves existing resize
    settings unless the document selects a resize effect, as the labelled resize profiles do.
 

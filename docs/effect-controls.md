@@ -83,7 +83,7 @@ not perspective or 3D folding.
 
 ## Elastic: a Compiz-inspired wobble
 
-![Elastic controls in NiriFX Studio](studio-elastic.png)
+![A springy whole-window wobble](gifs/preset-spring-wobble.gif)
 
 **Spring Wobble**, **Rubber Band** and **Jelly** bend the whole window texture,
 with spring oscillation and settling. They use stock Niri open/close shaders;

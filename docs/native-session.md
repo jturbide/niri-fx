@@ -196,9 +196,10 @@ Studio captures the selected bundle when it opens. To start from another retaine
 bundle, add `--native-base BUNDLE_ID`. The storage root and base are fixed for that
 Studio session; imported JSON cannot select filesystem paths or executables.
 
-Choose **Open**, **Close**, **Resize**, **Move** or **Swap**, then click a style
-to preview and assign it. **Combos** selects a complete look; **Customize your combo**
-contains shared styles and detailed action controls. Each action can use
+Studio starts with complete **Looks**; **Customize** opens shared
+styles, individual actions and detailed controls. Versions before 0.24 use
+**Combos** for complete looks and **Customize your combo** for action
+controls. Each action can use
 **Preserve / NiriFX Style / Off**. Preserve
 inherits the chosen baseline, including its existing user settings and effects.
 When reopening a previously customized bundle, Preserve returns to its original
@@ -213,23 +214,25 @@ Move Off, Preserve or an ineligible material leaves those values dormant;
 **Timed movement** removes the response. NiriFX 0.20 instead retains the
 continuous preset in its managed bundle's recipe; see
 [exporting an older recipe](upgrading.md#from-020-to-021).
-The development Studio includes **Try fragment dragging**, using native-checked
+From 0.23, Studio includes **Try fragment dragging**, using native-checked
 motion and mesh samples for hold, reversal, release and regrab. Released 0.21–0.22
 tools show the timed material preview instead. Browser previews do not establish
 compositor presentation or physical desktop performance.
 
 The following confirmed reload flow applies to frozen configurations. Shared
-setups instead offer **Apply shared settings** and report that files were written,
+setups instead report that shared files will be updated,
 with active settings unverified; see the [shared-mode guide](shared-settings.md).
 
-Review your choices, then choose **Apply to desktop** when Studio verifies a
+Read the inline summary, then choose **Apply look** when Studio verifies a
 running managed session using the same build and baseline. Studio prepares and
 validates a new retained configuration, then asks Niri to load it without
 restarting your desktop. It waits for a successful configuration-load event before
 reporting success. The same choices are selected for the next login.
 
-From stock Niri, an offline session or a different compositor build, Studio offers
-**Select for next login** instead. Existing bundles remain unchanged. A handled
+From stock Niri, an offline session or a different compositor build, the summary
+explains that Apply selects the look for the next login. Released 0.22.2 names
+these actions **Apply to desktop**, **Apply shared settings** or **Select for next login**.
+Existing bundles remain unchanged. A handled
 staging or validation failure restores files still owned by the transaction; if a
 subsequent live reload fails or cannot be confirmed, Studio reports that separately
 from the saved next-login selection. Niri's reload event has no request identifier,

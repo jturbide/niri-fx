@@ -28,7 +28,7 @@ try {
     const { evaluate, rpc } = browser;
     await evaluate(`(() => {
       const style=document.createElement('style');
-      style.textContent='html,body{width:720px;height:616px;max-width:none;margin:0;padding:0;overflow:hidden;background:#10151e}header,body>p,aside,.tabs,.controls,#library-actions,#transfer-options,.selection-summary,.selection-bar,.preview-heading,.workspace-tools,#apply-review,.preview-preferences,#concept-note,#movement-preview-controls,#pointer-preview-tools,#caption,#status,main>small,.motion-preference,#error,#combo-preview-status{display:none!important}.layout{display:block;margin:0 14px}html[data-workspace] canvas{width:690px;height:524px!important;max-height:none!important;min-height:0!important;border-radius:12px}canvas[hidden]{display:none}#gif-heading{height:53px;padding:18px 22px 0;box-sizing:border-box;font-size:18px;font-weight:600;color:#dfedf5}#gif-note{padding:10px 22px;font-size:12px;color:#93b5c5;display:block!important}';
+      style.textContent='html,body{width:720px;height:616px;max-width:none;margin:0;padding:0;overflow:hidden;background:#10151e}.workspace-intro,#library-panel,#application-dock,#customization-panel,#desktop-panel,#preview-tools,.skip-link,header,body>p,aside,.tabs,.controls,#library-actions,#transfer-options,.selection-summary,.selection-bar,.preview-heading,.workspace-tools,#apply-review,.preview-preferences,#concept-note,#movement-preview-controls,#pointer-preview-tools,#caption,#status,main>small,.motion-preference,#error,#combo-preview-status{display:none!important}#workspace-shell{max-width:none;margin:0;padding:0}#preview-panel{padding:0;border:0;background:none}.layout{display:block;margin:0 14px}html[data-workspace] canvas{width:690px;height:524px!important;max-height:none!important;min-height:0!important;border-radius:12px}canvas[hidden]{display:none}#gif-heading{height:53px;padding:18px 22px 0;box-sizing:border-box;font-size:18px;font-weight:600;color:#dfedf5}#gif-note{padding:10px 22px;font-size:12px;color:#93b5c5;display:block!important}';
       document.head.append(style);
       const heading=document.createElement('div');heading.id='gif-heading';heading.textContent=${JSON.stringify(document.name)};document.body.prepend(heading);
       const note=document.createElement('div');note.id='gif-note';document.body.append(note);
@@ -45,7 +45,7 @@ try {
       "({document:effectDocument(),history:editHistory,historyIndex,editingAction,mode,seed})",
     );
     const plan = await evaluate(`(() => {
-      byId('preview-combo').click();
+      cancelComboPreview();byId('replay-look').click();
       if(!window.niriFxComboPreview?.active)throw new Error('Combo button did not start playback');
       window.niriFxComboPreview.seek(0);
       return window.niriFxComboPreview.currentPlan;
@@ -124,7 +124,7 @@ try {
       fps,
       backend: "Studio native-math pointer preview / synthetic input and texture",
       checks: [
-        "actual Preview combo button",
+        "actual Replay look button",
         "deterministic drag, reverse and release",
         "selected pointer controls",
         "complete open and close cycle",

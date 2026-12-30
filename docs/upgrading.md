@@ -21,6 +21,21 @@ Use the manifest selection printed after building; newer attempts no longer
 replace the fixed manifests used by older releases and launchers. The versioned
 upgrade notes below describe their original release workflows.
 
+## From 0.23.0 to 0.24.0
+
+0.24.0 changes how Studio opens, not your effects. Saved profiles, favorites,
+Restore history and document schemas keep working, and updating applies nothing
+to your desktop. The compositor is the same as in 0.23.0.
+
+Close and reopen Studio after updating. **Combos** is now **Looks**, **Preview
+combo** is **Replay look**, and **Review & apply** is replaced by an inline summary
+beside **Apply look**. Saved profiles are under **My looks**.
+
+If you use the NiriFX session from an Arch package, review the update from
+**Desktop settings**, or with `/usr/bin/niri-fx native adopt`, so the session uses
+the new tools. If you only use normal Niri, you can switch from `niri-fx` to
+[`niri-fx-lite`](arch-linux.md) for quicker updates.
+
 ## From 0.22.2 to 0.23.0
 
 0.23.0 builds the NiriFX session from Niri 26.12 instead of 26.04. Effect

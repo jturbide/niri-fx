@@ -167,6 +167,10 @@ export function recordingProvenance(recorder, { root = projectRoot } = {}) {
     // file:// documents are not cached by Page.getResourceContent. Serve the
     // frozen bytes once so CDP can verify the original response, never a refetch.
     await browser.rpc("Network.enable");
+    // The gallery uses Studio's dark theme, whatever the recording machine prefers.
+    await browser.rpc("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-color-scheme", value: "dark" }],
+    });
     await browser.navigate(origin + path, options);
     const { frameTree } = await browser.rpc("Page.getResourceTree");
     loaded = { url: origin + path, loaderId: frameTree.frame.loaderId, browser };

@@ -5,6 +5,8 @@ content is captured.
 
 The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
 
+Every browser recorder uses Studio's dark theme, whatever the machine prefers.
+
 - `opening.gif`, `closing.gif`, `resize.gif`: Studio's actual GLSL shader renderer.
   Resize recordings use explicit selections; recording them does not change a preset.
 - `preset-*.gif`: each built-in style closes and opens at its configured timing.
@@ -90,12 +92,13 @@ records resolved parameters in `manifest.json`. This allows the documentation
 check to catch a changed recipe whose recording has not been regenerated.
 The partial render preserves manifest entries for the other existing clips.
 
-Five profile clips use Studio's actual **Preview combo** sequence: Fragment Flow,
-Geometric Flow, Ribbon Current, Soft Landing and Playful Motion. Their canonical
+Eighteen profile clips use Studio's actual **Replay look** sequence: Fragment Flow,
+Geometric Flow, Ribbon Current, Soft Landing, Playful Motion and the thirteen looks
+added in 0.24. Their canonical
 recorder is `record-combo-showcases.mjs`; it retains action timing, source hashes
 and document/Undo checks in the manifest. Run it after a complete or showcase-only
 generic render, which also includes these filenames but records simpler shader
-loops. To refresh only the five combo clips, run:
+loops. To refresh only these clips, run:
 
 ```sh
 node scripts/record-combo-showcases.mjs
@@ -168,7 +171,7 @@ closing effects. Metadata includes both parameter sets.
 
 [Collections](../collections.md) group looks without adding renderer families.
 Geometric Flow, Ribbon Current and Soft Landing each have a resolved profile JSON
-and a recorded Preview combo sequence. Regenerate just these clips with:
+and a recorded Replay look sequence. Regenerate just these clips with:
 
 ```sh
 node scripts/record-combo-showcases.mjs --only=geometric-flow,ribbon-current,soft-landing
@@ -176,7 +179,7 @@ node scripts/record-combo-showcases.mjs --only=geometric-flow,ribbon-current,sof
 
 ## Pixels, wisps, distortion and configurable erosion
 
-The gallery contains **233 GIFs**, including all **80 presets**. The earlier eight
+The gallery contains **246 GIFs**, including all **80 presets**. The earlier eight
 preset loops and three comparisons show pixel modes, curling wisps, distortion
 patterns and black/white/warm Ember palettes. Dissolve preset loops, its noise-scale
 comparison and the Spring/Ember profile were regenerated for the revised shaders.
@@ -235,9 +238,10 @@ node scripts/record-studio-workflow.mjs
 node scripts/record-portable-recipe.mjs
 ```
 
-The Library recording includes pointer preset selection, custom strength and
-portable JSON, stock KDL and experimental KDL downloads. These are editor controls;
-the native clips below demonstrate actual dragging.
+The Studio workflow recordings use the Looks gallery, optional Customize area
+and My looks navigation. The Library recording includes pointer preset selection,
+custom strength and portable JSON, stock KDL and experimental KDL downloads.
+These are editor controls; the native clips below demonstrate actual dragging.
 
 The portable-recipe recording uses the hosted Studio controls to choose Tear,
 customize its lag, preserve that response while Move is Off, then save, reopen

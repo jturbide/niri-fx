@@ -15,8 +15,8 @@ alone does not configure that bundle.
 
 ## Start in Studio
 
-Close other NiriFX editors and open the adopted **NiriFX Studio** app. The development
-version shows a shared-settings card below the session controls. It offers the
+Close other NiriFX editors and open the adopted **NiriFX Studio** app. Its
+**Desktop settings** view shows a shared-settings card below the session controls. It offers the
 normal Niri configuration selected when Studio opens; **Share normal Niri settings**
 always requires its own review and does not use an unsaved draft.
 
@@ -52,8 +52,9 @@ The common effects include can already affect a running stock Niri session.
 ## Choose effects and keep using your shell settings
 
 Keep editing ordinary desktop settings through your shell or normal Niri files.
-Choose effects per action in Studio, then **Review & apply** and **Apply shared
-settings**. **Preserve** removes that action's NiriFX override and follows the
+In Studio, choose a look, read the inline summary and press **Apply
+look**. Versions before 0.24 use **Review & apply** and **Apply shared settings**.
+Open **Customize** for per-action choices. **Preserve** removes that action's NiriFX override and follows the
 current normal configuration underneath it. **Off** explicitly disables the
 action. Global animation Off and slowdown settings still apply.
 

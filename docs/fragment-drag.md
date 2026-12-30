@@ -28,7 +28,7 @@ developer checks below explain the current renderer's limits.
 **Share settings** retain the complete response alongside the action styles.
 Hosted and offline Studio offer the same three prefabs and
 **Customize fragment response** controls. Released 0.21–0.22 Studio previews the
-timed movement material. Development Studio adds **Try fragment dragging**:
+timed movement material. Studio 0.23 and newer adds **Try fragment dragging**:
 grab and hold the sample, change direction, pause, release and regrab to compare
 your actual response settings. The preview uses native-checked motion and mesh
 math with synthetic content, independently of a desktop session. Its keyboard
@@ -47,7 +47,7 @@ modifying the retained bundle.
 ## Try the response in Studio
 
 These browser recordings use the same demo available through **Try fragment
-dragging** and **Play drag demo** in development Studio. They preserve the
+dragging** and **Play drag demo** in Studio. They preserve the
 configured timing and use synthetic input and window content.
 
 | Gentle | Tear | Cascade |

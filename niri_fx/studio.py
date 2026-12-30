@@ -15,8 +15,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .branding import APP_ID
-from .capabilities import pointer_capability
-from .catalog import STYLES
+from .capabilities import movement_capability, pointer_capability
+from .catalog import FIRST_LOOK, PROFILES, STYLES, title
 from .documents import MAX_DOCUMENT_BYTES
 from .integration import make_custom_preset, read_shell_presets, update_registry
 from .library import Library, SessionRecoveryRequired, studio_target
@@ -189,6 +189,15 @@ def make_server(arguments, effect):
                 and swap_capability(library.native_base["binary"])["status"] == "supported",
             }
         else:
+            # A look can carry move effects that this desktop cannot run. Studio offers
+            # to apply them only when the running compositor is verified.
+            value["movement_ready"] = (
+                target == "standalone"
+                and movement_capability(
+                    getattr(arguments, "movement_binary", None),
+                    socket_path=os.environ.get("NIRI_SOCKET"),
+                )["activation_ready"]
+            )
             value["pointer"] = pointer_capability(
                 getattr(arguments, "movement_binary", None),
                 socket_path=os.environ.get("NIRI_SOCKET"),
@@ -254,6 +263,13 @@ def make_server(arguments, effect):
                 return
             selected, name = effect, getattr(arguments, "custom_name", arguments.preset)
             page_connection = connection()
+            if (
+                target != "native"
+                and page_connection["view"] == "library"
+                and getattr(arguments, "native_document", None) is False
+            ):
+                # Nothing was requested on the command line: open on a gallery look.
+                selected, name = PROFILES[FIRST_LOOK], title(FIRST_LOOK)
             if target == "native" and not native_document:
                 from .documents import parse_document
                 from .profiles import Profile

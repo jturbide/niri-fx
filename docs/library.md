@@ -1,12 +1,13 @@
 # Choose and combine window effects
 
-Open `niri-fx studio` and choose **Open**, **Close**, **Resize**, **Move** or **Swap**.
-Click a style to replay its preview and assign it to that action. Choose **Combos**
-for a complete look, or **Customize your combo** to share one style across several actions.
-The current combo and primary Apply button stay above the preview. Saving a named
-profile, sharing and importing are secondary tools below it. Online Studio offers
-Download JSON as its primary finishing action. Detailed tuning stays available in
-the same app.
+Open `niri-fx studio`, choose a complete look and watch its preview. **Apply look**
+uses the reviewed selection; **Customize** opens individual action choices and
+detailed tuning. **My looks** holds saved profiles. **Desktop settings** holds
+session setup, updates and installation details.
+
+This interface arrived in 0.24. In earlier versions, **Combos → Recommended** opens
+complete looks and **Review & apply** starts the activation review. Close and reopen
+Studio after updating; an existing window keeps the interface it loaded.
 
 The footer shows the Studio version and **UI build**. Use both when reporting
 an issue or comparing the installed app with Web Studio; development builds can
@@ -24,47 +25,46 @@ source installations. The compositor has its own identity under
 
 ![Choose a look, mix actions and export a profile](gifs/workflow-library.gif)
 
-## First use: choose, review and restore
+## First use: choose, apply and undo
 
 After [installation](getting-started.md#install-and-open-library), open
-`niri-fx studio`. Select **Open**, click a style, then select **Close** and choose
-another. Each choice previews immediately and leaves the other actions intact.
-**Preserve** keeps the underlying settings; **Off** disables the selected action.
-Choose **Combos** and **Fragment Flow** to start from a complete look instead.
+`niri-fx studio`. **Looks** opens recommended complete looks. Choose **Fragment
+Flow**, or another card, to preview its opening and closing sequence. The
+selection changes only the draft. The app checks the proposed changes and shows
+their summary beside **Apply look**; expand the file details to inspect the paths.
+Changing a choice invalidates the old review immediately. Apply becomes available
+when the latest selection has been reviewed.
 
-Use **Save to My profiles** if you want a named copy. Press **Review & apply**,
-inspect the listed files, then **Apply these changes**. **Cancel** leaves the
-config untouched. Open and close a test window to see the result; **Restore
-previous** returns to the settings from before Apply while keeping your saved
-profile. Reopening the app with the same target, config and state directory
-retains this Restore history.
+Press **Apply look**, then open and close a test window to see the result. **Undo
+last apply** returns to the settings from before Apply while keeping saved
+profiles. Reopening the app with the same target, config and state directory
+retains this history. Saving a named copy is optional and does not activate it.
 
 The default connection uses an adopted shared configuration when its normal
 source matches, including from stock Niri. Otherwise it recognizes a verified
 managed NiriFX session, then detects iNiR's helper or uses standalone Niri.
-Shared mode updates watched files through **Apply shared settings**; see
+Shared mode updates watched files through the reviewed Apply action; see
 [shared settings](shared-settings.md). With a matching frozen NiriFX session,
-**Apply to desktop** loads the reviewed effects immediately and saves them for the
+Apply loads the reviewed effects immediately and saves them for the
 next login. You do not need to open your shell's settings. When a matching session
 is unavailable, `niri-fx studio --target native` lets you prepare effects with
-**Select for next login** instead. Choose an
+an Apply summary that selects them for the next login instead. Choose an
 explicit [connection](#one-interface-different-configuration-owners) if several
 shells coexist or another tool owns the animation file. Previewing, naming and
 saving do not require registration of the built-in catalog.
 
 ## Pick a look
 
-Each action tab shows styles available for that action. Switch to **Combos**
-and **Recommended** for five complete combos, beginning with Fragment Flow.
+**Looks → Recommended** shows five complete combos, beginning with Fragment Flow.
 Soft Landing offers a quiet frosted exit; Ribbon Current has flowing strips;
 Playful Motion combines a spring with bubbles; Geometric Flow uses triangles and
 hexagons. Single-style recommendations and coordinated action sets remain
-available, along with collections, **Favorites**, **My profiles** and **All effects**.
+available through **Customize**, along with collections, **Favorites**, **My looks** and **All effects**.
 Searching Recommended searches the full built-in catalog.
 Choosing a card replays the actual shader preview without changing your desktop.
-Apply is a separate action after review.
+Studio reviews the draft automatically in the local app; only Apply writes it.
 
-**Customize your combo** shows all action choices together, with Pointer wobble below.
+**Customize → Action settings and optional effects** shows all action choices together, with Pointer wobble below.
 Each has **Preserve / NiriFX Style / Off**. Preserve keeps
 the underlying desktop or shell configuration; Off disables the selected action.
 Choose a preset after selecting NiriFX Style.
@@ -75,7 +75,7 @@ Preserve and Off choices stay unchanged. If a shared style cannot support a
 selected resize or movement action, its existing style stays selected and the
 interface explains why. See [action choices](profiles.md#choose-which-actions-to-customize).
 
-Use **Tune** beside an action for its detailed settings. Returning to Library
+Use **Tune** beside an action for its detailed settings. Returning to Looks
 keeps those edits. Refined actions show the matching combo name, such as
 **Fragment Flow · Open**; **Custom settings** identifies settings that no longer
 match a built-in style or combo action. Undo/Redo also works for combo changes. Updated NiriFX builds support a separate Swap style for explicit `swap-window-left`
@@ -98,14 +98,14 @@ See [pointer-driven wobble](pointer-wobble.md) for its compositor requirements.
 selects its movement material and response together. **Fragment response** in
 the combo controls offers the same choices; expand **Customize fragment response**
 to edit delays, batches, catch-up, spread, rotation, tilt and release timing.
-Custom values, JSON, share links and My profiles work online, offline and locally.
+Custom values, JSON, share links and My looks work online, offline and locally.
 Move Off, Preserve or an incompatible material keeps these values dormant;
 **Timed movement** removes them. Applying continuous behavior requires a
 compatible NiriFX session. See [portable responses](profiles.md#portable-fragment-response).
 
 ## Preview the sequence
 
-Press **Preview combo** to play the selected opening effect, hold the intact
+Press **Replay look** to play the selected opening effect, hold the intact
 window and finish with its closing effect. Each action uses its own settings and
 duration. Resize and movement join the sequence only when explicitly selected in
 the combo. Preserve uses no invented animation: its real behavior needs the
@@ -144,15 +144,18 @@ desktop input, capture, output scaling or compositor performance.
 
 ## Save, export or apply
 
-- **Save to My profiles** asks for a name and keeps an editable document without activation.
-  An existing name shows **Replace saved profile** before replacing that Library copy.
-- **Download JSON** produces a portable style/profile for every supported setup.
+- **Save to My looks** asks for a name and keeps an editable document without activation.
+  An existing name shows **Replace saved look** before replacing that Library copy.
+- **Download look** produces a portable JSON style/profile for every supported setup.
 - **Export stock Niri config** produces stock Niri shaders. Move, Swap and pointer settings are omitted.
 - **Export NiriFX session config** appears when Move, Swap or pointer settings are selected.
   It includes those choices for the matching NiriFX compositor. Neither download activates settings.
-- In the installed app, **Review & apply** lists the configuration changes.
-  **Apply these changes** activates exactly that reviewed selection.
-- **Restore previous** restores this app's most recent change for the same setup and config. Later file edits
+- In the installed app, the inline review lists the configuration changes.
+  **Apply look** activates exactly that reviewed selection. **Check again** retries a
+  failed review. Choosing a different look prepares a new review when the desktop
+  connection is ready. If its initial status check failed, **Check again** first
+  reconnects and then reviews your latest selection.
+- **Undo last apply** restores this app's most recent change for the same setup and config. Later file edits
   cause a conflict rather than being overwritten.
 
 From 0.21, saved profiles, JSON and share links carry action choices,
@@ -160,7 +163,7 @@ pointer-wobble settings and the complete **Gentle / Tear / Cascade
 continuous-fragment response**. NiriFX config exports include an active response;
 stock config exports omit it. See [continuous fragments](fragment-drag.md#native-settings).
 
-Development local Studio also shows **Session setup**. Install the complete
+Local Studio shows **Session setup** under **Desktop settings**. Install the complete
 package if needed, then review and apply a first setup or update there. Package installation
 and selecting the next-login runtime are separate steps. Save your draft and
 reopen Studio afterward to use the selected tools. Your running desktop stays
@@ -168,7 +171,7 @@ unchanged until the next login. See [Arch setup](arch-linux.md).
 
 For frozen configurations, the **NiriFX session** (`native`) target offers live Apply when the running
 compositor matches the selected build and verifies the required renderer contracts.
-Otherwise, it uses **Select for next login**. Each selection retains a separate
+Otherwise, its Apply summary explains that the selection is for the next login. Each selection retains a separate
 binary/configuration pair for reviewed rollback. See [managed session editing](native-session.md#choose-effects-in-studio)
 for baseline semantics and continuous fragment presets.
 
@@ -179,7 +182,7 @@ history. Web/offline profiles stay in that browser's local storage. Both librari
 hold up to 100 profiles. Export JSON to keep or transfer them; clearing browser
 data removes browser-saved profiles.
 
-## Manage My profiles
+## Manage My looks
 
 Choose a saved card to reveal **Save a copy**, **Rename saved profile** and
 **Remove saved profile**. A copy suggests an unused name and keeps the original.
@@ -197,8 +200,8 @@ changed profile from another tab. Refresh or reload before trying again after a
 conflict. Damaged or unsupported documents are skipped with a message, so valid
 profiles remain available; browsing does not repair or remove their data.
 
-Use **Download JSON** to back up a selected profile or transfer it between the
-online Studio and an installed app. **Import preset**, then **Save to My profiles**
+Use **Download look** to back up a selected profile or transfer it between the
+online Studio and an installed app. **Import preset**, then **Save to My looks**
 adds the imported document to the current Library. Browser storage is local to
 the current browser and site; it does not sync to another computer.
 

@@ -1981,6 +1981,149 @@
           "overrides": {}
         }
       ]
+    },
+    {
+      "name": "profile-snappy",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "SNAPPY",
+          "source": "examples/profiles/snappy.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-spotlight",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "SPOTLIGHT",
+          "source": "examples/profiles/spotlight.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-event-horizon",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "EVENT HORIZON",
+          "source": "examples/profiles/event-horizon.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-sliding-halves",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "SLIDING HALVES",
+          "source": "examples/profiles/sliding-halves.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-window-blinds",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "WINDOW BLINDS",
+          "source": "examples/profiles/window-blinds.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-lost-signal",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "LOST SIGNAL",
+          "source": "examples/profiles/lost-signal.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-ink-wash",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "INK WASH",
+          "source": "examples/profiles/ink-wash.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-slow-burn",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "SLOW BURN",
+          "source": "examples/profiles/slow-burn.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-honeycomb",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "HONEYCOMB",
+          "source": "examples/profiles/honeycomb.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-gravity-drop",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "GRAVITY DROP",
+          "source": "examples/profiles/gravity-drop.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-tile-sweep",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "TILE SWEEP",
+          "source": "examples/profiles/tile-sweep.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-starfall",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "STARFALL",
+          "source": "examples/profiles/starfall.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-jelly-twist",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "JELLY TWIST",
+          "source": "examples/profiles/jelly-twist.json"
+        }
+      ]
     }
   ]
 }
