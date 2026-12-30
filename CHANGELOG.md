@@ -7,6 +7,22 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+### Added
+
+- **Drawing detail** under Advanced controls (`--drawing lighter`) for Fragments and
+  Slices on modest graphics hardware. Off by default. Lighter gives fragments one
+  flight speed instead of three and uses about a third fewer strips. On a Radeon 610M
+  at 1440p, ten effects that still exceeded a 60 Hz frame now fit within it.
+
+### Changed
+
+- Fragment, hexagon, slice, dust and glass effects cost much less on modest graphics
+  hardware, with the same motion and appearance. They now skip pieces that cannot
+  reach a pixel or that are hidden behind another piece. In a WebGL shader
+  measurement on an integrated Radeon 610M at 1080p, Core Detonation went from 79 to
+  13 ms, Checker Scatter from 65 to 10 ms and Triangle Shatter from 27 to 15 ms per
+  frame. Saved recipes keep their values.
+
 ## 0.25.1 - 2026-12-30
 
 Use this version instead of 0.25.0, which was tagged but never published as a download.

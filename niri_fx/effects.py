@@ -229,6 +229,13 @@ def shape_search_radius(effect, *, resizing=False):
     return max(math.floor(reach + high), math.ceil(reach - low))
 
 
+def drawn_strips(effect):
+    """Lighter drawing merges about a third of the strips, never below two."""
+    if effect.drawing != "lighter":
+        return effect.slice_count
+    return max(2, math.ceil(effect.slice_count * 2 / 3))
+
+
 def _progress(effect, opening):
     """Ease the breakup so pieces meet the real window at low speed.
 
@@ -270,6 +277,9 @@ def _expand(template, effect, opening, sections=()):
             else "1",
             "FRAGMENT_SHAPE": str(FRAGMENT_SHAPES.index(effect.effective_shape)),
             "FRAGMENT_MIX": glsl_number(effect.fragment_mix if effect.mixed_shapes else 0),
+            "BAND_COUNT": "1" if effect.drawing == "lighter" else "3",
+            "BAND_MIDDLE": "0" if effect.drawing == "lighter" else "1",
+            "STRIP_COUNT": str(drawn_strips(effect)),
             "ELASTIC_ORIGIN_X": glsl_number(ELASTIC_ANCHORS[effect.elastic_anchor][0]),
             "ELASTIC_ORIGIN_Y": glsl_number(ELASTIC_ANCHORS[effect.elastic_anchor][1]),
             "ENTRY": "open_color" if opening else "close_color",

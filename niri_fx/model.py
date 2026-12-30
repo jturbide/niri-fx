@@ -426,6 +426,15 @@ class Effect:
         limits=(0, 1),
         token="DEPTH",
     )
+    # Fewer flight layers and strips for modest graphics cards. The default
+    # leaves every existing recipe on its original shader text.
+    drawing: str = parameter(
+        "full",
+        label="Drawing detail",
+        families=("fragments", "slices"),
+        group="timing",
+        choices=("full", "lighter"),
+    )
     gravity: str = parameter(
         "space",
         basic=True,

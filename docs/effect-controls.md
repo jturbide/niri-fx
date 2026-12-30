@@ -14,6 +14,25 @@ existed, so saved recipes and their appearance stay as they were.
 | Soft landing / `--landing` | 0–1. Pieces slow down as they reach the window and leave it gently; 1 removes all speed at contact. Elastic openings settle, with the largest swing first. Total time is unchanged. Works with every effect. |
 | Depth and shadow / `--depth` | 0–1. Fragments and hexagons tilt toward a light above and cast soft shadows; slices shade the strips below; elastic and distortion effects light their slopes. The window's border and shadow fade or bend with it instead of disappearing on the first frame. Applies to Fragments, Slices, Elastic, Distortion and Hexagons. |
 
+## Lighter drawing for modest graphics
+
+**Drawing detail** under Advanced controls (`--drawing lighter`) reduces the work per
+frame of Fragments and Slices. **Full**, the default, keeps every recipe exactly as it
+was. Use **Lighter** when an effect stutters on integrated graphics or a large screen.
+
+| Effect | What changes with Lighter |
+| --- | --- |
+| Fragments | All pieces fly at a similar speed instead of three mixed speeds, so the burst looks more even and spreads slightly less. Piece count, colors, rotation and timing stay the same. |
+| Slices | About a third fewer, wider strips: 22 become 15. |
+
+Timed movement and swaps that use the same recipe follow the setting for fragments.
+Resize animations are unchanged. The compact square renderer, used without gravity,
+particles or rotation, already draws one layer and is unaffected.
+
+In a WebGL measurement at 2560×1440 with a 2000×1200 window on an integrated Radeon
+610M, the slowest frame of Mixed Confetti went from 27 to 12 ms, Triangle Shatter from
+25 to 14 ms and Shuffled Slats from 24 to 16 ms.
+
 ## Fragments
 
 The **Piece shape** selector offers square, rectangle, triangle, circle, ellipse,
@@ -135,8 +154,9 @@ Omitted parameters use current defaults. Exports preserve existing resize settin
 unless a resize effect is requested. See the [update policy](upgrading.md).
 
 The varied fragment renderer checks up to **147 candidate cells per output pixel**,
-or **441** with staged release. The compact renderer uses 27/81. These are
-bounded lookup counts, not benchmark results. Slices checks up to its configured
+or **441** with staged release. The compact renderer uses at most 27/81. These are
+upper bounds, not benchmark results: each frame visits only the cells whose piece
+can reach the pixel at that moment, usually far fewer. Slices checks up to its configured
 2–48 strips; Elastic uses a whole-window warp without particle searches. Window
 area and expanded drawing bounds matter, and fewer particles alone do not
 necessarily make a shader faster. See [validation limits](validation.md).
@@ -206,7 +226,7 @@ from the live pointer.
 | `--pixel-wind` | right, left, up, down; dust travel direction, independent of release order |
 | `--pixel-x`, `--pixel-y` | 0–1; origin for radial release |
 
-Dust searches 33 candidate cells per output pixel. It is a bounded texture
+Dust searches at most 33 candidate cells per output pixel. It is a bounded texture
 animation, without persistent particles or collisions. Wipe/pixelate have no
 candidate search. Studio disables mode-specific controls when they do not apply.
 

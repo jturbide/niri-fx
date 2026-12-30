@@ -274,8 +274,20 @@ export async function checkShapes(evaluate, aspects = [0.25, 1, 4]) {
       assert.deepEqual(await probe(0.375), flight);
       assert.deepEqual(await probe(0.625, {}, true), flight);
       // A wider independent inverse search must not find any missed pieces.
+      // Drop both the per-frame reach and the export-time neighborhood limit.
+      const widen = [
+        [/FX_LOOKUP = float\([0-9]+\)/, "FX_LOOKUP = 10.0"],
+        [/lookup_reach = min\(lookup_reach, [^;]+;/, "lookup_reach = 9.0 * tile;"],
+        [/int y = 0; y <= 2 \* [0-9]+; y\+\+/, "int y = 0; y <= 20; y++"],
+        [/int x = 0; x <= 2 \* [0-9]+; x\+\+/, "int x = 0; x <= 20; x++"],
+      ];
+      const source = await evaluate(`shaderFor(${expression},false)`);
+      const wider = widen.reduce((text, [pattern, value]) => {
+        assert.match(text, pattern);
+        return text.replace(pattern, value);
+      }, source);
       const wide = await evaluate(
-        `window.niriFxShapeProbe(shaderFor(${expression},false).replace(/int y = -[0-9]+; y <= [0-9]+; y\\+\\+/g,'int y = -10; y <= 10; y++').replace(/int x = -[0-9]+; x <= [0-9]+; x\\+\\+/g,'int x = -10; x <= 10; x++'),{progress:0.375})`,
+        `window.niriFxShapeProbe(${JSON.stringify(wider)},{progress:0.375})`,
       );
       assert.deepEqual(wide, flight, first + "/" + second + " bounded lookup");
       assert.equal((await probe(1)).occupied, 0);

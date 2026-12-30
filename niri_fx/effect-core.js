@@ -52,6 +52,11 @@ function createEffectCore(catalog) {
         shape === "triangle" || (mixed && p.fragment_secondary === "triangle") ? "2" : "1",
       FRAGMENT_SHAPE: String(specs.fragment_shape.choices.indexOf(shape)),
       FRAGMENT_MIX: glslNumber(mixed ? p.fragment_mix : 0),
+      BAND_COUNT: p.drawing === "lighter" ? "1" : "3",
+      BAND_MIDDLE: p.drawing === "lighter" ? "0" : "1",
+      STRIP_COUNT: String(
+        p.drawing === "lighter" ? Math.max(2, Math.ceil((p.slice_count * 2) / 3)) : p.slice_count,
+      ),
       ELASTIC_ORIGIN_X: glslNumber(catalog.elastic_anchors[p.elastic_anchor][0]),
       ELASTIC_ORIGIN_Y: glslNumber(catalog.elastic_anchors[p.elastic_anchor][1]),
       ENTRY: opening ? "open_color" : "close_color",

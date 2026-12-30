@@ -35,6 +35,22 @@ and scaling affect fine edges. These clips demonstrate appearance, not GPU frame
 time. The move/swap concepts use a 1.1-second journey; the native recording uses
 a 1.2-second movement duration.
 
+## Shader edits that keep the same picture
+
+A clip becomes stale when a source it was recorded from changes. When an edit only
+makes a shader faster, compare it with a checkout of the recorded version instead:
+
+```sh
+node scripts/prove-identical-output.mjs ../niri-fx-0.25.1
+python3 scripts/check-docs.py
+```
+
+The comparison generates every preset and complete look with both versions, draws
+each shader that differs, and fails on a visible difference. `identical-output.json`
+keeps the exact hashes of both versions, so any later edit makes the clips stale
+again. It covers effect drawing only: `workflow-*.gif` clips show Studio itself and
+always need a new recording.
+
 ## Reproduce
 
 From the checkout, with Python 3.10+, Node 22+, Chromium and FFmpeg:
