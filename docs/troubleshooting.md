@@ -1,73 +1,85 @@
 # Troubleshooting
 
-## The effect does not appear
+Start with `niri-fx doctor --text`. It checks Niri, your config and what your setup
+supports.
 
-Confirm Niri animations are enabled. `register` and Studio **Save to iRiS** only
-update the registry: select the resulting style in Settings to activate it.
-After updating the pack, reselect it to replace the old embedded shader.
+## I applied a look and nothing happens
 
-Run `niri validate`. A late standalone animation include can override the shell's
-selected preset. Use the [installation guide](getting-started.md) to choose one
-configuration owner. The stock iRiS gallery thumbnail shows generic timing,
-not an accurate shader preview; use Studio to inspect the effect.
+- Check that animations are on: your Niri config must not contain `animations { off }`.
+- Run `niri validate`. Niri ignores a config with errors.
+- Look for another animation file included *after* `nirifx/animations.kdl`. The last one
+  wins. If your shell manages animations, see [Shells](shells.md).
+- If Studio says **next login**, log out and in again.
 
-## Registration cannot recognize my active preset
+## Move, swap or drag effects do nothing
 
-Unknown custom timings are not approximated. Choose a known shell style as your
-base with `--base`, for example `--base bouncy`, and review the `--dry-run` output
-before registering. Saved styles snapshot that base's other animation settings.
-Missing helper or registry errors may mean iNiR lacks external preset support,
-or needs explicit `--inir-root` / `--registry` paths.
+Normal Niri cannot animate these. They need the [NiriFX session](session.md). Studio
+previews them everywhere, which does not mean they are active.
 
-Malformed JSON, duplicate IDs and foreign preset ownership collisions are
-rejected without replacing the registry. Keep the file and its backup for
-diagnosis; do not delete unrelated presets to force registration.
+## Resize does nothing
 
-## Studio opens in a tab, is blank, or cannot save
+Built-in looks do not change resize. In Studio, open **Customize** and set **Resize** to
+**NiriFX Style**. Dragging a window edge does not play the effect; changing the column
+width does.
 
-Chromium app mode is optional. `studio --browser` uses the default browser;
-`studio --no-browser` prints the local URL without launching one. WebGL must be
-available. A restrictive browser configuration or failed GPU context can prevent
-preview rendering; try a current WebGL-capable browser.
+## The effect stutters
 
-Offline previews export files but cannot save to iRiS. Use `studio` for saving,
-with iNiR installed, and open its printed loopback URL directly. The save endpoint
-checks the session token and Origin; embedding the page in another site is not
-supported. The server expires after 15 minutes without a browser heartbeat;
-relaunch it if the session expired.
+Lower **Intensity**, reduce the number of pieces, or choose a lighter look such as Snappy,
+Spring Wobble or Pixel Wipe. Glass and dense fragments cost the most. Large and
+high-resolution windows cost more than small ones. See
+[Performance](effects.md#performance).
 
-`preview --output` refuses to overwrite an existing file. Choose a new filename.
-If a launcher stopped working after moving the checkout, recreate it with
-`python3 scripts/install-desktop.py`.
+## Pieces are cut off at the edge of the screen
 
-## Resize or movement does nothing
+Niri only draws inside a limited area around the window. Lower the spread, gravity or
+orbit.
 
-Resize fragments are disabled by default. Enable them explicitly in Studio or
-with `--resize`, save/export, and apply the result. Changing resize strength alone
-does not enable the effect.
+## Studio is blank or opens in a tab
 
-Stock Niri does not accept a custom movement shader. Studio's Move and Swap tabs
-are concepts. The [nested experimental demo](../experimental/README.md) is the
-supplied path for real move/swap effects; do not paste its config into stock Niri.
-Direct pointer dragging does not gain a particle timeline even in the prototype.
+- A blank preview means WebGL is not available. Try a current browser with
+  `niri-fx studio --browser`.
+- The app window needs Chromium. Without it, Studio opens in your default browser.
+- If the page says it is disconnected, start Studio again. It stops 15 minutes after its
+  window closes.
+- After an update, close Studio and open it again. Reloading the page is not enough.
 
-## Pieces clip, performance drops, or transparent windows look different
+## Undo is refused
 
-Large excursions can clip at output edges and Niri's animation draw bounds.
-Client-side shadows outside window geometry are omitted during breakup. Try less
-scatter, gravity or orbit, and compare Subtle with a heavier preset. Particle
-count alone is not a reliable GPU cost estimate: the shader performs up to 27
-candidate-cell checks per output pixel regardless of count, and expanded draw
-area also costs work. Reduce display area/effect spread when comparing frame time.
+You or another program changed the files after applying. NiriFX does not overwrite those
+changes. Copy what you want to keep, compare it with the originals in
+`~/.local/state/niri-fx`, and fix the file by hand. Do not delete that folder.
 
-Software WebGL checks and GIFs do not establish desktop GPU performance. Report
-the preset, compositor version, GPU/driver, scale factor, window size and minimal
-reproduction. Include whether the issue occurs in stock Niri or only the patch.
-Use synthetic content for captures and remove private data from logs/configs.
+If the computer stopped in the middle of an apply, run undo again; it lists what is left.
 
-## Reporting a problem
+## `No module named niri_fx` after a Python update (Arch)
 
-Use the repository's bug template with `python3 -m niri_fx --version`,
-`niri --version`, your shell version/commit and the relevant effect parameters.
-Do not attach your whole desktop configuration or a Studio URL containing its
-session token. For security issues, follow [SECURITY.md](../SECURITY.md).
+Rebuild the package for the new Python version, for example with
+`paru -S --rebuild niri-fx-lite`.
+
+## The NiriFX session does not start
+
+Choose **Niri** at the login screen, then open Studio. If a build is missing or damaged,
+it offers **Review recovery**. If Niri reports a missing library, finish your system
+update and rebuild `niri-fx`. More in [Go back](session.md#go-back).
+
+## Tested versions
+
+| Software | Tested with |
+| --- | --- |
+| Niri, for open, close and resize | 26.04 and 26.12, in nested windows |
+| NiriFX session | Based on Niri 26.12, in nested windows; not as a real login |
+| Python | 3.10 to 3.14 |
+| iNiR / iRiS | Helper versions `c08bb92` and `db2233c` |
+| DankMaterialShell | 1.6.2 |
+| Noctalia | 5.2.1 and 5.8.0 with Niri Animations 0.2.0 |
+| Quickshell | 0.3.1 |
+| GTK picker | GJS 1.88.1, GTK 4.22.5, AGS 3.1.2 |
+
+Other versions may work. The [test notes](development/validation.md) say what was checked.
+
+## Report a problem
+
+[Open an issue](https://github.com/jturbide/niri-fx/issues) with the output of
+`niri-fx --version` and `niri --version`, your GPU, your shell and the look you used.
+Leave out your full desktop config and any Studio address from your browser, since it
+contains a session key. For security problems, follow [SECURITY.md](../SECURITY.md).

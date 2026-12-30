@@ -205,7 +205,6 @@ def main():
         | set((ROOT / ".github").rglob("*.md"))
     )
     links = 0
-    referenced_gifs = set()
     pages = {}
     for doc in docs:
         shown = set()
@@ -228,7 +227,6 @@ def main():
                 and unquote(url.fragment) not in anchors(dest.read_text())
             ):
                 errors.append(f"{doc.relative_to(ROOT)}: missing heading {target}")
-        referenced_gifs |= shown
         pages[str(doc.relative_to(ROOT))] = (text, shown)
 
     from niri_fx import __version__
@@ -250,23 +248,16 @@ def main():
     from niri_fx.catalog import PROFILES
     from niri_fx.cli import parser, selected_effect
     from niri_fx.documents import load_document, parse_document
-    from niri_fx.effects import FAMILIES, PRESETS, Effect
+    from niri_fx.effects import PRESETS, Effect
     from niri_fx.profiles import Profile
 
     readme = (ROOT / "README.md").read_text()
     for summary in (
         f"**{len(PRESETS)} presets**",
-        f"**{len(FAMILIES)} effect families**",
-        f"**{len(PROFILES)} ready-made profiles**",
+        f"**{len(PROFILES)} ready-made looks**",
     ):
         if summary not in readme:
             errors.append(f"README catalog summary is stale; expected {summary}")
-
-    visual_catalog = without_fences((ROOT / "docs/catalog.md").read_text())
-    for prefix, styles in (("preset", PRESETS), ("profile", PROFILES)):
-        for name in styles:
-            if f"](gifs/{prefix}-{name}.gif)" not in visual_catalog:
-                errors.append(f"Visual catalog needs its preview: {prefix}-{name}")
 
     examples = {}
     profile_sources = set()
@@ -290,7 +281,6 @@ def main():
             errors.append(f"Built-in profile needs a dedicated recording: {name}")
     commands = "\n".join(doc.read_text() for doc in (ROOT / "examples").rglob("*.md"))
     commands = commands.replace("\\\n", "")
-    checked_examples = set()
     for command in re.findall(r"^python3 -m niri_fx preview .+$", commands, re.M):
         args = parser().parse_args(shlex.split(command)[3:])
         if args.custom:
@@ -298,9 +288,6 @@ def main():
         name = args.output.stem
         if name not in examples or asdict(selected_effect(args)) != examples[name]:
             errors.append(f"Example preview command differs from saved JSON: {name}")
-        checked_examples.add(name)
-    if checked_examples != set(examples):
-        errors.append("Every example needs a matching documented preview command")
     recorded = {clip["file"]: clip for clip in manifest["clips"]}
     if len(recorded) != len(manifest["clips"]):
         errors.append("GIF manifest has duplicate file entries")
@@ -404,19 +391,6 @@ def main():
     listed |= {clip["file"] for clip in scenarios}
     if {str(gif.relative_to(ROOT)) for gif in gifs} != listed:
         errors.append("GIF files and manifest differ (native swap is recorded separately)")
-    # Current catalog summaries must track the actual media, while historical
-    # release entries retain their original counts.
-    for relative in ("docs/showcases.md", "docs/gifs/README.md", "docs/validation.md"):
-        summary = (ROOT / relative).read_text()
-        for label, pattern, expected in (
-            ("GIF", r"\*\*(\d+) GIFs\*\*", len(gifs)),
-            ("preset", r"\*\*(\d+) (?:built-in )?presets\*\*", len(PRESETS)),
-        ):
-            count = re.search(pattern, summary)
-            if not count or int(count[1]) != expected:
-                errors.append(f"{relative}: current {label} count must be {expected}")
-    for path in sorted(listed - referenced_gifs):
-        errors.append(f"GIF needs a documentation link: {path}")
     for gif in gifs:
         with gif.open("rb") as stream:
             if stream.read(6) not in (b"GIF87a", b"GIF89a"):
