@@ -130,7 +130,7 @@ if they diverge. Recovery changes the next NiriFX login without overwriting your
 current normal configuration or effects files.
 
 [Arch packages](arch-linux.md) include CLI, Studio, presets and the full NiriFX
-compositor in either `niri-fx` or `niri-fx-git`. Package updates leave retained
+compositor in either `niri-fx` or `niri-fx-git`; `niri-fx-lite` has no compositor. Package updates leave retained
 login runtimes unchanged until reviewed adoption. Source-installed runtimes use
 the tool update workflow above. The complete package follows this lifecycle:
 

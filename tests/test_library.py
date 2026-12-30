@@ -133,7 +133,7 @@ class LibraryTests(unittest.TestCase):
         with patch(
             "niri_fx.capabilities.movement_capability", return_value={"activation_ready": False}
         ):
-            with self.assertRaisesRegex(ValueError, "verified running"):
+            with self.assertRaisesRegex(ValueError, "need a running NiriFX session"):
                 self.library.review(self.selection)
         with self.assertRaisesRegex(ValueError, "stock Niri"):
             Library(self.args, "inir").review(self.selection)
@@ -177,7 +177,7 @@ class LibraryTests(unittest.TestCase):
         with patch(
             "niri_fx.capabilities.pointer_capability", return_value={"activation_ready": False}
         ):
-            with self.assertRaisesRegex(ValueError, "verified running pointer"):
+            with self.assertRaisesRegex(ValueError, "needs a running NiriFX session"):
                 self.library.review(self.selection)
         for target in ("inir", "noctalia"):
             with self.subTest(target=target), self.assertRaisesRegex(ValueError, "standalone"):

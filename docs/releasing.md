@@ -49,7 +49,7 @@ releases just to fill the list.
    and open a pull request. Merge only after the exact head passes `lint`,
    `validate (3.10)`, `validate (3.14)` and `browser`. Never bypass signing or
    branch protections to work around a failure. Complete Arch package releases
-   also require both `Arch niri-fx` and `Arch niri-fx-git` to pass. Verify their
+   also require `Arch niri-fx`, `Arch niri-fx-git` and `Arch niri-fx-lite` to pass. Verify their
    retained archive and installed-acceptance reports, including dependency recovery.
 
 Commands after that pull request is merged (replace `X.Y.Z`):
@@ -86,7 +86,8 @@ Before publishing a native binary candidate:
 - [ ] Build with the declared desktop features and locked dependencies; retain
       toolchain, target, build identity, source, patch and license provenance.
 - [ ] Include the full compositor and session in each complete distribution
-      package alongside stock Niri. Arch uses only `niri-fx` and `niri-fx-git`.
+      package alongside stock Niri. Arch uses only `niri-fx` and `niri-fx-git`;
+      `niri-fx-lite` is the tools-only package.
       Declare runtime library dependencies and verify a clean installation on
       each advertised distribution and architecture.
 - [ ] Exercise Studio and CLI review, stale-review refusal, next-login selection,

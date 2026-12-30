@@ -24,14 +24,23 @@ Quickshell is optional. Studio opens as an app-style window or a browser tab.
 [Documentation](docs/README.md) ·
 [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
+## Which one do I need?
+
+| You want | On Arch / CachyOS, install | What happens |
+| --- | --- | --- |
+| **Open, close and resize** effects in your normal Niri | [`niri-fx-lite`](docs/arch-linux.md) | Quick install. Niri itself is not changed. |
+| Those, plus **move, swap and drag** effects | [`niri-fx`](docs/arch-linux.md) | Also builds the **NiriFX session**, a modified Niri you choose at the login screen. Your normal Niri stays installed. |
+
+Not sure? Start with `niri-fx-lite`. You can switch later and keep your settings.
+On other distributions, use the [release wheel](docs/releases.md) for the first
+option, or [build the session from source](docs/native-session.md) for the second.
+
 Opening, closing and resize effects work on **stock Niri**, tested with 26.04.
 Built-in presets leave resize unchanged. The **[NiriFX session](docs/native-session.md)**
 adds movement and swaps, pointer deformation, continuous fragments and interruption
 improvements in one compositor build. Choose which effects to use in Library;
 you do not need to choose individual patches.
 
-The complete session is included in the `niri-fx` and `niri-fx-git`
-[Arch packages](docs/arch-linux.md), with a source-build workflow for other setups.
 Stock Niri remains available, and NiriFX does not patch your shell's source files.
 
 This README describes `main`, which can include features newer than the latest
@@ -57,11 +66,11 @@ Preserve uses your underlying Niri or shell configuration, including customizati
 settings or download JSON. Previewing does not change your desktop.
 [Bring a downloaded style to Niri](docs/web-studio.md).
 
-**Arch Linux / CachyOS:** install `niri-fx` from AUR, then run `niri-fx studio --active`.
-The [Arch guide](docs/arch-linux.md) covers release and `niri-fx-git` packages,
-updates and existing managed sessions. Starting with 0.22, either package includes
-Studio, CLI, presets and the complete NiriFX session. Keep using stock Niri with
-the tools, or [set up the included session](docs/arch-linux.md#use-the-nirifx-session).
+**Arch Linux / CachyOS:** install `niri-fx-lite` or `niri-fx` from AUR
+([which one?](#which-one-do-i-need)), then run `niri-fx studio --active`. With
+`niri-fx`, [set up the NiriFX session](docs/arch-linux.md#use-the-nirifx-session)
+to use move, swap and drag effects. The [Arch guide](docs/arch-linux.md) also covers
+updates and the `niri-fx-git` development package.
 
 For a small install without the source gallery, use the [release wheel](docs/releases.md#0221-prerelease).
 On Niri with Python 3.10+, you can also open Library from source:
@@ -522,7 +531,7 @@ compare shader costs while keeping the same particles and motion.
 | --- | --- |
 | Open/close, nine families | Stock Niri with animations enabled |
 | Resize, four families | Stock Niri; choose a profile action or a style with `--resize` |
-| Movement, swaps, pointer wobble, continuous fragments and interruption continuity | Full NiriFX session |
+| Movement, swaps, pointer wobble, continuous fragments and interruption continuity | NiriFX session (the full `niri-fx` package or a source build) |
 | iNiR/iRiS, DMS, Noctalia pickers | Optional [shell integrations](docs/compatibility.md) |
 | Waybar or another bar on Niri | Standalone path; no effects plugin needed |
 

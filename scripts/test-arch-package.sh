@@ -8,13 +8,13 @@ if [[ ${NIRIFX_ARCH_PACKAGE_CONTAINER:-} != 1 ]] ||
     exit 2
 fi
 if [[ $# -lt 1 || $# -gt 2 || $EUID != 0 ]]; then
-    printf '%s\n' 'Usage inside the container as root: test-arch-package.sh OUTPUT_DIRECTORY [niri-fx|niri-fx-git]' >&2
+    printf '%s\n' 'Usage inside the container as root: test-arch-package.sh OUTPUT_DIRECTORY [niri-fx|niri-fx-git|niri-fx-lite]' >&2
     exit 2
 fi
 package_name=${2:-niri-fx}
 case "$package_name" in
-    niri-fx|niri-fx-git) ;;
-    *) printf '%s\n' 'Package must be niri-fx or niri-fx-git.' >&2; exit 2 ;;
+    niri-fx|niri-fx-git|niri-fx-lite) ;;
+    *) printf '%s\n' 'Package must be niri-fx, niri-fx-git or niri-fx-lite.' >&2; exit 2 ;;
 esac
 # The marker alone does not establish which package manager is safe to use.
 # shellcheck source=/dev/null
@@ -41,9 +41,12 @@ exec > >(tee "$output/acceptance.log") 2>&1
 
 pacman -Syu --noconfirm --needed base-devel python-build python-installer \
     python-setuptools python-wheel niri git python-pillow desktop-file-utils namcap \
-    hicolor-icon-theme rust clang libdisplay-info libinput libpipewire \
+    hicolor-icon-theme
+if [[ $package_name != niri-fx-lite ]]; then
+    pacman -S --noconfirm --needed rust clang libdisplay-info libinput libpipewire \
     libxkbcommon mesa pango pixman seatd systemd-libs wayland libglvnd
-if pacman -Q niri-fx >/dev/null 2>&1 || pacman -Q niri-fx-git >/dev/null 2>&1; then
+fi
+if pacman -Qq | grep -qxE 'niri-fx(-git|-lite)?'; then
     printf '%s\n' 'The disposable container must not already contain a NiriFX package.' >&2
     exit 1
 fi
@@ -73,7 +76,9 @@ trap cleanup EXIT
 chmod 755 "$work"
 useradd --system --user-group --home-dir "$work/build-home" --create-home nirifx-build
 mkdir "$work/recipe"
-for file in PKGBUILD .SRCINFO niri-fx-studio.desktop niri-fx-packaged.desktop README.Arch LICENSE REUSE.toml; do
+files=(PKGBUILD .SRCINFO niri-fx-studio.desktop README.Arch LICENSE REUSE.toml)
+[[ $package_name == niri-fx-lite ]] || files+=(niri-fx-packaged.desktop)
+for file in "${files[@]}"; do
     cp "$repo/packaging/arch/$package_name/$file" "$work/recipe/"
 done
 chown -R nirifx-build:nirifx-build "$work/recipe"
@@ -166,6 +171,13 @@ if grep -qE '(^| )E: ' "$output/namcap-pkgbuild.txt" "$output/namcap-package.txt
     exit 1
 fi
 python "$repo/scripts/check-arch-package.py" "$package" > "$output/package-check.json"
+
+if [[ $package_name == niri-fx-lite ]]; then
+    bash "$repo/scripts/test-arch-lite-package.sh" "$output/installed" "$package" \
+        ${NIRIFX_ARCH_COMPLETE_ARCHIVE:+"$NIRIFX_ARCH_COMPLETE_ARCHIVE"}
+    printf 'PASS %s: exact-checkout clean build, metadata, payload and container install/switch/removal.\n' "$package_name"
+    exit 0
+fi
 
 # The installed archive audit owns stock-file snapshots, two synthetic users,
 # reviewed adoption and removal. It never launches a compositor or login session.

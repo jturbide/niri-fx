@@ -1,11 +1,18 @@
 # Arch packaging
 
-There are exactly two package recipes. `niri-fx/` builds a fixed release tag;
-`niri-fx-git/` tracks `main` and derives its version from the source version,
-commit count and commit ID. Users install one channel. **Both contain the full
-product:** CLI, Studio, presets, examples, compositor and login entry.
+There are three package recipes, and users install one. `niri-fx/` builds a fixed
+release tag; `niri-fx-git/` tracks `main` and derives its version from the source
+version, commit count and commit ID. **Both contain the full product:** CLI, Studio,
+presets, examples, compositor and login entry. `niri-fx-lite/` builds the same
+release tag without the compositor or login entry, for open, close and resize
+effects in normal Niri.
 
-Each recipe uses one NiriFX checkout for the wheel, native patches and session
+The light package is a separate recipe because a recipe that produces several
+packages runs one build, so everyone would still compile the compositor. It must
+conflict with `niri-fx` and must not provide it. Do not move the login entry out of
+`niri-fx`: users who adopted the session would lose their login choice on update.
+
+Each complete recipe uses one NiriFX checkout for the wheel, native patches and session
 launcher. The native source is pinned separately to the canonical upstream Niri
 revision and receives the complete four-patch stack. Stock Niri stays installed
 for service lifecycle, portal configuration and recovery. Users can continue to
@@ -32,7 +39,8 @@ makepkg --cleanbuild
 namcap niri-fx-*.pkg.tar.zst
 ```
 
-Repeat with `niri-fx-git/` in a separate directory. Check submitted `.SRCINFO`
+Repeat with `niri-fx-git/` and `niri-fx-lite/` in separate directories; the light
+recipe has no `niri-fx-packaged.desktop`. Check submitted `.SRCINFO`
 before building: development `pkgver()` updates the copied recipe after resolving
 its source. Retain the exact source commit and effective metadata with evidence.
 
@@ -57,7 +65,7 @@ stock exports and offline previews outside the checkout.
 
 ## Clean build and installed acceptance
 
-The **Arch package** workflow builds both channels in official Arch containers.
+The **Arch package** workflow builds all three packages in official Arch containers.
 Its helper, `scripts/test-arch-package.sh`, refuses host execution. Candidate
 checks explicitly substitute the exact tested checkout for the release tag or
 moving branch and retain the original and effective source metadata. This lets a
@@ -69,6 +77,11 @@ regressions and release compilation offline. Each complete archive is audited
 and installed in a disposable container. The session acceptance helper exercises
 two synthetic users, read-only review, stale-review refusal, adoption, retained
 tools after removal and unchanged stock Niri files. No graphical session starts.
+
+For `niri-fx-lite`, `scripts/test-arch-lite-package.sh` checks installation, the
+missing-session guidance, switching in both directions and removal. CI uses a small
+stand-in for the complete package. Set `NIRIFX_ARCH_COMPLETE_ARCHIVE` to a built
+`niri-fx` archive to include a real adopted session before publishing.
 
 The installation helper also accepts a previously published tools-only archive
 for upgrade checks. Keep its archive hash and package identity with the evidence;
@@ -134,14 +147,14 @@ do not suppress all diagnostics. Errors block publication.
 
 ## Publish an update
 
-1. Verify the signed release tag and commit for `niri-fx`, or the tested development
+1. Verify the signed release tag and commit for `niri-fx` and `niri-fx-lite`, or the tested development
    revision for `niri-fx-git`. Confirm the release recipe's tag actually exists.
 2. Update `pkgver` and reset `pkgrel` for a new release. Increment `pkgrel` for a
    packaging-only change to the same source version.
 3. Refresh changed local source checksums and regenerate `.SRCINFO`.
 4. Pass clean build, archive and installed acceptance for each channel. Check
    upgrades from the earlier tools-only packages when changing file ownership.
-5. Copy only the recipe, `.SRCINFO`, both desktop entries, `README.Arch`, `LICENSE`
+5. Copy only the recipe, `.SRCINFO`, its desktop entries, `README.Arch`, `LICENSE`
    and `REUSE.toml` into the matching AUR checkout. Sign the commit, verify its
    signature and confirm the published remote ref.
 

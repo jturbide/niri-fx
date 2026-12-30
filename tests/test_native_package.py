@@ -109,6 +109,17 @@ class NativePackageTests(unittest.TestCase):
         native_customization.apply_native(plan, self.root, expected=setup.plan_fingerprint(plan))
         return native_session.inspect_bundle(self.root, plan["selection"]["bundle_id"])
 
+    def test_light_package_adoption_names_the_package_to_install(self):
+        self.registered.unlink()
+        self.launcher.unlink()
+        with self.assertRaisesRegex(ValueError, "Install the full niri-fx package"):
+            native_package.adopt_plan(
+                self.root,
+                self.directory / "absent-candidate",
+                self.directory / "config.kdl",
+                registered_entry=self.registered,
+            )
+
     def test_update_preserves_frozen_recipe_and_keeps_both_tool_runtimes(self):
         initial = self.plan()
         self.apply(initial)

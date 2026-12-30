@@ -144,8 +144,16 @@ class StudioSessionTests(unittest.TestCase):
             self.assertEqual(status["state"], "missing")
             self.assertIsNotNone(status["next_login"])
             self.assertEqual(status["running"]["status"], "offline")
-            with self.assertRaisesRegex(ValueError, "Install the complete"):
+            self.assertIn("saved NiriFX session is unchanged", status["detail"])
+            with self.assertRaisesRegex(ValueError, "Install the full niri-fx package"):
                 self.session.review({})
+
+    def test_light_package_explains_which_effects_need_the_full_one(self):
+        with patch.object(studio_session, "_installed", return_value=None):
+            status = self.session.snapshot()
+        self.assertEqual(status["state"], "missing")
+        self.assertIn("work in your normal Niri", status["detail"])
+        self.assertIn("full niri-fx package", status["detail"])
 
     def test_shared_update_preserves_recipe_and_both_config_projections(self):
         _, old, _ = self.fixture.prepare_second_adoption(shared=True)

@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [niri-fx, niri-fx-git]
+        package: [niri-fx, niri-fx-git, niri-fx-lite]
     container:
       image: docker.io/library/archlinux:base-devel@sha256:aecf5b39bd3139a951090dfb3d940f9317e4c5fca038c65fb49ac03910f7133e
     defaults:
@@ -72,7 +72,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Build and test the complete candidate package
+      - name: Build and test the candidate package
         env:
           NIRIFX_ARCH_PACKAGE_CONTAINER: "1"
           PACKAGE_NAME: ${{ matrix.package }}

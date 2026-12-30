@@ -45,7 +45,8 @@ and source-distribution requirements for that artifact.
 ## Arch packaging sources
 
 The recipes, desktop entries and package instructions in
-`packaging/arch/niri-fx/` and `packaging/arch/niri-fx-git/` use **0BSD**. Each
+`packaging/arch/niri-fx/`, `packaging/arch/niri-fx-git/` and
+`packaging/arch/niri-fx-lite/` use **0BSD**. Each
 directory includes its packaging license and file-level scope in `REUSE.toml`.
 This applies to those packaging sources; the application and Niri-derived
 components retain the licenses described above.

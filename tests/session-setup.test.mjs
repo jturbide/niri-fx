@@ -343,6 +343,10 @@ test("missing packages show installation guidance while hosted Studio has no ses
   });
   assert.equal(await missing.browser.evaluate("byId('session-install-guide').hidden"), false);
   assert.equal(await missing.browser.evaluate("byId('session-review').hidden"), true);
+  assert.equal(
+    await missing.browser.evaluate("byId('session-setup-title').textContent"),
+    "Want move, swap and drag effects?",
+  );
   const hosted = await fixture(t, { hosted: true });
   assert.equal(await hosted.browser.evaluate("byId('session-setup').hidden"), true);
   assert.equal(hosted.requests.length, 0);

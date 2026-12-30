@@ -386,7 +386,9 @@ def plan_setup(args, effect, custom=None):
         )
         if not movement["activation_ready"]:
             raise ValueError(
-                "Movement activation requires a matching binary and verified running shader contract. Run doctor --movement-binary PATH first."
+                "Move effects need a running NiriFX session; normal Niri does not support them. "
+                "The full niri-fx package includes the session. For a build of your own, run "
+                "doctor --movement-binary PATH to check it."
             )
         notes.append(
             "Experimental movement is explicitly enabled and the running renderer contract is verified."
@@ -429,7 +431,9 @@ def plan_setup(args, effect, custom=None):
         )
         if not pointer["activation_ready"]:
             raise ValueError(
-                "Pointer activation requires a matching binary and verified running pointer contract. Run doctor --niri-binary PATH first."
+                "Pointer wobble needs a running NiriFX session; normal Niri does not support it. "
+                "The full niri-fx package includes the session. For a build of your own, run "
+                "doctor --niri-binary PATH to check it."
             )
         notes.append(
             "Pointer settings are explicitly enabled for Apply and the running renderer contract is verified."
@@ -1096,7 +1100,7 @@ def doctor(args):
         "diagnostic_scope": context["scope"],
         "native_session": context["native_session"],
         "resize": "Choose resize separately; built-in presets preserve existing resize behavior.",
-        "movement": "Move and Swap use the NiriFX session. Each running renderer contract is checked separately.",
+        "movement": "Move and Swap use the NiriFX session, included in the full niri-fx package. Each running renderer contract is checked separately.",
         "movement_capability": movement,
         "pointer": "Pointer wobble and continuous fragments use the NiriFX session and verified running renderer support.",
         "pointer_capability": pointer,

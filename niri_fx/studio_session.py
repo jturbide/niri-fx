@@ -266,7 +266,13 @@ class StudioSession:
             if installed is None:
                 return result | {
                     "state": "missing",
-                    "detail": "Install niri-fx or niri-fx-git with your package manager, then refresh here.",
+                    "detail": "Your saved NiriFX session is unchanged, but the full niri-fx package is "
+                    "not installed. Install it to update the session or bring back its "
+                    "NiriFX (package) login choice."
+                    if selected
+                    else "Open, close and resize effects work in your normal Niri session. For move, "
+                    "swap and drag effects, install the full niri-fx package with your package "
+                    "manager. It replaces niri-fx-lite and keeps your settings.",
                 }
             result["installed"] = {key: installed[key] for key in ("version", "build_id")}
             if self.root != package_session.default_root().expanduser().absolute():
@@ -350,7 +356,7 @@ class StudioSession:
         if self.root != package_session.default_root().expanduser().absolute():
             raise ValueError("Package setup requires the default XDG native storage")
         if _installed() is None:
-            raise ValueError("Install the complete NiriFX package before reviewing session setup")
+            raise ValueError("Install the full niri-fx package before reviewing session setup")
         arguments = [
             "--root",
             str(self.root),
