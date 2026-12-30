@@ -99,7 +99,7 @@ class ScopeTests(unittest.TestCase):
             "niri_fx/__init__.py",
             "pyproject.toml",
             "MANIFEST.in",
-            "requirements-dev.txt",
+            "requirements/requirements-dev.txt",
             "package-lock.json",
             "future-feature/file.txt",
         ):

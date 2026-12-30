@@ -15,7 +15,7 @@ recursive-include scripts *.qml *.c
 recursive-include scripts/fixtures/quickshell qs qmldir
 recursive-include tests *.py *.mjs
 recursive-include tests *.json
-include requirements-dev.txt package.json package-lock.json eslint.config.mjs .prettierrc.json .editorconfig
+include requirements/requirements-dev.txt package.json package-lock.json eslint.config.mjs .prettierrc.json .editorconfig
 recursive-include .github *.md *.yml
 recursive-include docs *.svg
 recursive-include integrations *.qml *.json *.md *.js *.toml *.luau
