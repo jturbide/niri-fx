@@ -44,7 +44,7 @@ ELASTIC_ANCHORS = {
 }
 PRESET_SCHEMA = 3
 # Light and material families share intensity, detail and glow color controls.
-MATERIALS = ("burn", "glass", "liquid", "hologram", "curl")
+MATERIALS = ("burn", "glass", "liquid", "hologram", "curl", "sand", "ice", "fabric", "smoke")
 # Capabilities describe renderer support, never activation. Resize requires an
 # explicit flag or profile slot even when a family has a resize renderer.
 FAMILIES = {

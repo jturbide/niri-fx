@@ -995,3 +995,12 @@ PRESETS.update(
         ),
     }
 )
+
+PRESETS.update(
+    {
+        "sandfall": Effect(family="sand", edge_hue=38, edge_saturation=0.5, open_ms=1300, close_ms=1400),
+        "deep-freeze": Effect(family="ice", edge_hue=205, edge_saturation=0.55, open_ms=1300, close_ms=1350),
+        "torn-fabric": Effect(family="fabric", edge_hue=35, edge_saturation=0.2, open_ms=1050, close_ms=1150),
+        "smoke-form": Effect(family="smoke", edge_hue=220, edge_saturation=0.2, open_ms=1250, close_ms=1300),
+    }
+)
