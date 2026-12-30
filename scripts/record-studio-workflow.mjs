@@ -19,12 +19,14 @@ try {
 
   const { rpc, evaluate } = browser;
   await capture.navigate(browser, { width: 1280, height: 1080 });
-  await evaluate("byId('show-editor').click();byId('transfer-options').open=true");
+  await evaluate(
+    "byId('workspace-customize').click();byId('show-editor').click();byId('transfer-options').open=true;byId('transfer-options').scrollIntoView({block:'center'})",
+  );
   await rpc("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: root });
   await evaluate(`
     seed=0.43;
     const captureStyle=document.createElement('style');
-    captureStyle.textContent='canvas{max-height:400px;min-height:0}aside{max-height:calc(100vh - 270px)}';
+    captureStyle.textContent='canvas{max-height:400px;min-height:0}#application-dock{position:static}body{padding-bottom:70px}';
     document.head.append(captureStyle);
     const banner=document.createElement('div');banner.id='recording-step';
     banner.style.cssText='position:fixed;bottom:0;left:0;right:0;padding:16px 24px;background:#172434;color:#e4efff;font:600 20px system-ui;z-index:100;box-shadow:0 -2px 12px #0005';
@@ -64,7 +66,7 @@ try {
   assert.equal(await evaluate("effectDocument().kind"), "profile");
   await frames("Imported Burst and Drift / Explosion opens · Dust Drift closes");
   await evaluate(
-    "byId('action').value='close';byId('action').dispatchEvent(new Event('change'));byId('pin').click();byId('advanced').click()",
+    "byId('action').value='close';byId('action').dispatchEvent(new Event('change'));byId('preview-tools').open=true;byId('pin').click();byId('advanced').click();byId('action-controls').scrollIntoView({block:'center'})",
   );
   await frames("2 / Edit Close, pin A and show advanced controls");
   await evaluate(
@@ -73,7 +75,7 @@ try {
   assert.equal(await evaluate("byId('pixel_wind').getBoundingClientRect().height>0"), true);
   await frames("3 / Set Dust wind to Right / Only closing changes", 2, true);
   await evaluate(
-    "byId('progress').value=500;byId('progress').dispatchEvent(new Event('input'));byId('compare').click()",
+    "byId('preview-panel').scrollIntoView({block:'center'});byId('progress').value=500;byId('progress').dispatchEvent(new Event('input'));byId('compare').click()",
   );
   await frames("4 / Show A / Compare original wind at the same progress");
   await evaluate("byId('compare').click()");
@@ -82,14 +84,16 @@ try {
   assert.equal(await evaluate("effectDocument().actions.close.pixel_wind"), "up");
   await frames("5 / Undo restores Up / Redo recovers Right", 1);
   await evaluate(
-    "byId('redo').click();byId('editor-panel').scrollTop=0;byId('name').value='Sideways Drift';byId('name').dispatchEvent(new Event('change'))",
+    "byId('redo').click();byId('name').scrollIntoView({block:'center'});byId('name').value='Sideways Drift';byId('name').dispatchEvent(new Event('change'))",
   );
   await frames("6 / Export JSON and Niri config / Resize preserves desktop settings");
   const expected = await evaluate("effectDocument()");
   assert.equal(expected.actions.close.pixel_wind, "right");
   assert.equal(expected.actions.open.family, "fragments");
   assert.equal(expected.actions.resize, null);
-  await evaluate("byId('export').click();byId('kdl').click()");
+  await evaluate(
+    "byId('transfer-options').scrollIntoView({block:'center'});byId('export').click();byId('kdl').click()",
+  );
   await delay(300);
   const { readdirSync } = await import("node:fs");
   const exported = readdirSync(root).find((name) => name.endsWith(".json"));

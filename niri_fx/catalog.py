@@ -74,6 +74,55 @@ PROFILE_RECIPES = {
         "bubble-burst",
         "Springy arrivals and lightly bouncing desktop motion",
     ),
+    "snappy": (
+        "momentum-glide",
+        "momentum-glide",
+        "Fast and quiet; windows simply settle in and out",
+    ),
+    "spotlight": (
+        "iris-bloom",
+        "iris-bloom",
+        "A circle opens onto the window, then closes to a point",
+    ),
+    "event-horizon": (
+        "vortex-fold",
+        "black-hole",
+        "Windows unwind from a swirl and are pulled back into it",
+    ),
+    "sliding-halves": (
+        "split-curtain",
+        "split-curtain",
+        "Two halves slide together, then slide apart",
+    ),
+    "window-blinds": (
+        "venetian-shutter",
+        "venetian-shutter",
+        "Slats turn open in place, then shut",
+    ),
+    "lost-signal": (
+        "signal-glitch",
+        "chromatic-glitch",
+        "A brief glitch tunes in; colors split on exit",
+    ),
+    "ink-wash": (
+        "ink-spread",
+        "ink-spread",
+        "The window fills in around an ink blot, then soaks away",
+    ),
+    "slow-burn": ("ember-erosion", "ember-erosion", "Glowing edges burn the window in and out"),
+    "honeycomb": (
+        "hexagon-burst",
+        "hive-collapse",
+        "Hexagon cells lock together, then fold inward",
+    ),
+    "gravity-drop": ("earth", "earth", "Pieces rise into place, then fall away"),
+    "tile-sweep": (
+        "directional-wave",
+        "directional-wave",
+        "Small tiles build the window from one side to the other",
+    ),
+    "starfall": ("mixed-confetti", "mixed-confetti", "Stars gather into a window, then rain down"),
+    "jelly-twist": ("jelly", "twist-snap", "A wobbly arrival and a twisting exit"),
 }
 PROFILE_MOTIONS = {f"{key}-motion": value for key, value in MOTION_PACKS.items()}
 PROFILE_RECIPES.update(
@@ -91,8 +140,13 @@ RECOMMENDED_PROFILES = {
     for name in (
         "fragment-flow",
         "soft-landing",
+        "slow-burn",
         "ribbon-current",
+        "snappy",
+        "event-horizon",
         "playful-motion",
+        "honeycomb",
+        "spotlight",
         "geometric-flow",
     )
 }
@@ -173,7 +227,97 @@ PROFILE_TUNING = {
             "stagger": 0.07,
         },
     },
+    "snappy": {
+        "open": {
+            "open_ms": 220,
+            "elastic_strength": 0.05,
+            "elastic_damping": 4,
+            "elastic_stretch": 0.05,
+            "elastic_twist": 0,
+        },
+        "close": {
+            "close_ms": 180,
+            "elastic_strength": 0.05,
+            "elastic_damping": 4,
+            "elastic_stretch": 0.05,
+            "elastic_twist": 0,
+        },
+    },
+    "spotlight": {
+        "open": {"open_ms": 520, "iris_softness": 0.03},
+        "close": {"close_ms": 440, "iris_softness": 0.03},
+    },
+    "event-horizon": {
+        "open": {"open_ms": 700},
+        "close": {"close_ms": 640, "swirl": 140, "particles": 1100},
+    },
+    "sliding-halves": {
+        "open": {"open_ms": 640, "slice_count": 2, "slice_distance": 340, "slice_stagger": 0},
+        "close": {"close_ms": 560, "slice_count": 2, "slice_distance": 340, "slice_stagger": 0},
+    },
+    "window-blinds": {
+        "open": {"open_ms": 620, "slice_count": 12, "slice_stagger": 0.3, "slice_order": "forward"},
+        "close": {
+            "close_ms": 540,
+            "slice_count": 12,
+            "slice_stagger": 0.3,
+            "slice_order": "forward",
+        },
+    },
+    "lost-signal": {"open": {"open_ms": 420}, "close": {"close_ms": 460}},
+    "ink-wash": {"open": {"open_ms": 800}, "close": {"close_ms": 760}},
+    "slow-burn": {
+        "open": {
+            "open_ms": 780,
+            "edge_width": 0.12,
+            "edge_hue": 24,
+            "edge_saturation": 0.95,
+            "edge_brightness": 1,
+            "edge_char": 0.35,
+        },
+        "close": {
+            "close_ms": 800,
+            "edge_width": 0.12,
+            "edge_hue": 24,
+            "edge_saturation": 0.95,
+            "edge_brightness": 1,
+            "edge_char": 0.35,
+        },
+    },
+    "honeycomb": {
+        "open": {"open_ms": 720, "hex_size": 30},
+        "close": {"close_ms": 680, "hex_size": 30},
+    },
+    "gravity-drop": {
+        "open": {"open_ms": 620, "particles": 260, "gravity_strength": 1.5, "scatter": 40},
+        "close": {"close_ms": 600, "particles": 260, "gravity_strength": 1.8, "scatter": 40},
+    },
+    "tile-sweep": {"open": {"open_ms": 760}, "close": {"close_ms": 700}},
+    "starfall": {
+        "open": {
+            "open_ms": 720,
+            "fragment_shape": "star",
+            "fragment_secondary": "star",
+            "particles": 96,
+            "spin": 120,
+            "gravity_strength": 0.9,
+        },
+        "close": {
+            "close_ms": 760,
+            "fragment_shape": "star",
+            "fragment_secondary": "star",
+            "particles": 96,
+            "spin": 120,
+            "gravity_strength": 1.3,
+        },
+    },
+    "jelly-twist": {"open": {"open_ms": 760}, "close": {"close_ms": 600}},
 }
+
+
+# The look a new Studio opens on. It is a gallery card, so the first screen shows
+# which look is selected and what Apply would do.
+FIRST_LOOK = "fragment-flow"
 
 
 def _profile(name, opening, closing):
@@ -231,6 +375,8 @@ COLLECTIONS = {
             "soft-swirl",
             "fragment-flow",
             "soft-landing",
+            "snappy",
+            "spotlight",
         ),
     },
     "bursts": {
@@ -249,6 +395,8 @@ COLLECTIONS = {
             "corner-burst",
             "orbital-collapse",
             "burst-and-drift",
+            "event-horizon",
+            "gravity-drop",
         ),
     },
     "shapes": {
@@ -266,6 +414,9 @@ COLLECTIONS = {
             "geometric-flow",
             "mixed-confetti",
             "orbiting-shapes",
+            "honeycomb",
+            "starfall",
+            "tile-sweep",
         ),
     },
     "ribbons": {
@@ -288,6 +439,8 @@ COLLECTIONS = {
             "orbital-ribbons",
             "ribbon-exit",
             "ribbon-current",
+            "sliding-halves",
+            "window-blinds",
         ),
     },
     "playful": {
@@ -302,6 +455,7 @@ COLLECTIONS = {
             "corner-spring",
             "accordion",
             "spring-and-ember",
+            "jelly-twist",
         ),
     },
     "atmospheric": {
@@ -320,6 +474,9 @@ COLLECTIONS = {
             "frost-and-fragments",
             "ghost-and-shockwave",
             "soft-landing",
+            "ink-wash",
+            "slow-burn",
+            "spotlight",
         ),
     },
     "pixels": {
@@ -334,6 +491,8 @@ COLLECTIONS = {
             "chromatic-glitch",
             "pixel-transfer",
             "pixel-shuffle",
+            "lost-signal",
+            "tile-sweep",
         ),
     },
 }

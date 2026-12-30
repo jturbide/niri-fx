@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 from helpers import shell_registry
 
+from niri_fx.catalog import FIRST_LOOK, documents
 from niri_fx.documents import effect_document
 from niri_fx.effects import PRESETS
 from niri_fx.profiles import Profile
@@ -76,7 +77,7 @@ class ServerTests(unittest.TestCase):
         config = Path(self.directory.name) / "niri/config.kdl"
         config.parent.mkdir()
         config.write_text("animations {}\n")
-        args = Namespace(
+        args = self.args = Namespace(
             # These HTTP contracts own a temporary standalone configuration;
             # the desktop running the suite must not select a managed adapter.
             target="standalone",
@@ -97,6 +98,11 @@ class ServerTests(unittest.TestCase):
         )
         self.pointer = probe.start()
         self.addCleanup(probe.stop)
+        movement = patch(
+            "niri_fx.studio.movement_capability", return_value={"activation_ready": False}
+        )
+        movement.start()
+        self.addCleanup(movement.stop)
 
     def tearDown(self):
         self.server.shutdown()
@@ -176,6 +182,19 @@ class ServerTests(unittest.TestCase):
             shell_registry()["presets"][0]["types"]["workspace-switch"],
         )
         self.assertEqual(list(Path(self.directory.name).glob("*.kdl")), [])
+
+    def test_default_launch_opens_on_a_gallery_look(self):
+        def catalog():
+            with urlopen(self.server.session_url, timeout=5) as response:
+                html = response.read().decode()
+            data = html.split('id="effect-catalog" type="application/json">', 1)[1]
+            return json.loads(data.split("</script>", 1)[0])
+
+        self.assertIsNone(catalog()["profile"], "A supplied effect stays selected")
+        with patch.object(self.args, "native_document", False, create=True):
+            page = catalog()
+        self.assertEqual(page["profile"], documents()[FIRST_LOOK])
+        self.assertIs(page["connection"]["movement_ready"], False)
 
     def test_page_refreshes_pointer_status_without_changing_configuration(self):
         self.pointer.return_value = {"activation_ready": True, "status": "supported"}

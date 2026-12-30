@@ -761,37 +761,37 @@
       "fps": 25,
       "backend": "Studio native-math pointer preview / synthetic input and texture",
       "checks": [
-        "actual Preview combo button",
+        "actual Replay look button",
         "deterministic drag, reverse and release",
         "selected pointer controls",
         "complete open and close cycle",
         "document and Undo history unchanged"
       ],
-      "bytes": 1020559,
+      "bytes": 1029423,
       "sources": {
         "examples/profiles/pointer-preview-gentle.json": "2a9049652d7a170d7bfd40f0070c42eda0619adf3ed287c476aa338f31fd5d37",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
         "niri_fx/shaders/gravity.glsl": "1921c9e364530bd6f3194d27e6cfef456f61ba4363a8195ed212665533be341a",
         "niri_fx/shaders/gravity-entry.glsl": "b3155a96e0a342bf70642979e75438bf0fe94b50d0ef61563f77eadde8f8404a",
-        "scripts/record-pointer-preview.mjs": "28251dc221f45086eeaf04b56d6aefa119a8ca75c3fcb9f05aaa8e529d558b4d"
+        "scripts/record-pointer-preview.mjs": "67eef52dba4fbfcf17ccb79b75324d827e24461c4b8386729e59d448c0ab7312"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "c4a333bc3cacb4d8b06fe6aae820f014695ed5442494f21f271d96f8bb2610f7",
-        "inputs_sha256": "6fa9c06de99973dddd04b7eab4963b490254c572015ceb2cccd236a5fddc12bf",
+        "preview_sha256": "ca534eb247503b64eaaba31d70087254c7d9c2500d13fd198e70ffdbc4b48d0c",
+        "inputs_sha256": "a2ec7137481f922c89fc44bffda29d69e13f1a5c95ed74cf90ae86f68b19d7e8",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -805,37 +805,37 @@
       "fps": 25,
       "backend": "Studio native-math pointer preview / synthetic input and texture",
       "checks": [
-        "actual Preview combo button",
+        "actual Replay look button",
         "deterministic drag, reverse and release",
         "selected pointer controls",
         "complete open and close cycle",
         "document and Undo history unchanged"
       ],
-      "bytes": 1078242,
+      "bytes": 1073498,
       "sources": {
         "examples/profiles/pointer-preview-rubber-sheet.json": "bd4c24355ea56916cb1115cbdde491a543de600642812bebd27f9287a569d884",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
         "niri_fx/shaders/gravity.glsl": "1921c9e364530bd6f3194d27e6cfef456f61ba4363a8195ed212665533be341a",
         "niri_fx/shaders/gravity-entry.glsl": "b3155a96e0a342bf70642979e75438bf0fe94b50d0ef61563f77eadde8f8404a",
-        "scripts/record-pointer-preview.mjs": "28251dc221f45086eeaf04b56d6aefa119a8ca75c3fcb9f05aaa8e529d558b4d"
+        "scripts/record-pointer-preview.mjs": "67eef52dba4fbfcf17ccb79b75324d827e24461c4b8386729e59d448c0ab7312"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "3edd0b56c1bf9df3d34ff82cbdecd93e7ea3ad97e55834ebe3c2b04faa22304e",
-        "inputs_sha256": "6fa9c06de99973dddd04b7eab4963b490254c572015ceb2cccd236a5fddc12bf",
+        "preview_sha256": "b3f876f09321c56e111741f883a54166b536262ffe4f8a9b393b15cdb5e0831e",
+        "inputs_sha256": "a2ec7137481f922c89fc44bffda29d69e13f1a5c95ed74cf90ae86f68b19d7e8",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -849,37 +849,37 @@
       "fps": 25,
       "backend": "Studio native-math pointer preview / synthetic input and texture",
       "checks": [
-        "actual Preview combo button",
+        "actual Replay look button",
         "deterministic drag, reverse and release",
         "selected pointer controls",
         "complete open and close cycle",
         "document and Undo history unchanged"
       ],
-      "bytes": 1047678,
+      "bytes": 1061605,
       "sources": {
         "examples/profiles/pointer-preview-release-settle.json": "64a5bd84f733c4f5f4c4e25aa431644df9d75f847d048dfef111dbe5216f562b",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
         "niri_fx/shaders/gravity.glsl": "1921c9e364530bd6f3194d27e6cfef456f61ba4363a8195ed212665533be341a",
         "niri_fx/shaders/gravity-entry.glsl": "b3155a96e0a342bf70642979e75438bf0fe94b50d0ef61563f77eadde8f8404a",
-        "scripts/record-pointer-preview.mjs": "28251dc221f45086eeaf04b56d6aefa119a8ca75c3fcb9f05aaa8e529d558b4d"
+        "scripts/record-pointer-preview.mjs": "67eef52dba4fbfcf17ccb79b75324d827e24461c4b8386729e59d448c0ab7312"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "6ba9bbbc48f2b84cd5a67df3a25f4077a4c344b677b62b52b85ff2c43e7e9e3d",
-        "inputs_sha256": "6fa9c06de99973dddd04b7eab4963b490254c572015ceb2cccd236a5fddc12bf",
+        "preview_sha256": "11f48f4f2a6ef12e68208fb74eec3a0aaa3ba88dc46b7ee2b839a339922acd32",
+        "inputs_sha256": "a2ec7137481f922c89fc44bffda29d69e13f1a5c95ed74cf90ae86f68b19d7e8",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -2763,26 +2763,26 @@
         "actual JSON/KDL downloads",
         "stock Niri validation"
       ],
-      "bytes": 332106,
+      "bytes": 332338,
       "sources": {
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
-        "scripts/record-action-choices.mjs": "1941fd75d93afd14c956928ea9db9ee3cd265d572591060c4b10d677185ed8ca"
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
+        "scripts/record-action-choices.mjs": "4475c074bfeb555093cf64cf875cfff5505926e46bc35e8c9437dfb027e6e8a9"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "9e9a98d9ad6d519a3e3e854fc7be597efaf2722b5dff751506eb6e25507646bc",
-        "inputs_sha256": "af3c115d0d30f12bf08b30b0377d1671fda1a987f0e020205163a6cca3ce53d3",
+        "preview_sha256": "15fa977342c25b6d968c0560915766f80188526afe1281ca2a40b2c340691cbb",
+        "inputs_sha256": "e8e62bdbc91b247f8b8d3d418f201485b9e55e0063510da30df68a097444f08c",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -2797,7 +2797,7 @@
         "recommended selection",
         "independent open/close",
         "resize selection",
-        "actual Preview combo button",
+        "actual Replay look button",
         "complete action-specific open/resize/close cycle",
         "stable seed and unchanged document/history",
         "shared style",
@@ -2812,29 +2812,29 @@
         "actual JSON and KDL downloads",
         "stock Niri validation"
       ],
-      "bytes": 3899817,
+      "bytes": 2764768,
       "sources": {
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/pointer.py": "ee3317d21e1cb11f96fb95e6367138d934eb29395bad7bfb8c90a42b99ff699d",
         "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
-        "scripts/record-library-workflow.mjs": "6469b5774231570b28935a0c890629fc26a4f9f39f7cd86e26e9ae3319a69e82"
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
+        "scripts/record-library-workflow.mjs": "f924076c6aad3174739be824c03b5eaf76ec9fc55572c6d8561f53cc9f05583d"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "9e9a98d9ad6d519a3e3e854fc7be597efaf2722b5dff751506eb6e25507646bc",
-        "inputs_sha256": "e70db71906f395c73436634c5317d8adef8c23fdff6f4d9ba1c0f3c0cd60f1cc",
+        "preview_sha256": "15fa977342c25b6d968c0560915766f80188526afe1281ca2a40b2c340691cbb",
+        "inputs_sha256": "f85d12613d7e5d1e26cecb1d9d09cd340f22f4d746805c0b14582432cfbcc080",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -2855,29 +2855,29 @@
         "stock Niri validation",
         "resize absent"
       ],
-      "bytes": 794830,
+      "bytes": 476867,
       "sources": {
         "examples/profiles/burst-and-drift.json": "530ebb52e2c004aaaf459e3e15789c9bceaedb94c30520ed65dfd1326d6a2ba9",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
-        "scripts/record-studio-workflow.mjs": "7f949ad61fa2a3f28c7d598f7e98175941652e44f66ad45c5fbe5c5592c4b9a5"
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
+        "scripts/record-studio-workflow.mjs": "22e50364704af3a22f09cc598d3a23804e30b242da449bd63b100f7899977cf3"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "9e9a98d9ad6d519a3e3e854fc7be597efaf2722b5dff751506eb6e25507646bc",
-        "inputs_sha256": "4177437d41a6dc74995e1f693dab429f0d97a740fd727a28893956a36805edaf",
+        "preview_sha256": "15fa977342c25b6d968c0560915766f80188526afe1281ca2a40b2c340691cbb",
+        "inputs_sha256": "a96272b779f50655bbc9a947071bacd56ffcbe51ee22d80cec0690157ddbef8f",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -2907,18 +2907,18 @@
         "no compositor response claim"
       ],
       "file": "docs/gifs/workflow-portable-recipe.gif",
-      "bytes": 810384,
+      "bytes": 726981,
       "sources": {
-        "scripts/record-portable-recipe.mjs": "d47efb8058ed05e014386423bc7cb5522d071d67558975172c1c153746d3c846",
+        "scripts/record-portable-recipe.mjs": "15cc5b6f9ada7c97945ff1017425068352b2babe97f0e84ee9f3bab6a7e45a82",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
         "niri_fx/profiles.py": "cd5bf3d7b70c5d63688f79eb880eec7ff6ff7b1e70534301e8cfc05387ad8432",
         "niri_fx/documents.py": "7ff3cf067101368b9f46b7159a7234c5248d891276d10974768f539e7345c64c",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
         "examples/profiles/continuous-gentle.json": "0b81507c58c0a80107cfbdebe6800f4f083ae5f1a7e5f1cdf790af52e47f8bd9",
         "examples/profiles/continuous-tear.json": "8d2307993d4901cac0deb90200ae5a4697dda0269d9dd37265238e499dfc7eee",
         "examples/profiles/continuous-cascade.json": "725933b3b6fdf41dc8e4fbc75044f1f062d4c9bf6fe2c70d230b1039fe349067",
@@ -2926,14 +2926,14 @@
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "92e0705782a1c69463d5bbf0be63bd03a70ffd0ea243abfc913f023084c95f08",
-        "inputs_sha256": "523fda71804c100e2dc031fe08caf857ad7365e006ba6cf7c0998f9905e075ae",
+        "preview_sha256": "fcc1440888978c352de3f30bcfabbabe41dbab2e95baf10ec12a5a480bb8ad61",
+        "inputs_sha256": "9e63aa6f6d057681521cb688bb267e6d03243beaf7410585cc88774a6049dba1",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -3105,31 +3105,31 @@
         "exact settled reconstruction",
         "document and Undo history unchanged"
       ],
-      "bytes": 1285604,
+      "bytes": 1346286,
       "sources": {
         "examples/profiles/continuous-gentle.json": "0b81507c58c0a80107cfbdebe6800f4f083ae5f1a7e5f1cdf790af52e47f8bd9",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/fragment-preview.js": "b9faf5eb33b4238ac89b74211754ed4cb0442d9410772166bb8831b762da6552",
         "niri_fx/fragment-controls.js": "ef8a858e643c39d9f0ba4b562d485a8acf68fed7b147b09a6e54398d3cdf0535",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
         "niri_fx/shaders/fragment-motion.glsl": "327cf3f013a63bf595fdf4031ebda2471de502165f3a6db57ccff0b13d302126",
-        "scripts/record-fragment-preview.mjs": "986a9e017c37b94736072c93bb56cb147cc0bc8c66f74f6a7f4bd8c0395204cd"
+        "scripts/record-fragment-preview.mjs": "8ca3b58d698c4c207e5896a9215dc76504415de70e490b4847b3ff030fa8f2bf"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "e17611862332dd2835e0c8c59b244d5854dd56a4030e8abd8818783a27115af2",
-        "inputs_sha256": "03a1d6dfa303e5bdc1f5d65a8334d6fecfe7a92729627f2386d76d95e2d0e5a9",
+        "preview_sha256": "99e4ee34dc766d7bde5ad69729f13f2df37a3a7b4200e425fec91e250f685051",
+        "inputs_sha256": "b5ce3760bcfb9fb687a90085a1b63217210af720bb55a41420000081416ba139",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -3149,31 +3149,31 @@
         "exact settled reconstruction",
         "document and Undo history unchanged"
       ],
-      "bytes": 1572528,
+      "bytes": 1695418,
       "sources": {
         "examples/profiles/continuous-tear.json": "8d2307993d4901cac0deb90200ae5a4697dda0269d9dd37265238e499dfc7eee",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/fragment-preview.js": "b9faf5eb33b4238ac89b74211754ed4cb0442d9410772166bb8831b762da6552",
         "niri_fx/fragment-controls.js": "ef8a858e643c39d9f0ba4b562d485a8acf68fed7b147b09a6e54398d3cdf0535",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
         "niri_fx/shaders/fragment-motion.glsl": "327cf3f013a63bf595fdf4031ebda2471de502165f3a6db57ccff0b13d302126",
-        "scripts/record-fragment-preview.mjs": "986a9e017c37b94736072c93bb56cb147cc0bc8c66f74f6a7f4bd8c0395204cd"
+        "scripts/record-fragment-preview.mjs": "8ca3b58d698c4c207e5896a9215dc76504415de70e490b4847b3ff030fa8f2bf"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "490952734ff6a534ca1cae632774866d2381f388dbb537beac2642b24c9cb02b",
-        "inputs_sha256": "03a1d6dfa303e5bdc1f5d65a8334d6fecfe7a92729627f2386d76d95e2d0e5a9",
+        "preview_sha256": "70a1e86f5734a63df287f0977ce2e5215dd0aec127a1dff21a38dce0d6a21c78",
+        "inputs_sha256": "b5ce3760bcfb9fb687a90085a1b63217210af720bb55a41420000081416ba139",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }
@@ -3193,31 +3193,31 @@
         "exact settled reconstruction",
         "document and Undo history unchanged"
       ],
-      "bytes": 1913040,
+      "bytes": 2045263,
       "sources": {
         "examples/profiles/continuous-cascade.json": "725933b3b6fdf41dc8e4fbc75044f1f062d4c9bf6fe2c70d230b1039fe349067",
-        "niri_fx/library.js": "8e90ac8588444001de5c0ca42e7e2a1c620648433b6b0696c5058776733f1195",
+        "niri_fx/library.js": "c002044b10864bf8335378f014a7a5e4eac5517cb8d8f86baa245ca4c92080ed",
         "niri_fx/effect-core.js": "2e6f506f5ecbaac2305ed64445b10bbd04aad58f71b3254821b272dc01184a24",
         "niri_fx/fragment-preview.js": "b9faf5eb33b4238ac89b74211754ed4cb0442d9410772166bb8831b762da6552",
         "niri_fx/fragment-controls.js": "ef8a858e643c39d9f0ba4b562d485a8acf68fed7b147b09a6e54398d3cdf0535",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
-        "niri_fx/preview.py": "9388005d8debe829053b10a2f9197e2a2c91b52f149152d1fd21edc47d52a380",
-        "niri_fx/studio.js": "0c5777ff8d22968561a19e3fcf067a0f8c5603781f4a072a6220464f1306c219",
-        "niri_fx/preview.html": "27d4f44d54604307a6dc214a75b7b9ede62e3e0122092fabe8c6cab794305088",
-        "niri_fx/studio.css": "9b83c6aaea1a20d7aef557b05939d22ef1e8ed8027c7638ac9c0f0efa02e2930",
+        "niri_fx/preview.py": "443be178155252eda88a07c2f561bfc60d4bcecd60163b14f0c92a46807a9bec",
+        "niri_fx/studio.js": "82b7e55daca82f51db282d12c397d464858d6f3683614fe5b6fe8cffa83a7a38",
+        "niri_fx/preview.html": "1f1067e3acc203494987f1945c32de0bccf69ce32ceaf8717b7a4984f81d673b",
+        "niri_fx/studio.css": "0db69a0582e7b1e5a374b5eb5726b397e2add5b40107062b82a5151d7f47b932",
         "niri_fx/shaders/fragment-motion.glsl": "327cf3f013a63bf595fdf4031ebda2471de502165f3a6db57ccff0b13d302126",
-        "scripts/record-fragment-preview.mjs": "986a9e017c37b94736072c93bb56cb147cc0bc8c66f74f6a7f4bd8c0395204cd"
+        "scripts/record-fragment-preview.mjs": "8ca3b58d698c4c207e5896a9215dc76504415de70e490b4847b3ff030fa8f2bf"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "f03fc73785fdc98c8cccb1873f7736a6c214f43a5ff5bc36965e30ac162b55af",
-        "inputs_sha256": "03a1d6dfa303e5bdc1f5d65a8334d6fecfe7a92729627f2386d76d95e2d0e5a9",
+        "preview_sha256": "2fbec070db7366c707e74629e70e67373d1a7b552f166c604a575f8bf258d4f1",
+        "inputs_sha256": "b5ce3760bcfb9fb687a90085a1b63217210af720bb55a41420000081416ba139",
         "studio": {
-          "version": "0.22.2",
-          "build": "b7fbe4cccc0b"
+          "version": "0.24.0",
+          "build": "c04a76374c64"
         },
         "tool_sources": {
-          "scripts/lib/recording-provenance.mjs": "01a82f1d410dcf83a9494b6cd26dced189aad0cedece534d93f8e4e2c32a2ffc",
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
           "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
         }
       }

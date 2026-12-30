@@ -75,6 +75,16 @@ function createSessionSetup({ catalog, onApplied }) {
     element("session-plan").hidden = !review;
     element("session-install-guide").textContent = "Which package do I need?";
     element("session-install-guide").hidden = state !== "missing";
+    // The details live in Desktop settings. Point there from the looks when the
+    // session needs a decision, so recovery and updates are never out of sight.
+    const attention = applied || ["ready", "update", "recover", "blocked"].includes(state);
+    element("session-attention").hidden = !attention;
+    element("session-attention").dataset.urgent = String(
+      uncertain || ["recover", "blocked"].includes(state),
+    );
+    element("session-attention-text").textContent = attention
+      ? element("session-setup-title").textContent
+      : "";
   }
 
   async function post(path, body = {}) {

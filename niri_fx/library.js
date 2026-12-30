@@ -1,5 +1,5 @@
-// Library-first presentation over the same validated documents as Studio.
-// Selecting a card changes only the preview. Review and Apply are separate,
+// Looks-first presentation over the same validated documents as Studio.
+// Selecting a card previews it and prepares a read-only plan. Only Apply writes,
 // and optional actions are never inferred from a family capability.
 function createFxLibrary({
   catalog,
@@ -9,6 +9,7 @@ function createFxLibrary({
   edit,
   favorites,
   favorite,
+  thumbnails,
 }) {
   const element = (id) => document.getElementById(id);
   const core = createEffectCore(catalog);
@@ -42,18 +43,27 @@ function createFxLibrary({
     movement: "Move",
     swap: "Swap",
   };
+  // Stock Niri has no move or swap hooks. Such choices can still be previewed,
+  // saved and exported, but the page never presents them as ready to apply.
+  const movementReady = native || catalog.connection?.movement_ready === true;
+  const needsSession = (action) => ["movement", "swap"].includes(action) && !movementReady;
   const capabilityFor = (action) => (action === "swap" ? "movement" : action);
-  let browseAction = "open";
+  let browseAction = "combo";
   let customs = {},
     managed = {},
     warnings = [],
     pendingProfile = null,
     review = null,
     busy = false,
-    revision = 0;
+    revision = 0,
+    listingReady = false,
+    listingError = null,
+    reviewTimer = null,
+    reviewRequest = 0,
+    autoReviewWanted = true;
   function select(doc, action, play = false) {
     selectDocument(doc, action);
-    if (play && Object.hasOwn(actionNames, action)) preview(action);
+    if (play && (action === "combo" || Object.hasOwn(actionNames, action))) preview(action);
   }
   function readBrowserProfiles() {
     customs = {};
@@ -229,7 +239,7 @@ function createFxLibrary({
     resize: "Choose a resize style",
     movement: "Choose a move style",
     swap: "Choose a swap style",
-    combo: "Choose a complete combo",
+    combo: "Choose your look",
   };
   function chooseBrowseAction(action) {
     browseAction = action;
@@ -239,7 +249,7 @@ function createFxLibrary({
     cards();
     if (action !== "combo") preview(action);
   }
-  for (const [action, label] of Object.entries({ ...actionNames, combo: "Combos" })) {
+  for (const [action, label] of Object.entries({ combo: "Whole look", ...actionNames })) {
     const button = document.createElement("button");
     button.dataset.libraryAction = action;
     const caption = document.createElement("strong");
@@ -263,12 +273,16 @@ function createFxLibrary({
       button.setAttribute("aria-pressed", String(action === browseAction));
       button.querySelector("small").textContent =
         action === "combo"
-          ? "All actions together"
+          ? doc.name
           : action === "movement" && fragmentActive(doc)
             ? (fragmentMatch(doc.fragment_motion)?.[1].name || "Custom") + " response"
             : isStyle(actions[action])
               ? styleName(actions[action])
-              : title(actionMode(actions[action]));
+              : actions[action] === "off"
+                ? "Off"
+                : needsSession(action)
+                  ? "Needs the NiriFX session"
+                  : "Not changed";
     }
     element("library-heading").textContent = actionLabels[browseAction];
     element("library-action-choices").hidden = browseAction === "combo";
@@ -279,7 +293,7 @@ function createFxLibrary({
       );
     element("library-action-help").textContent =
       browseAction === "combo"
-        ? "A combo replaces all the choices shown above. Select an action to mix in another style."
+        ? "Pick the part you want to change, then choose its style below. Everything else stays the same."
         : browseAction === "swap"
           ? native && !nativeOptions.swap_supported
             ? "Preview and save a separate swap style here. Applying it requires an updated NiriFX compositor; this retained build shares the Move setting."
@@ -514,17 +528,29 @@ function createFxLibrary({
           : group === "favorites"
             ? { ...builtins, ...customs }
             : builtins;
+    const fits = (doc) =>
+      browseAction === "combo"
+        ? !!doc.actions || group === "customs"
+        : !doc.actions &&
+          (!["resize", "movement", "swap"].includes(browseAction) ||
+            catalog.families[doc.effect.family][capabilityFor(browseAction)]);
+    // A collection with nothing for this action would only be a dead end.
+    for (const option of element("library-collection").options)
+      if (Object.hasOwn(catalog.collections, option.value))
+        option.hidden =
+          option.value !== group &&
+          !catalog.collections[option.value].styles.some((id) => fits(builtins[id]));
     const list = Object.entries(entries).filter(([id, doc]) => {
-      if (browseAction === "combo") {
-        if (!doc.actions && group !== "customs") return false;
-      } else if (
-        doc.actions ||
-        (["resize", "movement", "swap"].includes(browseAction) &&
-          !catalog.families[doc.effect.family][capabilityFor(browseAction)])
-      )
-        return false;
+      if (!fits(doc)) return false;
       const effects = Object.values(actionEffects(doc)).filter(isStyle),
-        text = [doc.name, id, ...effects.map((effect) => effect.family)].join(" ").toLowerCase();
+        text = [
+          doc.name,
+          id,
+          catalog.profile_descriptions[id],
+          ...effects.map((effect) => effect.family),
+        ]
+          .join(" ")
+          .toLowerCase();
       if (search && !text.includes(search)) return false;
       if (search && group === "recommended") return true;
       if (group === "recommended" && ["movement", "swap"].includes(browseAction))
@@ -540,7 +566,7 @@ function createFxLibrary({
         !Object.hasOwn(catalog.collections, group) || catalog.collections[group].styles.includes(id)
       );
     });
-    if (group === "recommended") {
+    if (group === "recommended" || (group === "all" && browseAction === "combo")) {
       const order = Object.keys(catalog.recommended_profiles);
       list.sort(
         ([a], [b]) =>
@@ -548,14 +574,15 @@ function createFxLibrary({
           (order.includes(b) ? order.indexOf(b) : order.length),
       );
     }
-    // Keep fragments first across the full catalog; retain the curated ordering
+    // Keep fragments first across single styles; retain the curated ordering
     // inside other collections. Filtering never changes a user's current look.
-    if (group === "all")
+    if (group === "all" && browseAction !== "combo")
       list.sort(
         ([, a], [, b]) =>
           Number(actionEffects(b).open?.family === "fragments") -
           Number(actionEffects(a).open?.family === "fragments"),
       );
+    thumbnails?.clear();
     element("library-results").replaceChildren();
     const continuous =
       browseAction === "movement" && ["recommended", "all"].includes(group)
@@ -564,6 +591,13 @@ function createFxLibrary({
           )
         : [];
     element("library-empty").hidden = list.length + continuous.length > 0;
+    element("library-empty").textContent = search
+      ? "No looks match your search. Try another word or collection."
+      : group === "customs"
+        ? "Nothing saved yet. Choose a look, open Customize, then select Save to My looks."
+        : group === "favorites"
+          ? "No favorites yet. Select the star on a look to keep it here."
+          : "No looks here for this action. Try another collection.";
     element("library-warning").textContent = [...new Set(warnings)].join(" ");
     for (const [id, choice] of continuous) {
       const button = document.createElement("button");
@@ -580,7 +614,12 @@ function createFxLibrary({
       name.textContent = choice.name;
       const detail = document.createElement("small");
       detail.textContent = "Continuous fragments · " + choice.description;
-      button.append(name, detail);
+      const art = document.createElement("span");
+      art.className = "look-art";
+      art.dataset.family = button.dataset.family = choice.effect.family;
+      art.setAttribute("aria-hidden", "true");
+      thumbnails?.show(art, choice.effect);
+      button.append(art, name, detail);
       button.onclick = () => chooseFragment(id);
       element("library-results").append(button);
     }
@@ -602,7 +641,8 @@ function createFxLibrary({
       const detail = document.createElement("small"),
         a = actionEffects(doc);
       detail.textContent = doc.actions
-        ? `${isStyle(a.open) ? title(a.open.family) : title(actionMode(a.open))} → ${isStyle(a.close) ? title(a.close.family) : title(actionMode(a.close))} combo`
+        ? catalog.profile_descriptions[id] ||
+          `${isStyle(a.open) ? title(a.open.family) : title(actionMode(a.open))} opening · ${isStyle(a.close) ? title(a.close.family) : title(actionMode(a.close))} closing`
         : title(doc.effect.family) +
           (browseAction === "movement"
             ? " · Move material"
@@ -612,13 +652,16 @@ function createFxLibrary({
       if (doc.fragment_motion)
         detail.textContent +=
           " · " + (fragmentMatch(doc.fragment_motion)?.[1].name || "Custom") + " fragment response";
-      if (Object.hasOwn(catalog.recommended_profiles, id))
-        detail.textContent += " · " + catalog.recommended_profiles[id];
       if (id.startsWith("custom-") && !Object.hasOwn(managed, id))
         detail.textContent += " · from shell";
-      button.append(name, detail);
+      const art = document.createElement("span");
+      art.className = "look-art";
+      art.dataset.family = button.dataset.family = a.open?.family || doc.effect?.family || "custom";
+      art.setAttribute("aria-hidden", "true");
+      thumbnails?.show(art, [a.open, a.close, a.resize, a.movement, a.swap].find(isStyle));
+      button.append(art, name, detail);
       button.onclick = () => {
-        if (browseAction === "combo") select(core.normalizePreset(doc), "open", true);
+        if (browseAction === "combo") select(core.normalizePreset(doc), "combo", true);
         else {
           const chosen = profile();
           chosen.actions[browseAction] = normalized(doc.effect);
@@ -627,7 +670,9 @@ function createFxLibrary({
       };
       const star = document.createElement("button");
       star.dataset.favorite = id;
-      star.textContent = favorites().includes(id) ? "★" : "☆";
+      star.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z" /></svg>';
+      star.setAttribute("aria-pressed", String(favorites().includes(id)));
       star.setAttribute(
         "aria-label",
         (favorites().includes(id) ? "Remove favorite " : "Favorite ") + doc.name,
@@ -641,6 +686,10 @@ function createFxLibrary({
       row.append(button, star);
       element("library-results").append(row);
     }
+    const everyLook = Object.values(builtins).filter(fits).length + Object.keys(continuous).length;
+    element("library-see-all").hidden = group !== "recommended" || !!search;
+    element("library-see-all").textContent =
+      `See all ${everyLook} ${browseAction === "combo" ? "looks" : "styles"}`;
     const saved = selectedSaved();
     for (const id of ["copy-profile", "rename-profile", "remove-profile"])
       element(id).hidden = !saved;
@@ -656,12 +705,23 @@ function createFxLibrary({
     results.scrollTop = scroll;
   }
   function view(editor) {
-    element("library-panel").hidden = editor;
+    element("library-panel").hidden = false;
     element("library-actions").hidden = editor;
+    element("action-picker").hidden = editor || element("customization-panel").hidden;
+    element("action-customization").hidden = editor;
     element("editor-panel").hidden = !editor;
     element("show-library").setAttribute("aria-pressed", String(!editor));
     element("show-editor").setAttribute("aria-pressed", String(editor));
     document.documentElement.dataset.workspace = editor ? "editor" : "library";
+    if (editor) {
+      element("customization-panel").hidden = false;
+      element("workspace-customize").setAttribute("aria-expanded", "true");
+    }
+  }
+  function customize() {
+    element("customization-panel").hidden = false;
+    view(false);
+    element("workspace-customize").setAttribute("aria-expanded", "true");
   }
   element("show-library").onclick = () => {
     view(false);
@@ -669,6 +729,12 @@ function createFxLibrary({
   };
   element("show-editor").onclick = () => view(true);
   element("library-search").oninput = cards;
+  element("library-see-all").onclick = () => {
+    element("library-collection").value = "all";
+    element("library-collection").onchange();
+    element("library-results").scrollTop = 0;
+    element("library-collection").focus({ preventScroll: true });
+  };
   element("library-collection").onchange = () => {
     if (element("library-collection").value === "customs") browseAction = "combo";
     syncBrowse();
@@ -712,10 +778,31 @@ function createFxLibrary({
       element("error").textContent = error.message;
     }
   };
-  function invalidate() {
+  function invalidate({ schedule = true } = {}) {
     revision++;
+    reviewRequest++;
+    clearTimeout(reviewTimer);
+    reviewTimer = null;
     review = null;
-    element("apply-review").hidden = true;
+    autoReviewWanted = schedule;
+    element("apply-selection").disabled = true;
+    element("apply-selection").textContent = "Apply look";
+    element("review-selection").hidden = true;
+    element("cancel-review").hidden = true;
+    element("review-files").replaceChildren();
+    element("review-notes").textContent = "";
+    element("review-file-details").hidden = true;
+    element("apply-review").hidden = false;
+    element("review-summary").textContent = !catalog.connection
+      ? "Preview and save looks here. Open the installed Studio to apply them to your desktop."
+      : schedule
+        ? "Getting this look ready…"
+        : "Choose or customize a look to prepare your next change.";
+    if (!listingReady && listingError) {
+      reviewFailed(new Error(listingError));
+      return;
+    }
+    scheduleReview();
   }
   function syncFragments(doc) {
     const response = doc.fragment_motion,
@@ -733,7 +820,7 @@ function createFxLibrary({
             ? "Move is Preserve. The response stays saved; the underlying desktop movement is used. "
             : "This material does not support continuous fragments. The response stays saved and becomes active again with a compatible Move style. ";
     description +=
-      "Try fragment dragging previews an active response on a sample window. Desktop use requires the NiriFX session. JSON and My profiles keep the complete recipe.";
+      "Try fragment dragging previews an active response on a sample window. Desktop use requires the NiriFX session. JSON and My looks keep the complete recipe.";
     element("native-fragment-description").textContent = description;
     for (const key of Object.keys(fragmentControls)) {
       const input = element("fragment-response-" + key);
@@ -751,27 +838,39 @@ function createFxLibrary({
       selectedStyles = Object.values(actions).filter(isStyle),
       sharedStyle = selectedStyles[0] || remembered.open || normalized(catalog.presets.balanced),
       same = selectedStyles.every((effect) => equal(sharedStyle, effect));
-    element("selection-name").textContent = doc.name;
-    element("selection-actions").textContent =
-      Object.entries(actionNames)
-        .map(
-          ([action, label]) =>
-            label +
-            ": " +
-            (isStyle(actions[action])
-              ? "NiriFX Style · " +
-                title(
-                  Object.keys(styles).find((id) =>
-                    equal(normalized(styles[id].effect), actions[action]),
-                  ) || actions[action].family,
-                )
-              : title(actionMode(actions[action]))),
-        )
-        .join(" · ") +
-      " · Pointer wobble: " +
-      syncPointer(doc) +
-      " · Fragment response: " +
-      syncFragments(doc);
+    // A customized look keeps its name until it is saved; say that it differs.
+    const original = Object.values(builtins).find((look) => look.name === doc.name);
+    element("selection-name").textContent =
+      doc.name + (original && !sameDocument(original, doc) ? " (edited)" : "");
+    syncPointer(doc);
+    syncFragments(doc);
+    const selectedActions =
+      isStyle(actions.open) && isStyle(actions.close)
+        ? ["Opening + closing"]
+        : Object.entries({ open: "Opening", close: "Closing" }).map(([action, label]) =>
+            isStyle(actions[action])
+              ? label
+              : actions[action] === "off"
+                ? label + " off"
+                : label + " not changed",
+          );
+    const optionalActions = ["resize", "movement", "swap"].filter(
+      (action) => actions[action] !== null,
+    );
+    for (const action of optionalActions)
+      selectedActions.push(actionNames[action] + (actions[action] === "off" ? " off" : ""));
+    if (doc.pointer)
+      selectedActions.push("Pointer wobble" + (doc.pointer.strength === 0 ? " off" : ""));
+    if (fragmentActive(doc)) selectedActions.push("Fragment dragging");
+    if (doc.motion) selectedActions.push("Workspace and overview timing");
+    if (optionalActions.length < 3 || !doc.pointer)
+      selectedActions.push("Everything else stays as it is");
+    // Offer the switch only where the running compositor can use it.
+    const offerMovement =
+      !native && movementReady && (actions.movement !== null || actions.swap !== null);
+    element("activate-movement-label").hidden = !offerMovement;
+    if (!offerMovement) element("activate-movement").checked = false;
+    element("selection-actions").textContent = selectedActions.join(" · ");
     element("combo-name").value = doc.name;
     element("combo-mode").value = same ? "same" : "mixed";
     selectOptions(element("combo-same"), "open", sharedStyle);
@@ -787,6 +886,7 @@ function createFxLibrary({
     }
     syncBrowse();
     cards();
+    scheduleReview();
   }
   async function post(path, body) {
     const response = await fetch(path, {
@@ -802,6 +902,8 @@ function createFxLibrary({
     return data;
   }
   async function listing() {
+    listingReady = false;
+    listingError = null;
     if (!catalog.connection) {
       managed = Object.fromEntries(
         Object.entries(customs).map(([id, document]) => [
@@ -810,6 +912,7 @@ function createFxLibrary({
         ]),
       );
       cards();
+      listingReady = true;
       return;
     }
     const response = await fetch("/library?token=" + encodeURIComponent(catalog.connection.token));
@@ -831,8 +934,6 @@ function createFxLibrary({
           : live?.ready
             ? "Apply your choices directly to this desktop and keep them for your next NiriFX login."
             : "Choose your effects here and select them for your next NiriFX login.";
-      element("review-selection").textContent =
-        sharedBase || live?.ready ? "Review & apply" : "Review next login";
       const selection = nativeListing.selection;
       element("native-base").textContent = sharedBase
         ? "Editing shared settings. Preserve follows your normal Niri configuration beneath the NiriFX effects."
@@ -904,8 +1005,12 @@ function createFxLibrary({
     // Refreshing the list must not re-enable controls fenced by session setup.
     if (sessionSetupChanged) updateNativeButtons();
     cards();
+    listingReady = true;
+    scheduleReview();
   }
   function updateNativeButtons() {
+    element("apply-selection").disabled = busy || !review;
+    element("review-selection").disabled = busy;
     if (sessionSetupChanged) {
       for (const id of [
         "review-selection",
@@ -924,7 +1029,7 @@ function createFxLibrary({
     const changed = sharedSelectionChanged();
     element("review-selection").disabled = busy || changed;
     element("restore-selection").disabled = busy || changed || !nativeRestoreAvailable;
-    element("apply-selection").disabled = busy || (changed && !review?.recovery);
+    element("apply-selection").disabled = busy || !review || (changed && !review.recovery);
     element("native-reopen").disabled = busy || changed || !nativeListing.reopen;
     element("native-share").disabled =
       busy || changed || !nativeListing.recipe || element("native-share").hidden;
@@ -933,9 +1038,16 @@ function createFxLibrary({
   async function operation(work) {
     if (busy) return;
     busy = true;
+    if (!review) autoReviewWanted = true;
+    clearTimeout(reviewTimer);
+    reviewTimer = null;
+    reviewRequest++;
     element("library-actions").inert =
       element("library-panel").inert =
       element("editor-panel").inert =
+      element("customization-panel").inert =
+      element("preview-panel").inert =
+      element("activation-controls").inert =
         true;
     element("error").textContent = "";
     for (const id of [
@@ -954,70 +1066,147 @@ function createFxLibrary({
     try {
       await work();
     } catch (error) {
-      if (native) invalidate();
-      element("error").textContent = error.message;
+      invalidate({ schedule: false });
+      reviewFailed(error);
     } finally {
       await listing().catch((error) => {
-        element("error").textContent = error.message;
+        reviewFailed(error);
       });
       busy = false;
       element("library-actions").inert =
         element("library-panel").inert =
         element("editor-panel").inert =
+        element("customization-panel").inert =
+        element("preview-panel").inert =
+        element("activation-controls").inert =
           false;
       element("review-selection").disabled =
         element("store-profile").disabled =
         element("copy-profile").disabled =
         element("rename-profile").disabled =
         element("remove-profile").disabled =
-        element("apply-selection").disabled =
           false;
       updateNativeButtons();
+      scheduleReview();
     }
   }
-  element("review-selection").onclick = () =>
-    operation(async () => {
-      const reviewedRevision = revision;
-      const doc = core.normalizePreset(getDocument()),
-        actions = actionEffects(doc);
-      const selection = native
-        ? {
-            document: doc,
-          }
-        : {
-            document: doc,
-            allow_resize: !!actions.resize,
-            allow_movement:
-              !!actions.movement &&
-              catalog.connection.target === "standalone" &&
-              element("activate-movement").checked,
-            allow_pointer: !!doc.pointer && pointerReady && element("activate-pointer").checked,
-          };
+  function currentSelection() {
+    const doc = core.normalizePreset(getDocument()),
+      actions = actionEffects(doc);
+    return native
+      ? { document: doc }
+      : {
+          document: doc,
+          allow_resize: !!actions.resize,
+          allow_movement:
+            !!actions.movement &&
+            catalog.connection.target === "standalone" &&
+            element("activate-movement").checked,
+          allow_pointer: !!doc.pointer && pointerReady && element("activate-pointer").checked,
+        };
+  }
+  function canReview() {
+    return (
+      catalog.connection &&
+      listingReady &&
+      !busy &&
+      !sessionSetupChanged &&
+      !sharedSelectionChanged()
+    );
+  }
+  function scheduleReview() {
+    clearTimeout(reviewTimer);
+    reviewTimer = null;
+    if (!autoReviewWanted || review || !canReview()) return;
+    reviewTimer = setTimeout(() => {
+      reviewTimer = null;
+      prepareReview();
+    }, 250);
+  }
+  function reviewFailed(error) {
+    review = null;
+    if (!listingReady) listingError = error.message;
+    element("review-file-details").hidden = true;
+    element("error").textContent = error.message;
+    element("review-summary").textContent =
+      "This look is ready to preview. Its desktop changes could not be checked yet.";
+    element("review-selection").hidden = false;
+    element("review-selection").disabled = busy || sessionSetupChanged || sharedSelectionChanged();
+    element("review-selection").textContent = "Check again";
+    element("apply-selection").disabled = true;
+  }
+  async function prepareReview() {
+    if (!canReview()) return;
+    clearTimeout(reviewTimer);
+    reviewTimer = null;
+    autoReviewWanted = false;
+    review = null;
+    const reviewedRevision = revision,
+      request = ++reviewRequest;
+    element("apply-selection").disabled = true;
+    element("review-selection").hidden = true;
+    element("review-file-details").hidden = true;
+    element("review-summary").textContent = "Getting this look ready…";
+    element("error").textContent = "";
+    try {
+      const selection = currentSelection();
       const plan = await post("/review", selection);
-      if (revision !== reviewedRevision)
-        throw new Error("Selection changed. Review again before applying.");
-      review = { selection, expected: plan.plan_sha256 };
+      // A slower earlier request must never authorize a newer selection. The
+      // exact normalized document and explicit consents are checked as well as
+      // the revision, including edits from keyboard or imported documents.
+      if (
+        request !== reviewRequest ||
+        revision !== reviewedRevision ||
+        !canReview() ||
+        !sameDocument(selection, currentSelection())
+      )
+        return;
+      review = { selection, expected: plan.plan_sha256, revision: reviewedRevision };
       showReview(
         plan,
         (native && plan.activation === "config-written"
           ? "Update shared settings: "
           : native && plan.activation !== "live-and-next-login"
             ? "Select for next login: "
-            : "Apply ") +
-          doc.name +
+            : native
+              ? "Apply "
+              : "Ready to apply ") +
+          selection.document.name +
           ". ",
       );
-    });
+      updateNativeButtons();
+    } catch (error) {
+      if (request !== reviewRequest || revision !== reviewedRevision) return;
+      reviewFailed(error);
+    }
+  }
+  element("review-selection").onclick = async () => {
+    if (busy || sessionSetupChanged || sharedSelectionChanged()) return;
+    element("review-selection").disabled = true;
+    try {
+      if (!listingReady) await listing();
+      await prepareReview();
+    } catch (error) {
+      reviewFailed(error);
+    } finally {
+      element("review-selection").disabled =
+        busy || sessionSetupChanged || sharedSelectionChanged();
+    }
+  };
   function showReview(plan, message) {
+    const chosen = actionEffects(getDocument());
+    const leftOut = ["movement", "swap"]
+      .filter((action) => needsSession(action) && isStyle(chosen[action]))
+      .map((action) => actionNames[action]);
     const live = native && plan.activation === "live-and-next-login";
     const shared = native && plan.activation === "config-written";
-    element("apply-selection").textContent = native
-      ? shared
-        ? "Apply shared settings"
-        : live
-          ? "Apply to desktop"
-          : "Select for next login"
-      : "Apply these changes";
+    element("apply-selection").textContent = review?.shared
+      ? "Share settings"
+      : review?.recovery
+        ? "Use recovery"
+        : review?.rollback
+          ? "Restore previous"
+          : "Apply look";
     element("review-summary").textContent =
       message +
       (native
@@ -1026,10 +1215,13 @@ function createFxLibrary({
           : live
             ? "Update this desktop and your next NiriFX login. Your previous selection stays available for rollback."
             : "Your current desktop stays unchanged. The previous selection stays available for rollback."
-        : plan.notes.join(" "));
-    element("review-file-details").open = !native || shared;
-    element("review-notes").hidden = !native;
-    element("review-notes").textContent = native ? plan.notes.join(" ") : "";
+        : (leftOut.length
+            ? leftOut.join(" and ") + " effects need the NiriFX session and will not be applied. "
+            : "") + "You can undo this at any time.");
+    element("review-file-details").hidden = false;
+    element("review-file-details").open = false;
+    element("review-notes").hidden = !plan.notes.length;
+    element("review-notes").textContent = plan.notes.join(" ");
     element("review-files").replaceChildren();
     for (const file of plan.changes) {
       const row = document.createElement("li");
@@ -1043,7 +1235,9 @@ function createFxLibrary({
           ? "This next-login selection is already stored. The running session stays unchanged."
           : "This look is already applied.";
     element("apply-review").hidden = false;
-    element("apply-review").scrollIntoView({ block: "nearest" });
+    element("cancel-review").hidden = !(review?.shared || review?.recovery || review?.rollback);
+    if (review?.shared || review?.recovery || review?.rollback)
+      document.dispatchEvent(new Event("nirifx:review"));
   }
   function nativeResultMessage(result, { adopted, recovered }) {
     if (recovered)
@@ -1062,7 +1256,12 @@ function createFxLibrary({
   }
   element("apply-selection").onclick = () =>
     operation(async () => {
-      if (!review) throw new Error("Review the current selection first");
+      if (!review) throw new Error("Wait for this look's desktop changes to be checked.");
+      if (
+        review.selection &&
+        (review.revision !== revision || !sameDocument(review.selection, currentSelection()))
+      )
+        throw new Error("Your look changed. Check its desktop changes again before applying.");
       const adopted = review.shared,
         recovered = review.recovery;
       const result = adopted
@@ -1071,14 +1270,16 @@ function createFxLibrary({
           ? await post("/recovery-apply", { expected: review.expected })
           : review.rollback
             ? await post("/rollback-apply", { expected: review.expected })
-            : await post("/apply", review);
+            : await post("/apply", { selection: review.selection, expected: review.expected });
       if (adopted || recovered) nativeSetupChanged = true;
-      invalidate();
-      element("status").textContent = native
+      invalidate({ schedule: false });
+      const message = native
         ? nativeResultMessage(result, { adopted, recovered })
-        : "Applied. Use Restore previous to return to your earlier settings.";
+        : "Applied. Use Undo last apply to return to your earlier settings.";
+      element("status").textContent = message;
+      element("review-summary").textContent = message;
     });
-  element("cancel-review").onclick = invalidate;
+  element("cancel-review").onclick = () => invalidate({ schedule: false });
   element("native-share").onclick = () =>
     operation(async () => {
       const reviewedRevision = revision;
@@ -1135,18 +1336,18 @@ function createFxLibrary({
       action === "remove"
         ? "Remove " + document.name + "?"
         : action === "rename"
-          ? "Rename saved profile"
+          ? "Rename saved look"
           : action === "copy"
             ? "Save a copy"
-            : "Save to My profiles";
+            : "Save to My looks";
     element("profile-confirm").textContent =
       action === "remove"
-        ? "Remove from My profiles"
+        ? "Remove from My looks"
         : action === "rename"
-          ? "Rename profile"
+          ? "Rename look"
           : exists && action === "save"
-            ? "Replace saved profile"
-            : "Save profile";
+            ? "Replace saved look"
+            : "Save look";
     element("profile-dialog-help").textContent =
       action === "remove"
         ? "This removes the Library copy only. Your active effects and shell presets stay available. Export JSON first if you want to keep a copy."
@@ -1157,7 +1358,7 @@ function createFxLibrary({
             : "Keep an editable Library copy. Your active effects stay the same.";
     if (document.fragment_motion && ["save", "copy"].includes(action))
       element("profile-dialog-help").textContent +=
-        " My profiles and exported JSON keep the complete recipe, including continuous fragment response.";
+        " My looks and exported JSON keep the complete recipe, including continuous fragment response.";
   }
   for (const [id, action] of Object.entries({
     "store-profile": "save",
@@ -1227,7 +1428,7 @@ function createFxLibrary({
             action !== "rename" &&
             Object.keys(next).length >= 100
           )
-            throw new Error("My profiles is full. Remove a profile or export JSON.");
+            throw new Error("My looks is full. Remove a profile or export JSON.");
           if (["remove", "rename"].includes(action)) delete next[sourceId];
           if (action !== "remove") next[id] = document;
           localStorage.setItem("nirifx-my-profiles", JSON.stringify(next));
@@ -1267,23 +1468,22 @@ function createFxLibrary({
         return;
       }
       await post("/restore", {});
-      invalidate();
+      invalidate({ schedule: false });
       element("status").textContent = "Restored previous settings.";
+      element("review-summary").textContent =
+        "Restored your previous settings. Your preview is unchanged.";
     });
   element("native-reopen").onclick = () => {
     if (busy || !nativeListing?.reopen) return;
     select(nativeListing.recipe.document, "open");
+    document.dispatchEvent(new Event("nirifx:review"));
     element("status").textContent =
       "Reopened your saved choices. Review any edits before applying them.";
   };
   element("native-session").hidden = !native;
   if (native) {
-    element("active-look").hidden = true;
-    element("review-selection").textContent = sharedBase ? "Review & apply" : "Review next login";
-    element("restore-selection").textContent = "Review rollback";
-    element("apply-selection").textContent = sharedBase
-      ? "Apply shared settings"
-      : "Select for next login";
+    element("active-look").hidden = false;
+    element("restore-selection").textContent = "Undo last apply";
     element("native-reopen").textContent = "Reopen saved choices";
     document.querySelector('[data-mode="movement"] small').textContent = "shader preview";
     element("pointer-kdl").textContent = "Export NiriFX session config";
@@ -1296,7 +1496,11 @@ function createFxLibrary({
         ? "Movement can be designed and saved here. This integration applies selected opening, closing and resize overrides only."
         : "Preview movement and save it in JSON. Stock Niri config exports include selected opening, closing and resize overrides only.";
   element("activation-controls").hidden = !catalog.connection;
-  element("activate-movement-label").hidden = catalog.connection?.target !== "standalone";
+  element("apply-selection").hidden = !catalog.connection;
+  element("restore-selection").hidden = !catalog.connection;
+  element("export").textContent = "Download look";
+  element("export").classList.toggle("button-primary", !catalog.connection);
+  element("export").classList.toggle("button-secondary", !!catalog.connection);
   element("activate-movement").onchange = invalidate;
   element("activate-pointer").onchange = invalidate;
   element("pointer-availability").textContent = !catalog.connection
@@ -1309,15 +1513,24 @@ function createFxLibrary({
           "Pointer activation requires the standalone target and a verified running pointer extension. These settings can still be saved and exported.";
   view(
     catalog.connection?.view === "editor" ||
-      !!location.hash ||
+      new URLSearchParams(location.hash.slice(1)).has("style") ||
       new URLSearchParams(location.search).has("preset"),
   );
   sync();
   listing().catch((error) => {
-    element("error").textContent = error.message;
+    reviewFailed(error);
   });
   return {
     sync,
+    customize,
+    browseLooks({ saved = false } = {}) {
+      browseAction = "combo";
+      element("library-collection").value = saved ? "customs" : "recommended";
+      element("library-search").value = "";
+      view(false);
+      syncBrowse();
+      cards();
+    },
     edit: () => view(true),
     sessionChanged({ uncertain = false, recovery = false } = {}) {
       sessionSetupChanged = true;

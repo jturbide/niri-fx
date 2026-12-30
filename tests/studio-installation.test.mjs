@@ -58,6 +58,10 @@ print(preview_document(PRESETS['balanced'],connection=connection,hosted=kind=='h
           active_name: "Synthetic desktop",
         }),
       );
+    } else if (path === "/review") {
+      // Studio reviews the opening look by itself; that is not under test here.
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ plan_sha256: "a".repeat(64), changes: [], notes: [] }));
     } else if (path === "/") {
       response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       response.end(html);
@@ -298,7 +302,8 @@ test("manual and heartbeat checks share one request and timeout permits a retry"
   view.respond(status("current"));
   await browser.evaluate("byId('retry-installation').focus();byId('retry-installation').click()");
   await view.wait("!byId('retry-installation').disabled");
-  assert.equal(await browser.evaluate("document.activeElement.id"), "show-library");
+  assert.equal(await browser.evaluate("document.activeElement.id"), "workspace-looks");
+  assert.equal(await browser.evaluate("document.activeElement.checkVisibility()"), true);
   assert.equal(await browser.evaluate("byId('installation-notice').hidden"), true);
   assert.equal(
     await browser.evaluate("byId('check-installation').textContent"),

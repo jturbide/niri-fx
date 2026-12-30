@@ -20,12 +20,12 @@ try {
   await evaluate(`(() => {
     window.requestAnimationFrame=()=>1;window.cancelAnimationFrame=()=>{};seed=.43;
     const style=document.createElement('style');
-    style.textContent='canvas{max-height:380px;min-height:0}aside{max-height:calc(100vh - 470px)}';
+    style.textContent='canvas{max-height:380px;min-height:0}#application-dock{position:static}body{padding-bottom:70px}';
     document.head.append(style);
     const banner=document.createElement('div');banner.id='recording-step';
     banner.style.cssText='position:fixed;bottom:0;left:0;right:0;padding:14px 24px;background:#172434;color:#e4efff;font:600 19px system-ui;z-index:100';
     document.body.append(banner);
-    document.querySelector('[data-library-action=movement]').click();
+    byId('workspace-customize').click();document.querySelector('[data-library-action=movement]').click();byId('library-panel').scrollIntoView({block:'start'});
   })()`);
   assert.equal(await evaluate("catalog.hosted"), true);
   assert.equal(await evaluate("catalog.connection"), null);
@@ -47,7 +47,7 @@ try {
   }
   async function focus(id, offset = 40) {
     await callFunction(
-      "function(id,offset){byId('library-panel').scrollTop+=byId(id).getBoundingClientRect().top-byId('library-panel').getBoundingClientRect().top-offset}",
+      "function(id,offset){scrollBy(0,byId(id).getBoundingClientRect().top-offset)}",
       [id, offset],
     );
   }
@@ -94,7 +94,7 @@ try {
   assert.equal(recipe.schema, 4);
   assert.equal(recipe.actions.swap, null);
   await evaluate("byId('store-profile').click()");
-  await hold("7 / Save the complete recipe to My profiles", 1.5);
+  await hold("7 / Save the complete recipe to My looks", 1.5);
   await evaluate("byId('profile-confirm').click()");
   await waitForSave();
   assert.deepEqual(
@@ -106,11 +106,13 @@ try {
   await choose("native-fragment-preset", "gentle");
   await choose("library-collection", "customs");
   await evaluate(
-    "byId('combo-options').open=false;byId('library-panel').scrollTop=0;document.querySelector('[data-style=custom-portable-tear]').click()",
+    "byId('workspace-saved').click();byId('library-panel').scrollIntoView({block:'start'});document.querySelector('[data-style=custom-portable-tear]').click();cancelComboPreview()",
   );
   assert.deepEqual(await evaluate("effectDocument()"), recipe);
-  await hold("8 / Reopen My profiles / Material and all 18 response controls return");
-  await evaluate("byId('transfer-options').open=true;byId('export').click()");
+  await hold("8 / Reopen My looks / Material and all 18 response controls return");
+  await evaluate(
+    "byId('workspace-customize').click();byId('transfer-options').open=true;byId('transfer-options').scrollIntoView({block:'center'});byId('export').click()",
+  );
   await hold("9 / Export editable JSON / The same recipe opens in local Studio");
   assert.deepEqual(JSON.parse(readFileSync(join(root, "nirifx-preset.json"))), recipe);
   const documentSources = ["gentle", "tear", "cascade", "long-trail"].map(
@@ -130,7 +132,7 @@ try {
     );
     assert.deepEqual(await evaluate("effectDocument()"), input);
     await evaluate(
-      "document.querySelector('[data-library-action=movement]').click();byId('combo-options').open=true;byId('fragment-tuning').open=false",
+      "if(byId('customization-panel').hidden)byId('workspace-customize').click();document.querySelector('[data-library-action=movement]').click();byId('combo-options').open=true;byId('fragment-tuning').open=false",
     );
     await focus("native-fragments", 100);
     await hold("JSON example / " + input.name + " / Complete editable recipe", 1.5);

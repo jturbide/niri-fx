@@ -1,6 +1,6 @@
 # Choose an effect by scenario
 
-The gallery has **233 GIFs**, including all **80 built-in presets**. Use this
+The gallery has **246 GIFs**, including all **80 built-in presets**. Use this
 index to find a look or answer a tuning question. The [setup scenario guide](scenarios.md)
 separately covers installation on standalone Niri, iNiR/iRiS, DMS and Noctalia.
 
@@ -52,6 +52,19 @@ Opening and closing are independent; these are not application-specific rules.
 | Profile | Opens with | Closes with | Recording |
 | --- | --- | --- | --- |
 | [Fragment Flow](../examples/profiles/fragment-flow.json) | Balanced | Implosion | [Loop](gifs/profile-fragment-flow.gif) |
+| [Snappy](../examples/profiles/snappy.json) | Momentum Glide | Momentum Glide | [Loop](gifs/profile-snappy.gif) |
+| [Spotlight](../examples/profiles/spotlight.json) | Iris Bloom | Iris Bloom | [Loop](gifs/profile-spotlight.gif) |
+| [Event Horizon](../examples/profiles/event-horizon.json) | Vortex Fold | Black Hole | [Loop](gifs/profile-event-horizon.gif) |
+| [Sliding Halves](../examples/profiles/sliding-halves.json) | Split Curtain | Split Curtain | [Loop](gifs/profile-sliding-halves.gif) |
+| [Window Blinds](../examples/profiles/window-blinds.json) | Venetian Shutter | Venetian Shutter | [Loop](gifs/profile-window-blinds.gif) |
+| [Lost Signal](../examples/profiles/lost-signal.json) | Signal Glitch | Chromatic Glitch | [Loop](gifs/profile-lost-signal.gif) |
+| [Ink Wash](../examples/profiles/ink-wash.json) | Ink Spread | Ink Spread | [Loop](gifs/profile-ink-wash.gif) |
+| [Slow Burn](../examples/profiles/slow-burn.json) | Ember Erosion | Ember Erosion | [Loop](gifs/profile-slow-burn.gif) |
+| [Honeycomb](../examples/profiles/honeycomb.json) | Hexagon Burst | Hive Collapse | [Loop](gifs/profile-honeycomb.gif) |
+| [Gravity Drop](../examples/profiles/gravity-drop.json) | Earth | Earth | [Loop](gifs/profile-gravity-drop.gif) |
+| [Tile Sweep](../examples/profiles/tile-sweep.json) | Directional Wave | Directional Wave | [Loop](gifs/profile-tile-sweep.gif) |
+| [Starfall](../examples/profiles/starfall.json) | Mixed Confetti | Mixed Confetti | [Loop](gifs/profile-starfall.gif) |
+| [Jelly Twist](../examples/profiles/jelly-twist.json) | Jelly | Twist Snap | [Loop](gifs/profile-jelly-twist.gif) |
 | [Burst and Drift](../examples/profiles/burst-and-drift.json) | Explosion | Dust Drift | [Loop](gifs/profile-burst-and-drift.gif) |
 | [Frost and Fragments](../examples/profiles/frost-and-fragments.json) | Frost Vanish | Pixel Dust | [Loop](gifs/profile-frost-and-fragments.gif) |
 | [Spring and Ember](../examples/profiles/spring-and-ember.json) | Spring Wobble | Ember Erosion | [Loop](gifs/profile-spring-and-ember.gif) |

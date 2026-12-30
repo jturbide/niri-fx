@@ -12,6 +12,7 @@ async function sharedStudioFixture(t, { configured = true, saved = true } = {}) 
     selected = false,
     stale = false,
     unchanged = false,
+    blurSharingFocus = false,
     browser;
   const requests = [];
   const html = (shared) =>
@@ -88,6 +89,12 @@ print(preview_document(PRESETS["balanced"],connection=connection))
       token: request.headers["x-nirifx-token"],
     });
     if (path === "/shared-review" || path === "/review") {
+      if (path === "/shared-review" && blurSharingFocus) {
+        // Disabling the focused action can blur it while its HTTP review is
+        // pending. Force that ordering instead of relying on browser timing.
+        await browser.evaluate("document.activeElement.blur()");
+        blurSharingFocus = false;
+      }
       response.end(JSON.stringify(plan("config-written")));
     } else if (path === "/recovery-review") {
       response.end(JSON.stringify(plan("next-login")));
@@ -137,13 +144,20 @@ print(preview_document(PRESETS["balanced"],connection=connection))
     requests,
     async click(id) {
       await browser.callFunction("function(id){byId(id).click()}", [id]);
-      await wait("!byId('store-profile').disabled");
+      await wait(
+        id === "review-selection"
+          ? "!byId('review-selection').disabled"
+          : "!byId('store-profile').disabled",
+      );
     },
     stale(value) {
       stale = value;
     },
     unchanged(value) {
       unchanged = value;
+    },
+    blurOnShare() {
+      blurSharingFocus = true;
     },
     async reopen() {
       shared = selected;
@@ -200,7 +214,11 @@ test("shared settings review preserves drafts and separates file updates from ru
     await evaluate("byId('native-shared-help').textContent"),
     /Changes made through your shell.*do not reach this saved copy/,
   );
-  assert.equal(requests.length, 0, "Displaying the sharing choice must not review or apply it");
+  assert.equal(
+    requests.filter((request) => request.path !== "/review").length,
+    0,
+    "Displaying the sharing choice must not review or apply sharing",
+  );
   await evaluate(`
     byId('combo-name').value='Unsaved shared draft';
     byId('combo-name').dispatchEvent(new Event('change'));
@@ -208,7 +226,11 @@ test("shared settings review preserves drafts and separates file updates from ru
     byId('native-fragment-preset').dispatchEvent(new Event('change'));
   `);
   const draft = await snapshot();
+  view.blurOnShare();
+  await evaluate("byId('workspace-desktop').click();byId('native-share').focus()");
   await click("native-share");
+  assert.equal(await evaluate("document.activeElement.id"), "review-summary");
+  assert.equal(await evaluate("document.activeElement.checkVisibility()"), true);
   assert.match(await evaluate("byId('review-summary').textContent"), /Share saved settings/);
   assert.match(
     await evaluate("byId('review-summary').textContent"),
@@ -218,7 +240,7 @@ test("shared settings review preserves drafts and separates file updates from ru
     await evaluate("byId('review-summary').textContent"),
     /cannot independently confirm/,
   );
-  assert.equal(await evaluate("byId('apply-selection').textContent"), "Apply shared settings");
+  assert.equal(await evaluate("byId('apply-selection').textContent"), "Share settings");
   assert.equal(await evaluate("byId('review-files').children.length"), 1);
   if (process.env.NIRIFX_SHARED_STUDIO_SCREENSHOT) {
     await evaluate("window.scrollTo(0,0)");
@@ -237,7 +259,7 @@ test("shared settings review preserves drafts and separates file updates from ru
   await click("apply-selection");
   assert.match(await evaluate("byId('error').textContent"), /Shared sources changed/);
   assert.equal(await evaluate("byId('native-share').disabled"), false);
-  assert.equal(await evaluate("byId('apply-review').hidden"), true);
+  assert.equal(await evaluate("byId('apply-selection').disabled"), true);
   assert.deepEqual(await snapshot(), draft);
   view.stale(false);
   await click("native-share");
@@ -274,7 +296,7 @@ test("shared settings review preserves drafts and separates file updates from ru
     "Normal Niri settings are shared",
   );
   assert.equal(await evaluate("byId('review-selection').disabled"), false);
-  assert.equal(await evaluate("byId('review-selection').textContent"), "Review & apply");
+  assert.equal(await evaluate("byId('review-selection').textContent"), "Check again");
   assert.match(
     await evaluate("byId('native-session-help').textContent"),
     /Normal Niri settings are shared/,
@@ -289,7 +311,7 @@ test("shared settings review preserves drafts and separates file updates from ru
     /shared Niri configuration/,
   );
   await click("review-selection");
-  assert.equal(await evaluate("byId('apply-selection').textContent"), "Apply shared settings");
+  assert.equal(await evaluate("byId('apply-selection').textContent"), "Apply look");
   assert.doesNotMatch(
     await evaluate("byId('review-summary').textContent"),
     /desktop stays unchanged/,
@@ -318,7 +340,7 @@ test("shared settings review preserves drafts and separates file updates from ru
   view.unchanged(false);
   assert.equal(await evaluate("byId('native-recovery').disabled"), false);
   await click("native-recovery");
-  assert.equal(await evaluate("byId('apply-selection').textContent"), "Select for next login");
+  assert.equal(await evaluate("byId('apply-selection').textContent"), "Use recovery");
   assert.match(
     await evaluate("byId('review-summary').textContent"),
     /normal Niri settings.*stay unchanged/,
@@ -370,7 +392,229 @@ test("shared setup needs a launch-scoped source and an applied recipe", async (t
     });
 });
 
-test("simple Studio previews one action while preserving the rest of the combo", async () => {
+test("Looks recovers listing errors and applies only its latest automatic review", async (t) => {
+  const html = execFileSync(
+    "python3",
+    [
+      "-c",
+      `from niri_fx.preview import preview_document
+from niri_fx.presets import PRESETS
+print(preview_document(PRESETS["balanced"], connection={"target":"standalone","token":"synthetic-look-review","installation":{"state":"unmanaged"}}))`,
+    ],
+    { cwd: projectRoot, encoding: "utf8", maxBuffer: 5 * 1024 * 1024 },
+  );
+  let browser,
+    holdReviews = false,
+    listingReads = 0;
+  const requests = [],
+    pending = [];
+  const answer = (response, document, expected = document.name) =>
+    response.end(
+      JSON.stringify({
+        plan_sha256: expected,
+        changes: [{ action: "update", path: "/synthetic/animations.kdl" }],
+        notes: ["Synthetic review for " + document.name],
+      }),
+    );
+  const server = createServer(async (request, response) => {
+    const path = new URL(request.url, "http://127.0.0.1").pathname;
+    if (path === "/") return response.end(html);
+    response.setHeader("Content-Type", "application/json");
+    if (path === "/library") {
+      if (++listingReads === 1)
+        return response.writeHead(503).end(JSON.stringify({ error: "Temporary listing failure" }));
+      return response.end(
+        JSON.stringify({
+          customs: {},
+          managed: {},
+          warnings: [],
+          restore: false,
+          active_name: "Synthetic desktop",
+        }),
+      );
+    }
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    const data = JSON.parse(body || "{}");
+    requests.push({ path, body: data });
+    assert.equal(request.headers["x-nirifx-token"], "synthetic-look-review");
+    if (path === "/review") {
+      if (holdReviews) pending.push({ response, document: data.document });
+      else answer(response, data.document);
+    } else if (path === "/apply") response.end(JSON.stringify({}));
+    else response.writeHead(404).end(JSON.stringify({ error: "Unknown test endpoint" }));
+  });
+  t.after(async () => {
+    await browser?.close();
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  browser = await launchBrowser();
+  await reduceTransactionMotion(browser);
+  await browser.navigate(`http://127.0.0.1:${server.address().port}/?breakup=0`, {
+    width: 1280,
+    height: 960,
+  });
+  const wait = async (predicate) => {
+    const deadline = Date.now() + 5000;
+    while (!(await predicate())) {
+      assert(Date.now() < deadline, "Look review did not settle");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  };
+  const evaluate = browser.evaluate;
+  const choose = (id) => evaluate(`document.querySelector('[data-style="${id}"]').click()`);
+  const pressEnter = async () => {
+    for (const type of ["keyDown", "keyUp"])
+      await browser.rpc("Input.dispatchKeyEvent", {
+        type,
+        key: "Enter",
+        code: "Enter",
+        windowsVirtualKeyCode: 13,
+        text: "\r",
+        unmodifiedText: "\r",
+      });
+  };
+  await wait(() => evaluate("byId('review-selection').checkVisibility()"));
+  assert.equal(await evaluate("byId('apply-selection').disabled"), true);
+  assert.match(await evaluate("byId('review-summary').textContent"), /could not be checked/);
+  assert.match(await evaluate("byId('error').textContent"), /Temporary listing failure/);
+  assert.equal(requests.length, 0, "A failed listing must not authorize a review or Apply");
+  assert.equal(
+    await evaluate("effectDocument().kind ?? null"),
+    null,
+    "Opening preserves the supplied draft",
+  );
+  await choose("soft-landing");
+  assert.equal(await evaluate("byId('review-selection').checkVisibility()"), true);
+  assert.equal(await evaluate("byId('apply-selection').disabled"), true);
+  await evaluate("byId('review-selection').click()");
+  await wait(() => evaluate("!byId('apply-selection').disabled"));
+  assert.equal(listingReads, 2);
+  assert.equal(await evaluate("effectDocument().name"), "Soft Landing");
+  assert.equal(await evaluate("byId('workspace-looks').getAttribute('aria-pressed')"), "true");
+  assert.equal(await evaluate("byId('customization-panel').checkVisibility()"), false);
+  assert.equal(await evaluate("byId('desktop-panel').checkVisibility()"), false);
+  assert.equal(
+    await evaluate("document.querySelector('[data-style=fragment-flow]').checkVisibility()"),
+    true,
+  );
+  assert.equal(await evaluate("byId('apply-selection').checkVisibility()"), true);
+  assert.equal(await evaluate("byId('review-selection').checkVisibility()"), false);
+  assert.equal(requests.filter((request) => request.path !== "/review").length, 0);
+
+  // Cards show a frame of their own effect, not one drawing for each family.
+  await wait(() => evaluate("document.querySelectorAll('.look-art > canvas').length >= 4"));
+  assert.equal(
+    await evaluate(`new Set([...document.querySelectorAll('.look-art > canvas')]
+      .slice(0,4).map(image => image.toDataURL())).size`),
+    4,
+  );
+  // Every built-in look must apply on stock Niri, which has no move or swap hooks.
+  assert.deepEqual(
+    await evaluate(`Object.entries(catalog.profiles).filter(([, look]) =>
+      look.actions.movement || look.actions.swap || look.pointer || look.fragment_motion)`),
+    [],
+  );
+  assert.equal(await evaluate("byId('activate-movement-label').checkVisibility()"), false);
+  const everyLook = await evaluate("Object.keys(catalog.profiles).length");
+  assert.equal(await evaluate("byId('library-see-all').textContent"), `See all ${everyLook} looks`);
+  await evaluate("byId('library-see-all').click()");
+  assert.equal(
+    await evaluate("document.querySelectorAll('#library-results [data-style]').length"),
+    everyLook,
+  );
+  assert.equal(
+    await evaluate("byId('library-collection').querySelector('[value=movement]').hidden"),
+    true,
+    "A collection without complete looks is not offered",
+  );
+  await evaluate("byId('workspace-looks').click()");
+  // Move can still be designed here, but the review says it will not be applied.
+  await evaluate("byId('workspace-customize').click()");
+  assert.match(
+    await evaluate("document.querySelector('[data-library-action=movement]').textContent"),
+    /Needs the NiriFX session/,
+  );
+  await evaluate(`byId('combo-movement-mode').value='style';
+    byId('combo-movement-mode').dispatchEvent(new Event('change'))`);
+  await wait(() => evaluate("!byId('apply-selection').disabled"));
+  assert.match(
+    await evaluate("byId('review-summary').textContent"),
+    /Move effects need the NiriFX session and will not be applied/,
+  );
+  assert.equal(await evaluate("byId('activate-movement-label').checkVisibility()"), false);
+  await evaluate("byId('close-customization').click()");
+  await choose("soft-landing");
+
+  holdReviews = true;
+  await choose("fragment-flow");
+  await wait(() => pending.length === 1);
+  assert.equal(await evaluate("byId('apply-selection').disabled"), true);
+  assert.equal(await evaluate("byId('library-panel').inert"), false);
+  await choose("soft-landing");
+  await wait(() => pending.length === 2);
+  const selected = await evaluate("effectDocument()");
+  assert.equal(selected.name, "Soft Landing");
+  assert.equal(selected.actions.resize, null);
+  assert.equal(selected.actions.movement, null);
+  assert.equal(selected.pointer ?? null, null);
+  answer(pending[1].response, pending[1].document, "latest-look-plan");
+  await wait(() => evaluate("!byId('apply-selection').disabled"));
+  const latestSummary = await evaluate("byId('review-summary').textContent");
+  assert.match(latestSummary, /Soft Landing/);
+  answer(pending[0].response, pending[0].document, "stale-look-plan");
+  // A protocol round trip ensures the older response has had a chance to arrive.
+  await evaluate("new Promise(resolve => setTimeout(resolve, 100))");
+  assert.equal(await evaluate("byId('review-summary').textContent"), latestSummary);
+  assert.equal(await evaluate("byId('apply-selection').disabled"), false);
+  assert.equal(requests.filter((request) => request.path === "/apply").length, 0);
+  await evaluate("byId('apply-selection').click()");
+  await wait(() => requests.some((request) => request.path === "/apply"));
+  const applied = requests.find((request) => request.path === "/apply").body;
+  assert.deepEqual(applied.selection, {
+    document: selected,
+    allow_resize: false,
+    allow_movement: false,
+    allow_pointer: false,
+  });
+  assert.equal(applied.expected, "latest-look-plan");
+  await wait(() => evaluate("!byId('store-profile').disabled"));
+  assert.equal(await evaluate("byId('apply-selection').disabled"), true);
+  await evaluate("byId('workspace-desktop').focus()");
+  await pressEnter();
+  assert.equal(await evaluate("byId('desktop-panel').checkVisibility()"), true);
+  assert.equal(await evaluate("byId('apply-selection').checkVisibility()"), false);
+  await evaluate("byId('desktop-back').focus()");
+  await pressEnter();
+  assert.equal(await evaluate("byId('looks-workspace').checkVisibility()"), true);
+  assert.equal(await evaluate("document.activeElement.id"), "library-heading");
+  for (const link of [".app-brand", ".skip-link"]) {
+    await evaluate(`byId('workspace-desktop').click();document.querySelector('${link}').focus()`);
+    await pressEnter();
+    assert.equal(await evaluate("byId('looks-workspace').checkVisibility()"), true);
+    assert.equal(await evaluate("byId('desktop-panel').checkVisibility()"), false);
+    assert.equal(await evaluate("document.activeElement.id"), "library-heading");
+  }
+  await evaluate("byId('workspace-customize').click()");
+  assert.equal(await evaluate("byId('customization-panel').checkVisibility()"), true);
+  assert.deepEqual(await evaluate("effectDocument()"), selected);
+  await evaluate("byId('close-customization').click()");
+  assert.equal(await evaluate("byId('customization-panel').checkVisibility()"), false);
+  assert.equal(await evaluate("document.activeElement.id"), "workspace-customize");
+  await browser.rpc("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+  assert.equal(await evaluate("byId('apply-selection').checkVisibility()"), true);
+  await assertTransactionMotion(browser);
+});
+
+test("Studio customizes one action while preserving the rest of the look", async () => {
   const html = execFileSync(
     "python3",
     [
@@ -414,7 +658,7 @@ test("simple Studio previews one action while preserving the rest of the combo",
     };
     assert.equal(await evaluate('byId("combo-options").open'), false);
     assert.equal(await evaluate('byId("transfer-options").open'), false);
-    assert.equal(await evaluate('byId("export").checkVisibility()'), true);
+    assert.equal(await evaluate('byId("workspace-customize").checkVisibility()'), true);
     assert.equal(
       await evaluate('document.querySelector("label[for=combo-pointer-mode]").textContent'),
       "Pointer wobble",
@@ -423,11 +667,16 @@ test("simple Studio previews one action while preserving the rest of the combo",
     assert.equal(await evaluate('byId("pointer-movement-note").textContent'), "");
     assert.equal(
       await evaluate(
-        'document.querySelector("[data-library-action=open]").getAttribute("aria-pressed")',
+        'document.querySelector("[data-library-action=combo]").getAttribute("aria-pressed")',
       ),
       "true",
     );
-    assert.equal(await evaluate('document.querySelector("[data-style=fragment-flow]")'), null);
+    assert.equal(
+      await evaluate('document.querySelector("[data-style=fragment-flow]").checkVisibility()'),
+      true,
+    );
+    await evaluate('byId("workspace-customize").click()');
+    await action("open");
     await choose("explosion");
     assert.equal(await evaluate("editingAction"), "open");
     assert.equal(await evaluate("simpleFrames.size"), 1, "Selecting a card starts playback");
@@ -565,7 +814,7 @@ test("simple Studio previews one action while preserving the rest of the combo",
       mobile: false,
     });
     assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
-    assert.equal(await evaluate('byId("export").checkVisibility()'), true);
+    assert.equal(await evaluate('byId("workspace-looks").checkVisibility()'), true);
     if (process.env.NIRIFX_SIMPLE_STUDIO_SCREENSHOT) {
       const narrow = await browser.rpc("Page.captureScreenshot", { format: "png" });
       writeFileSync(
@@ -812,7 +1061,7 @@ test("library combines supported actions, preserves edits and saves offline with
     await evaluate(
       'byId("library-collection").value="customs";byId("library-collection").dispatchEvent(new Event("change"));document.querySelector("[data-style=custom-night-motion]").click();byId("store-profile").click()',
     );
-    assert.equal(await evaluate('byId("profile-confirm").textContent'), "Replace saved profile");
+    assert.equal(await evaluate('byId("profile-confirm").textContent'), "Replace saved look");
     assert.match(await evaluate('byId("library-warning").textContent'), /could not be read/);
     const changed = await evaluate(
       'let shelf=JSON.parse(localStorage.getItem("nirifx-my-profiles"));shelf["custom-night-motion"].actions.close=shelf["custom-night-motion"].actions.open;localStorage.setItem("nirifx-my-profiles",JSON.stringify(shelf));shelf',
@@ -1221,7 +1470,7 @@ finally:
     await click("review-selection");
     await settle();
     assert.equal(await evaluate("byId('apply-review').hidden"), false);
-    assert.equal(await evaluate("byId('apply-selection').textContent"), "Select for next login");
+    assert.equal(await evaluate("byId('apply-selection').textContent"), "Apply look");
     assert.deepEqual(files(fixture.root), beforeReview);
     if (process.env.NIRIFX_NATIVE_STUDIO_SCREENSHOT) {
       const layout = await browser.rpc("Page.getLayoutMetrics");
@@ -1239,7 +1488,7 @@ finally:
       writeFileSync(process.env.NIRIFX_NATIVE_STUDIO_SCREENSHOT, Buffer.from(shot.data, "base64"));
     }
     await click("cancel-review");
-    assert.equal(await evaluate("byId('apply-review').hidden"), true);
+    assert.equal(await evaluate("byId('apply-selection').disabled"), true);
     assert.deepEqual(files(fixture.root), beforeReview);
     await click("review-selection");
     await settle();
@@ -1284,7 +1533,7 @@ finally:
     await click("apply-selection");
     await settle();
     assert.match(await evaluate("byId('error').textContent"), /plan changed/i);
-    assert.equal(await evaluate("byId('apply-review').hidden"), true);
+    assert.equal(await evaluate("byId('apply-selection').disabled"), true);
     assert.deepEqual(files(fixture.root), stale);
     // Reviewed rollback can explicitly return to stock/no-selection.
     writeFileSync(
@@ -1325,11 +1574,8 @@ finally:
       await browser.callFunction("function(status){window.liveResult=status}", [status]);
       await click("review-selection");
       await settle();
-      assert.equal(await evaluate("byId('apply-selection').textContent"), "Apply to desktop");
-      assert.equal(
-        await evaluate("byId('review-selection').textContent"),
-        status === "applied" ? "Review & apply" : "Review next login",
-      );
+      assert.equal(await evaluate("byId('apply-selection').textContent"), "Apply look");
+      assert.equal(await evaluate("byId('review-selection').textContent"), "Check again");
       await click("apply-selection");
       await settle();
       const message = await evaluate("byId('status').textContent");

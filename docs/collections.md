@@ -9,13 +9,13 @@ belong to more than one collection. The full catalog remains available.
 | `action-sets` | Coordinated effects with separately enabled resize/movement companions | Fragments Motion |
 | `desktop` | Window effects with workspace, camera and overview timing | Balanced Motion |
 | `movement` | Timed rearrangement, from trailing pieces to whole-window deformation | Fragment Wake or Spring Rebound |
-| `everyday` | Compact movement and readable arrivals | Balanced or Soft Landing |
-| `bursts` | Explosions, inward collapse and gravity | Explosion or Burst and Drift |
-| `shapes` | Geometric pieces and joined layouts | Triangle Shatter or Geometric Flow |
-| `ribbons` | Slices, folds, hinges and waves | Alternating Blinds or Ribbon Current |
-| `playful` | Wobble, bounce and elastic settling | Spring Wobble or Jelly |
-| `atmospheric` | Frost, wisps, ink and gentle distortion | Frost Vanish or Soft Landing |
-| `pixels` | Pixel wipes, chunky breakup and glitches | Pixel Wipe or Pixel Shuffle |
+| `everyday` | Compact movement and readable arrivals | Soft Landing, Snappy or Spotlight |
+| `bursts` | Explosions, inward collapse and gravity | Explosion, Event Horizon or Gravity Drop |
+| `shapes` | Geometric pieces and joined layouts | Geometric Flow, Honeycomb or Starfall |
+| `ribbons` | Slices, folds, hinges and waves | Ribbon Current, Sliding Halves or Window Blinds |
+| `playful` | Wobble, bounce and elastic settling | Spring Wobble or Jelly Twist |
+| `atmospheric` | Frost, wisps, ink and gentle distortion | Slow Burn, Ink Wash or Soft Landing |
+| `pixels` | Pixel wipes, chunky breakup and glitches | Pixel Shuffle, Tile Sweep or Lost Signal |
 
 ## Browse and choose
 

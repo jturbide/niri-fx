@@ -22,6 +22,20 @@ packages include Studio, CLI, presets and the complete compositor session. The
 Python wheel remains a tools installation. PyPI and Flatpak packages are not
 currently provided by this project.
 
+## 0.24.0 prerelease
+
+[NiriFX 0.24.0](https://github.com/jturbide/niri-fx/releases/tag/v0.24.0) opens Studio
+on complete looks: choose one, watch it, press **Apply look**, and undo it if you
+change your mind. Customizing and detailed settings stay one click away. Thirteen
+new looks bring the choice to 29, and all of them work in normal Niri.
+
+The new `niri-fx-lite` Arch package installs Studio, CLI and presets for normal Niri
+without building the NiriFX session. The session itself is unchanged from 0.23.0,
+including its [tested environments and known limits](validation.md#niri-2612-base):
+it has not been tested as a real login.
+
+Follow [the 0.24 upgrade steps](upgrading.md#from-0230-to-0240).
+
 ## 0.23.0 prerelease
 
 [NiriFX 0.23.0](https://github.com/jturbide/niri-fx/releases/tag/v0.23.0) builds the
@@ -345,13 +359,13 @@ signing and publishing a version.
 Maintainers can exercise a published release wheel and a candidate wheel with
 `scripts/test-upgrade.py`. Download the old wheel and its `SHA256SUMS` from
 [v0.20.0](https://github.com/jturbide/niri-fx/releases/tag/v0.20.0), build the
-0.23.0 candidate wheel, then run from the checkout:
+0.24.0 candidate wheel, then run from the checkout:
 
 ```sh
 python3 scripts/test-upgrade.py \
   --from-wheel artifacts/upgrade-v020/niri_fx-0.20.0-py3-none-any.whl \
   --checksums artifacts/upgrade-v020/SHA256SUMS \
-  --to-wheel dist/niri_fx-0.23.0-py3-none-any.whl \
+  --to-wheel dist/niri_fx-0.24.0-py3-none-any.whl \
   --browser
 ```
 

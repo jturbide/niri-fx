@@ -36,7 +36,7 @@ test("complete combo playback preserves settings and renders selected action loo
       await evaluate(
         '[...document.querySelectorAll("#library-results [data-style]")].slice(0,5).map(node=>node.dataset.style)',
       ),
-      ["fragment-flow", "soft-landing", "ribbon-current", "playful-motion", "geometric-flow"],
+      ["fragment-flow", "soft-landing", "slow-burn", "ribbon-current", "snappy"],
     );
     await evaluate('document.querySelector("[data-style=fragment-flow]").click()');
     assert.equal(
@@ -553,7 +553,7 @@ test("pointer Apply consent is offered only for a verified standalone session", 
         'byId("combo-pointer").value="disabled";byId("combo-pointer").dispatchEvent(new Event("change"))',
       );
       assert.equal(await evaluate('byId("activate-pointer").checked'), false);
-      assert.equal(await evaluate('byId("apply-review").hidden'), true);
+      assert.equal(await evaluate('byId("apply-selection").disabled'), true);
     }
   } finally {
     await browser.close();

@@ -286,6 +286,7 @@ class StudioInstallationTests(unittest.TestCase):
             patch(
                 "niri_fx.native_session.default_root", side_effect=AssertionError("root recaptured")
             ),
+            patch("niri_fx.studio.movement_capability", return_value={"activation_ready": False}),
             patch("niri_fx.studio.pointer_capability", return_value={"status": "unknown"}),
         ):
             with urlopen(

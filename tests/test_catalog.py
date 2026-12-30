@@ -59,7 +59,10 @@ class CuratedProfileTests(unittest.TestCase):
             self.assertEqual(main(["list", "--collection", "shapes"]), 0)
         exported = json.loads(output.getvalue())
         self.assertEqual(parse_document(exported["geometric-flow"])[2], PROFILES["geometric-flow"])
-        self.assertEqual(catalog(collection="shapes", profiles=True), ["geometric-flow"])
+        self.assertEqual(
+            catalog(collection="shapes", profiles=True),
+            ["geometric-flow", "honeycomb", "tile-sweep", "starfall"],
+        )
         self.assertEqual(
             catalog("hexagon burst", collection="shapes", family="hexagons"), ["hexagon-burst"]
         )
@@ -128,8 +131,13 @@ class CuratedProfileTests(unittest.TestCase):
             (
                 "fragment-flow",
                 "soft-landing",
+                "slow-burn",
                 "ribbon-current",
+                "snappy",
+                "event-horizon",
                 "playful-motion",
+                "honeycomb",
+                "spotlight",
                 "geometric-flow",
             ),
         )
@@ -148,7 +156,8 @@ class CuratedProfileTests(unittest.TestCase):
                 self.assertNotIn("window-resize", render_kdl(profile))
 
     def test_combo_refinements_are_bounded_and_apply_to_supported_action_fields(self):
-        self.assertEqual(set(PROFILE_TUNING), set(RECOMMENDED_PROFILES))
+        self.assertLessEqual(set(RECOMMENDED_PROFILES), set(PROFILE_TUNING))
+        self.assertLessEqual(set(PROFILE_TUNING), set(PROFILES))
         for name, tuning in PROFILE_TUNING.items():
             self.assertEqual(set(tuning), {"open", "close"})
             for index, action in enumerate(("open", "close")):
@@ -168,6 +177,9 @@ class CuratedProfileTests(unittest.TestCase):
                             not specification["families"]
                             or effect.family in specification["families"]
                         )
+                        if specification["choices"]:
+                            self.assertIn(value, specification["choices"])
+                            continue
                         low, high = specification["limits"]
                         self.assertLessEqual(low, value)
                         self.assertLessEqual(value, high)
@@ -197,7 +209,7 @@ class CuratedProfileTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(PRESETS), 80)
-        self.assertEqual(len(PROFILES), 16)
+        self.assertEqual(len(PROFILES), 29)
         for name, (opening, closing, _) in PROFILE_RECIPES.items():
             if name in PROFILE_TUNING:
                 continue

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from niri_fx.effects import PRESETS
+from niri_fx.catalog import FIRST_LOOK, PROFILES, title
 from niri_fx.preview import preview_document
 
 
@@ -28,7 +28,9 @@ def build(output):
     for source in (ROOT / "docs/gifs").glob("*.gif"):
         shutil.copy2(source, output / "gifs" / source.name)
     (output / "studio").mkdir()
-    (output / "studio/index.html").write_text(preview_document(PRESETS["balanced"], hosted=True))
+    (output / "studio/index.html").write_text(
+        preview_document(PROFILES[FIRST_LOOK], title(FIRST_LOOK), hosted=True)
+    )
     (output / "index.html").write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=gallery/"><title>NiriFX</title><a href="gallery/">Open the gallery</a></html>\n'
     )

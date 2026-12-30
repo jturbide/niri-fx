@@ -1,6 +1,7 @@
 # Validation and known limits
 
-Evidence updated on **2026-10-07**, including Arch package acceptance, native
+Evidence updated on **2026-12-30**, including the redesigned Studio workflow,
+Arch package acceptance, native
 output tracing, portable fragment recipes, installed upgrade/Restore checks,
 native candidate isolation, resize continuation and device-owned pointer cleanup. These checks
 establish behavior on the tested setups; they do not certify every GPU or desktop.
@@ -14,6 +15,33 @@ test terminal. Use `NIRIFX_MOVEMENT_MANIFEST`, `NIRIFX_POINTER_MANIFEST` or
 `NIRIFX_FRAGMENT_MANIFEST` for the corresponding experiment, and
 `NIRIFX_BASELINE_MANIFEST` for unmodified comparisons. Historical baseline
 manifests remain explicit inputs to comparison recorders.
+
+## Studio looks workflow
+
+Chromium checks exercise the redesigned complete-look gallery, optional
+customization, saved looks and Desktop settings. Selecting a card changes only
+the draft; automatic reviews remain read-only. Delayed responses arrive out of
+order in a synthetic endpoint test: only the newest matching document and plan
+fingerprint can authorize Apply. A failed initial Library listing leaves Apply
+disabled and can recover through **Check again**, including after choosing a
+different draft. Keyboard navigation returns focus to visible content after
+leaving Desktop settings. Preserved drafts across views, a 390-pixel layout and
+reduced-motion selection are covered.
+
+The clean-account first-use harness applies a recommended look directly after
+its inline review, without saving or opening customization first. It then checks
+exact Undo, independent action modes, saving, draft-change invalidation, reopening
+and exact Restore through the real HTTP backend and temporary Niri configuration.
+Stock Niri validates the resulting files. Session setup and managed/shared
+configuration tests retain explicit reviews, stale-plan refusal and unchanged
+unsaved drafts. These checks use owned files and synthetic session capabilities;
+they do not activate effects on the login desktop or validate compositor output.
+
+The thirteen looks added in 0.24 were also opened and closed at their own timing
+in nested stock Niri 26.04 on an isolated headless output. Every window arrived
+intact and left an empty output, intermediate frames were inspected, and the
+compositor reported no shader errors. This does not measure frame rates or test
+a real login.
 
 The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
 
@@ -43,7 +71,7 @@ Niri 26.04.
 
 ## Arch packages
 
-Development Studio's package setup uses the installed system tools even when
+Package setup in Studio uses the installed system tools even when
 Studio itself is running from an older retained copy. Isolated subprocess tests
 exercise that boundary with a different tools version and temporary storage.
 They check first setup, preserved updates, stale/cancelled reviews, changed
@@ -719,7 +747,7 @@ drift and an EGL fallback reported by both. That comparison does not establish
 new nested capture acceptance; the revised build still needs a run on a working
 native renderer and the physical desktop checklist.
 
-Development Studio also has an interactive fragment preview. Its Node tests
+Studio also has an interactive fragment preview. Its Node tests
 compare browser cell state, mesh vertices and bounds against extracted native
 Rust traces for the three presets and custom rotation/extreme controls. Browser
 checks exercise press, pause, reversal, release, regrab, exact rested pixels,
@@ -952,7 +980,7 @@ to 441 for staged release; particle count alone does not predict cost.
 ## Documentation recordings
 
 The [click-to-play gallery](https://jturbide.github.io/niri-fx/gallery/) contains
-**233 GIFs**, including all **80 presets**, resize profiles and comparisons, custom
+**246 GIFs**, including all **80 presets**, resize profiles and comparisons, custom
 recipes, labelled Canvas concepts, native swaps and workflow/compositor scenarios.
 Fragments appear first. Static posters load initially, and only one
 animation plays after an explicit click.
@@ -1101,7 +1129,7 @@ by the harness; the installed compositor and active desktop effect are preserved
 - 147 Python tests cover portable spring validation, unchanged ordinary timing,
   registry spring triples, separate window/desktop picker review, strict runtime capability parsing, refused activation
   and Apply rechecks, alongside existing snapshot/Restore protections.
-- The catalog contains 80 presets and 16 profiles with shader previews and portable settings.
+- The catalog contains 80 presets and 29 profiles with shader previews and portable settings.
   The three desktop packs additionally have stock workspace/camera/overview
   recordings. Canvas previews show their window effects only.
 - Mixed-shape checks cover every primary/secondary pair in documents, mixture

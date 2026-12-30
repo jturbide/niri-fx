@@ -304,6 +304,13 @@ for (const condition of ["missing", "damaged"])
     for (const id of ["review-selection", "restore-selection"])
       assert.equal(await browser.evaluate(`byId('${id}').disabled`), true);
     assert.equal(await browser.evaluate("byId('export').disabled"), false);
+    // Recovery controls live in Desktop settings, so the first screen points there.
+    assert.equal(await text("session-attention-text"), await text("session-setup-title"));
+    assert.equal(await browser.evaluate("byId('session-attention').checkVisibility()"), true);
+    assert.equal(await browser.evaluate("byId('session-review').checkVisibility()"), false);
+    await browser.evaluate("byId('session-attention-open').click()");
+    assert.equal(await browser.evaluate("byId('session-review').checkVisibility()"), true);
+    assert.equal(await browser.evaluate("byId('session-attention').checkVisibility()"), false);
     assert.equal(view.requests.length, 0, "Opening Studio must not start recovery");
     if (process.env.NIRIFX_SESSION_SCREENSHOTS) {
       mkdirSync(process.env.NIRIFX_SESSION_SCREENSHOTS, { recursive: true });
@@ -347,6 +354,7 @@ test("missing packages show installation guidance while hosted Studio has no ses
     await missing.browser.evaluate("byId('session-setup-title').textContent"),
     "Want move, swap and drag effects?",
   );
+  assert.equal(await missing.browser.evaluate("byId('session-attention').hidden"), true);
   const hosted = await fixture(t, { hosted: true });
   assert.equal(await hosted.browser.evaluate("byId('session-setup').hidden"), true);
   assert.equal(hosted.requests.length, 0);

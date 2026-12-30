@@ -11,7 +11,7 @@
 **Explode windows into fragments. Slide them into ribbons. Make them wobble.**
 
 NiriFX brings customizable animations to the **niri Wayland compositor**.
-Pick a finished style from **80 presets**, **9 effect families** and **16 ready-made profiles**. For further
+Pick a finished style from **80 presets**, **9 effect families** and **29 ready-made profiles**. For further
 customization, tune it in Studio, online or on your desktop. Use different effects for opening and closing, from a quiet ripple
 to a full window explosion.
 
@@ -44,25 +44,25 @@ you do not need to choose individual patches.
 Stock Niri remains available, and NiriFX does not patch your shell's source files.
 
 This README describes `main`, which can include features newer than the latest
-release. [Download v0.23.0](https://github.com/jturbide/niri-fx/releases/tag/v0.23.0)
+release. [Download v0.24.0](https://github.com/jturbide/niri-fx/releases/tag/v0.24.0)
 for the versioned package, or read [choosing a version](docs/releases.md).
 NiriFX is in 0.x development. See the [path to 1.0](docs/stability.md) for planned
 stability guarantees and acceptance criteria.
 
-**New in 0.23:** try continuous fragment dragging directly in Studio,
-with native-checked motion for Gentle, Tear and Cascade. Local Studio also offers
-reviewed setup and updates from an installed complete package.
-[What's changed](CHANGELOG.md#0230---2026-12-30) ·
+**New in 0.24:** Studio opens on complete looks. Pick one, press **Apply look**,
+and use **Undo last apply** to go back. **Customize** and **My looks** are there
+when you want them. Thirteen new looks bring the choice to 29, and
+[`niri-fx-lite`](docs/arch-linux.md) is a quick install for normal Niri.
+[What's changed](CHANGELOG.md#0240---2026-12-30) ·
 [Upgrade a released installation](docs/upgrading.md).
 
 ## Quick start
 
 **Try without installing:** choose from [nine starter looks](https://jturbide.github.io/niri-fx/gallery/?collection=starter), open [Web Studio](https://jturbide.github.io/niri-fx/studio/),
 or choose **Try in Studio** from the [gallery](https://jturbide.github.io/niri-fx/gallery/).
-Choose a ready-made combo in **Library**, share one style across selected actions or mix
-opening and closing styles. Click **Preview combo** to watch the whole sequence.
-Choose **Preserve / NiriFX Style / Off** independently for each action.
-Preserve uses your underlying Niri or shell configuration, including customizations. Save a named profile, share its
+Pick a complete look and press **Replay look** to watch it open and close.
+**Customize** lets you change one action at a time, keep your own Niri or shell
+setting for it, or turn it off. Save your version to **My looks**, share its
 settings or download JSON. Previewing does not change your desktop.
 [Bring a downloaded style to Niri](docs/web-studio.md).
 
@@ -81,9 +81,9 @@ cd niri-fx
 python3 -m niri_fx studio
 ```
 
-Choose a recommended combo, set each action to **Preserve / NiriFX Style / Off**,
-then choose **Review & apply**. Review the proposed changes before clicking
-**Apply these changes**. **Restore previous** returns to your previous settings.
+Choose a recommended look and read its inline change summary. **Apply look** applies that reviewed choice; **Undo last apply**
+returns to your previous settings. Open **Customize** only when you want to mix
+or tune actions. Saving a profile is optional.
 Use the same [Library workflow](docs/library.md) with plain Niri or a supported
 shell; [setup guides](docs/getting-started.md) explain each connection.
 If several shells coexist, choose the target explicitly as shown in those guides.
@@ -93,8 +93,9 @@ the same effect choices; stock Niri uses its supported actions.
 
 For the full NiriFX session, follow [session setup](docs/native-session.md), then
 open `python3 -m niri_fx studio --target native`. Choose presets for each action
-and review **Apply to desktop** when the running build matches, or **Select for next login**.
-Shared setups use **Apply shared settings** to update the files both sessions follow.
+and read the Apply summary: a matching running build can update now, while other
+selections take effect at the next login. Shared setups update the files both
+sessions follow.
 Updated NiriFX builds let you choose different Move and Swap styles. Swap targets
 explicit left/right window swaps; dragging and column reordering use Move.
 The [build and acceptance matrix](docs/native-compatibility.md) explains what is
@@ -157,7 +158,7 @@ These clips use Studio's real shaders with synthetic window content.
 ### Continuous fragment dragging
 
 Choose **Gentle**, **Tear** or **Cascade** for Move, then grab the sample window
-in development Studio. Hold, pause, reverse direction and release: nearby pieces
+in Studio. Hold, pause, reverse direction and release: nearby pieces
 follow first while distant pieces wait, catch up and reconstruct.
 
 | Gentle | Tear | Cascade |
@@ -240,11 +241,15 @@ camera and overview springs.
 
 Choose a coordinated opening and closing look by name; detailed tuning is optional.
 
+| Slow Burn | Honeycomb | Event Horizon |
+| --- | --- | --- |
+| ![Glowing edges burn the window in and out](docs/gifs/profile-slow-burn.gif) | ![Hexagon cells lock together, then fold inward](docs/gifs/profile-honeycomb.gif) | ![A window unwinds from a swirl and is pulled back into it](docs/gifs/profile-event-horizon.gif) |
+
 | Geometric Flow | Ribbon Current | Soft Landing |
 | --- | --- | --- |
 | ![Triangles assemble and hexagons drift away](docs/gifs/profile-geometric-flow.gif) | ![Waving ribbons arrive and alternating strips leave](docs/gifs/profile-ribbon-current.gif) | ![A gentle elastic arrival and a frosted exit](docs/gifs/profile-soft-landing.gif) |
 
-[Browse all sixteen profiles](docs/profiles.md) · [Choose by collection](docs/collections.md)
+[Browse all 29 profiles](docs/profiles.md) · [Choose by collection](docs/collections.md)
 
 ### Slices, springs and hexagons
 
@@ -310,10 +315,10 @@ origin in Studio. Available since v0.11.0.
 ## Pick an opening and closing pair
 
 Choose a finished combination with no JSON editing. In the terminal guide, type
-`profiles`; in Studio, start with **Library** and **Preview combo**. The desktop pickers
+`profiles`; in Studio, start with **Looks** and **Replay look**. The desktop pickers
 include the same collection. Existing resize settings are preserved.
 
-The five recommended combos balance arrival and departure timing. Resize and
+The recommended looks balance arrival and departure timing. Resize and
 movement stay off until selected. These clips show the complete shader cycle with
 synthetic window content.
 
@@ -328,7 +333,7 @@ python3 -m niri_fx list --profiles --text
 python3 -m niri_fx studio --profile fragment-flow
 ```
 
-[All 16 profiles, commands and downloads](docs/profiles.md) ·
+[All 29 profiles, commands and downloads](docs/profiles.md) ·
 [Ghost and Shockwave](docs/gifs/profile-ghost-and-shockwave.gif)
 
 ## Resize
@@ -458,10 +463,10 @@ ready-made profiles.
 
 ## Make it yours
 
-Open `niri-fx studio`, choose **Open**, **Close**, **Resize**, **Move** or **Swap**,
-and click a style to see it play. Mix different styles or choose a complete look
-from **Combos**. Review and apply directly from Studio. In a matching NiriFX
-session, effects update immediately; **Customize your combo** and the editor hold detailed tuning.
+Studio starts with complete **Looks**. Click a card to preview it,
+then use **Apply look** after its inline review is ready. In a matching NiriFX
+session, effects update immediately. **Customize** opens individual **Open**,
+**Close**, **Resize**, **Move** and **Swap** choices and detailed tuning.
 
 ![Choose effects and build a combo](docs/gifs/workflow-library.gif)
 
@@ -472,16 +477,16 @@ Keep your existing opening, choose a closing style and turn resize off:
 Preserve restores the underlying configuration for that action. It can include
 custom Niri or shell settings. [Action choices and examples](docs/profiles.md).
 
-The installed app provides reviewed **Apply** and **Restore previous** through
+The local app provides reviewed **Apply look** and **Undo last apply** through
 standalone, iNiR/iRiS or connected Noctalia configuration. The same library works
 in [Web Studio](https://jturbide.github.io/niri-fx/studio/) for previews and JSON/config
 downloads. [Library and shell setup](docs/library.md).
-My profiles keeps saved combos together, with copy, rename and remove controls.
+**My looks** keeps saved combos together, with copy, rename and remove controls.
 Saving over a name asks you to replace that Library copy; active effects change
-only through Review & apply.
+only through Apply.
 
 Studio offers a **Basic / Advanced** control view, search and favorites, independent
-action profiles, Undo/Redo and pinned A/B comparisons. **Preview combo** plays
+action profiles, Undo/Redo and pinned A/B comparisons. **Replay look** plays
 opening, a pause, selected resize/movement loops, optional pointer drag and release,
 then closing using each action's
 style and timing. Pause or scrub individual action previews;

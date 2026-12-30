@@ -5,10 +5,10 @@ resize and experimental movement unset, preserving the user's existing behavior.
 Choose one by name with `--profile`, import its JSON in Studio, or preview it using the commands below. Previewing
 and exporting do not activate animations.
 
-The first five entries are Library's recommended complete combos. They refine
+The recommended looks and those added in 0.24 refine
 the named source styles for coordinated timing, travel and settling. Their JSON
 contains the built-in profiles' resolved parameters; the individual presets keep their own
-settings. Use **Preview combo** in Library to try the opening and closing sequence
+settings. Use **Replay look** in Studio to try the opening and closing sequence
 before exporting or applying.
 
 | Profile | Opening | Closing | Showcase |
@@ -18,6 +18,19 @@ before exporting or applying.
 | [Ribbon Current](ribbon-current.json) | Ribbon Wave | Ribbon Transfer | [GIF](../../docs/gifs/profile-ribbon-current.gif) |
 | [Playful Motion](playful-motion.json) | Spring Wobble | Bubble Burst | [GIF](../../docs/gifs/profile-playful-motion.gif) |
 | [Geometric Flow](geometric-flow.json) | Triangle Shatter | Hex Swarm | [GIF](../../docs/gifs/profile-geometric-flow.gif) |
+| [Snappy](snappy.json) | Momentum Glide | Momentum Glide | [GIF](../../docs/gifs/profile-snappy.gif) |
+| [Spotlight](spotlight.json) | Iris Bloom | Iris Bloom | [GIF](../../docs/gifs/profile-spotlight.gif) |
+| [Event Horizon](event-horizon.json) | Vortex Fold | Black Hole | [GIF](../../docs/gifs/profile-event-horizon.gif) |
+| [Sliding Halves](sliding-halves.json) | Split Curtain | Split Curtain | [GIF](../../docs/gifs/profile-sliding-halves.gif) |
+| [Window Blinds](window-blinds.json) | Venetian Shutter | Venetian Shutter | [GIF](../../docs/gifs/profile-window-blinds.gif) |
+| [Lost Signal](lost-signal.json) | Signal Glitch | Chromatic Glitch | [GIF](../../docs/gifs/profile-lost-signal.gif) |
+| [Ink Wash](ink-wash.json) | Ink Spread | Ink Spread | [GIF](../../docs/gifs/profile-ink-wash.gif) |
+| [Slow Burn](slow-burn.json) | Ember Erosion | Ember Erosion | [GIF](../../docs/gifs/profile-slow-burn.gif) |
+| [Honeycomb](honeycomb.json) | Hexagon Burst | Hive Collapse | [GIF](../../docs/gifs/profile-honeycomb.gif) |
+| [Gravity Drop](gravity-drop.json) | Earth | Earth | [GIF](../../docs/gifs/profile-gravity-drop.gif) |
+| [Tile Sweep](tile-sweep.json) | Directional Wave | Directional Wave | [GIF](../../docs/gifs/profile-tile-sweep.gif) |
+| [Starfall](starfall.json) | Mixed Confetti | Mixed Confetti | [GIF](../../docs/gifs/profile-starfall.gif) |
+| [Jelly Twist](jelly-twist.json) | Jelly | Twist Snap | [GIF](../../docs/gifs/profile-jelly-twist.gif) |
 | [Burst and Drift](burst-and-drift.json) | Explosion | Dust Drift | [GIF](../../docs/gifs/profile-burst-and-drift.gif) |
 | [Frost and Fragments](frost-and-fragments.json) | Frost Vanish | Pixel Dust | [GIF](../../docs/gifs/profile-frost-and-fragments.gif) |
 | [Spring and Ember](spring-and-ember.json) | Spring Wobble | Ember Erosion | [GIF](../../docs/gifs/profile-spring-and-ember.gif) |
@@ -29,6 +42,19 @@ Run from the checkout:
 
 ```sh
 python3 -m niri_fx preview --profile fragment-flow --output /tmp/fragment-flow.html
+python3 -m niri_fx preview --profile snappy --output /tmp/snappy.html
+python3 -m niri_fx preview --profile spotlight --output /tmp/spotlight.html
+python3 -m niri_fx preview --profile event-horizon --output /tmp/event-horizon.html
+python3 -m niri_fx preview --profile sliding-halves --output /tmp/sliding-halves.html
+python3 -m niri_fx preview --profile window-blinds --output /tmp/window-blinds.html
+python3 -m niri_fx preview --profile lost-signal --output /tmp/lost-signal.html
+python3 -m niri_fx preview --profile ink-wash --output /tmp/ink-wash.html
+python3 -m niri_fx preview --profile slow-burn --output /tmp/slow-burn.html
+python3 -m niri_fx preview --profile honeycomb --output /tmp/honeycomb.html
+python3 -m niri_fx preview --profile gravity-drop --output /tmp/gravity-drop.html
+python3 -m niri_fx preview --profile tile-sweep --output /tmp/tile-sweep.html
+python3 -m niri_fx preview --profile starfall --output /tmp/starfall.html
+python3 -m niri_fx preview --profile jelly-twist --output /tmp/jelly-twist.html
 python3 -m niri_fx preview --profile pixel-shuffle --output /tmp/pixel-shuffle.html
 python3 -m niri_fx preview --profile ribbon-exit --output /tmp/ribbon-exit.html
 python3 -m niri_fx preview --custom examples/profiles/burst-and-drift.json --output /tmp/burst-and-drift.html
@@ -44,7 +70,7 @@ python3 -m niri_fx render --custom examples/profiles/burst-and-drift.json > /tmp
 niri validate -c /tmp/burst-and-drift.kdl
 ```
 
-To make a new combination, use Library's combo builder, Studio's **Independent action effects** or
+To make a new combination, use Studio's **Customize**, **Independent action effects** or
 `python3 -m niri_fx profile --help`. See the [profile guide](../../docs/profiles.md)
 for editing, saving and resize selection; follow [setup and restore](../../docs/setup.md)
 when ready to apply a profile.
@@ -73,8 +99,8 @@ python3 -m niri_fx render --custom examples/profiles/continuous-gentle.json > /t
 niri validate -c /tmp/continuous-gentle-stock.kdl
 ```
 
-Released 0.21–0.22 browser previews show the timed movement material. Development
-Studio adds **Try fragment dragging** and a repeatable **Play drag demo**, using
+Released 0.21–0.22 browser previews show the timed movement material. Later
+versions add **Try fragment dragging** and a repeatable **Play drag demo**, using
 native response math with synthetic content.
 [Gentle preview](../../docs/gifs/fragment-preview-gentle.gif) ·
 [Tear preview](../../docs/gifs/fragment-preview-tear.gif) ·

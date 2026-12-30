@@ -230,17 +230,47 @@ animations {
       ? `Active: ${shellBaseline.presets.find((preset) => preset.id === "snappy").name}`
       : "Active: Current Niri settings",
   );
-  await browser.evaluate(
-    "document.querySelector('[data-library-action=combo]').click();document.querySelector('[data-style=fragment-flow]').click()",
+  assert.equal(
+    await browser.evaluate("byId('workspace-looks').getAttribute('aria-pressed')"),
+    "true",
   );
+  assert.equal(await browser.evaluate("byId('desktop-panel').checkVisibility()"), false);
+  assert.equal(await browser.evaluate("byId('customization-panel').checkVisibility()"), false);
+  await browser.evaluate("document.querySelector('[data-style=fragment-flow]').click()");
   const combo = await browser.evaluate("effectDocument()");
   assert.equal(combo.name, "Fragment Flow");
   assert.equal(combo.schema, 2);
   assert.equal(combo.actions.resize, null);
   assert.equal(combo.actions.movement, null);
   assert.equal(combo.pointer ?? null, null);
-  await click("preview-combo");
+  await click("replay-look");
   await browser.evaluate("niriFxComboPreview.seek(niriFxComboPreview.currentPlan.totalMs)");
+
+  // A complete look can be applied directly after its read-only inline review;
+  // saving and opening customization are optional, not setup prerequisites.
+  await waitFor("!byId('apply-selection').disabled");
+  assert.equal(await browser.evaluate("byId('apply-selection').checkVisibility()"), true);
+  assert.equal(await browser.evaluate("byId('review-selection').checkVisibility()"), false);
+  assert.match(await browser.evaluate("byId('review-summary').textContent"), /Fragment Flow/);
+  assert.deepEqual(
+    files(appEnv.XDG_CONFIG_HOME),
+    baseline,
+    "Selection or review modified the config",
+  );
+  await click("apply-selection");
+  await waitFor("!byId('restore-selection').disabled");
+  await click("restore-selection");
+  await waitFor(
+    "byId('restore-selection').disabled && byId('status').textContent === 'Restored previous settings.'",
+  );
+  assert.deepEqual(
+    files(appEnv.XDG_CONFIG_HOME),
+    baseline,
+    "Undo look did not recover the original config",
+  );
+
+  await click("workspace-customize");
+  await browser.evaluate("byId('combo-options').open=true");
 
   // Modes are independent, and returning to Style recovers the chosen effect.
   for (const action of ["open", "close", "resize", "movement", "pointer"]) {
@@ -283,15 +313,14 @@ animations {
   assert.equal(document.actions.resize, "off");
   assert.equal(document.actions.close.family, "dissolve");
   assert.deepEqual(files(appEnv.XDG_CONFIG_HOME), baseline, "Preview or Save modified the config");
-  await click("review-selection");
   await waitFor("!byId('apply-review').hidden && !byId('apply-selection').disabled");
   assert.deepEqual(files(appEnv.XDG_CONFIG_HOME), baseline, "Review modified the config");
   assert.equal(await browser.evaluate("byId('review-files').children.length"), 2);
   assert.match(await browser.evaluate("byId('review-summary').textContent"), /First Combo/);
-  await click("cancel-review");
-  assert.equal(await browser.evaluate("byId('apply-review').hidden"), true);
+  await choose("combo-name", "Reconsidered draft");
+  assert.equal(await browser.evaluate("byId('apply-selection').disabled"), true);
   assert.deepEqual(files(appEnv.XDG_CONFIG_HOME), baseline);
-  await click("review-selection");
+  await choose("combo-name", "First Combo");
   await waitFor("!byId('apply-review').hidden && !byId('apply-selection').disabled");
   await click("apply-selection");
   await waitFor(
@@ -328,7 +357,7 @@ animations {
   await browser.navigate(url);
   await ready();
   assert.equal(await browser.evaluate("byId('active-look').textContent"), activeLabel);
-  await choose("library-collection", "customs");
+  await click("workspace-saved");
   await browser.evaluate("document.querySelector('[data-style=custom-first-combo]').click()");
   assert.deepEqual(await browser.evaluate("effectDocument()"), document);
   await click("restore-selection");
@@ -368,7 +397,7 @@ animations {
   assert.equal(await browser.evaluate("byId('error').textContent"), "");
   assert.deepEqual(files(appEnv.XDG_CONFIG_HOME), baseline);
   console.log(
-    `PASS clean-account ${wheel ? "installed wheel" : "source"} ${version} ${target}: recommended combo, all five independent mode controls, saved profile, cancel/review/apply, restart and exact Restore, auto iNiR routing and explicit standalone; stock Niri validates. ${inirRoot ? "Real installed iNiR serializer and active recognition verified. " : ""}No desktop session connected.`,
+    `PASS clean-account ${wheel ? "installed wheel" : "source"} ${version} ${target}: recommended look, automatic review and direct Apply, optional customization, all five independent mode controls, saved profile, draft-change invalidation, restart and exact Restore, auto iNiR routing and explicit standalone; stock Niri validates. ${inirRoot ? "Real installed iNiR serializer and active recognition verified. " : ""}No desktop session connected.`,
   );
 } finally {
   if (browser) await browser.close();

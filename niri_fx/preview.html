@@ -5,578 +5,685 @@
   <title>NiriFX Studio</title>
   <link rel="icon" href="data:image/svg+xml;base64,@APP_ICON@" />
   <!--@STUDIO_CSS@-->
-  <header>
-    <h1>
-      <img class="brand-mark" src="data:image/svg+xml;base64,@APP_ICON@" alt="" /> NiriFX Studio
-    </h1>
-    <span id="studio-kind" class="badge">LOCAL STUDIO</span>
-  </header>
-  <p class="intro">Choose a style for each action and see how your combo feels.</p>
-  <section id="installation-notice" class="installation-notice" hidden>
-    <div id="installation-announcement" role="status" aria-live="polite" aria-atomic="true">
-      <strong id="installation-notice-title"></strong>
-      <p id="installation-notice-message"></p>
-    </div>
-    <button id="retry-installation" class="button-quiet" type="button" hidden>Check again</button>
-    <a
-      id="installation-notice-guide"
-      href="https://github.com/jturbide/niri-fx/blob/main/docs/tool-updates.md"
-      target="_blank"
-      rel="noopener noreferrer"
-      hidden
-      >Review tool setup</a
-    >
-  </section>
-  <section
-    id="session-setup"
-    class="session-setup"
-    hidden
-    aria-label="Set up or update the NiriFX session"
-  >
-    <div class="session-setup-heading">
-      <strong id="session-setup-title">NiriFX session</strong>
-      <button id="session-refresh" class="button-quiet" type="button">Check status</button>
-    </div>
-    <p id="session-setup-detail"></p>
-    <details>
-      <summary>Installed, running and next login</summary>
-      <dl class="session-versions">
-        <div>
-          <dt>Installed package</dt>
-          <dd id="session-installed"></dd>
-        </div>
-        <div>
-          <dt>Running desktop</dt>
-          <dd id="session-running"></dd>
-        </div>
-        <div>
-          <dt>Next NiriFX login</dt>
-          <dd id="session-next-login"></dd>
-        </div>
-      </dl>
-    </details>
-    <p id="session-config" hidden></p>
-    <button id="session-review" class="button-primary" type="button" hidden>Review setup</button>
-    <a
-      id="session-install-guide"
-      href="https://github.com/jturbide/niri-fx/blob/main/docs/arch-linux.md"
-      target="_blank"
-      rel="noopener noreferrer"
-      hidden
-      >Install the complete NiriFX package</a
-    >
-    <section id="session-plan" hidden aria-label="Review session setup">
-      <h2 id="session-plan-title"></h2>
-      <p id="session-plan-summary"></p>
-      <details id="session-plan-details">
-        <summary>Changes and recovery details</summary>
-        <p id="session-plan-notes"></p>
-        <ul id="session-plan-files"></ul>
-      </details>
-      <div class="controls">
-        <button id="session-apply" class="button-primary" type="button">
-          Apply for next login
-        </button>
-        <button id="session-cancel" class="button-quiet" type="button">Cancel</button>
-      </div>
-    </section>
-    <p id="session-result" role="status" aria-live="polite"></p>
-    <p id="session-error" role="alert"></p>
-  </section>
-  <nav class="tabs" aria-label="Workspace">
-    <button id="show-library" aria-pressed="true">Choose effects</button>
-    <button id="show-editor" aria-pressed="false">Advanced editor</button>
-  </nav>
-  <nav id="library-actions" aria-label="Choose an action"></nav>
-  <section class="selection-bar" aria-label="Current combo and activation">
-    <div class="selection-summary">
-      <span class="eyebrow">Your combo</span>
-      <strong id="selection-name"></strong>
-      <small id="selection-actions"></small>
-      <small id="active-look"></small>
-    </div>
-    <div class="controls" id="activation-controls" hidden>
-      <label id="activate-movement-label" hidden
-        ><input id="activate-movement" type="checkbox" /> Apply movement</label
-      >
-      <label id="activate-pointer-label" hidden
-        ><input id="activate-pointer" type="checkbox" />
-        <span id="activate-pointer-text">Apply pointer wobble</span></label
-      >
-      <button class="button-primary" id="review-selection">Review &amp; apply</button>
-      <button class="button-secondary" id="restore-selection" disabled>Restore previous</button>
-    </div>
-    <button class="button-secondary" id="export">Download JSON</button>
-  </section>
-  <p id="status" role="status" aria-live="polite"></p>
-  <pre id="error" role="alert"></pre>
-  <section id="apply-review" hidden aria-label="Review changes">
-    <p id="review-summary"></p>
-    <details id="review-file-details" open>
-      <summary>Change details</summary>
-      <p id="review-notes" hidden></p>
-      <ul id="review-files"></ul>
-    </details>
-    <button class="button-primary" id="apply-selection">Apply these changes</button>
-    <button class="button-quiet" id="cancel-review">Cancel</button>
-  </section>
-  <div class="layout">
-    <main>
-      <section id="native-session" hidden aria-label="NiriFX session selection">
-        <strong>NiriFX session</strong>
-        <p id="native-session-help">
-          Choose your effects here, then review how they will be applied.
-        </p>
-        <small id="native-running"></small>
-        <section id="native-shared-settings" hidden aria-label="Shared desktop settings">
-          <strong id="native-config-mode"></strong>
-          <p id="native-shared-help"></p>
-          <small id="native-shared-source"></small>
-          <button class="button-secondary" id="native-share" disabled hidden>
-            Share normal Niri settings
-          </button>
-          <button class="button-quiet" id="native-recovery" disabled hidden>
-            Review frozen recovery
-          </button>
-        </section>
-        <details>
-          <summary>Session details and saved recipe</summary>
-          <button class="button-quiet" id="native-reopen" disabled>Reopen next-login recipe</button>
-          <small id="native-selected"></small>
-          <small id="native-rollback"></small>
-          <small id="native-reopen-note"></small>
-          <small id="native-base"></small>
-          <small id="native-bundles"></small>
-          <small id="native-running-detail"></small>
-        </details>
-      </section>
-      <div class="preview-heading">
-        <h2>Preview</h2>
-        <span>Try styles on a sample window</span>
-        <button
-          id="try-fragments"
-          class="button-secondary"
-          type="button"
-          aria-pressed="false"
-          hidden
-        >
-          Try fragment dragging
-        </button>
-      </div>
-      <nav id="preview-modes" class="tabs" aria-label="Preview mode">
-        <button data-mode="effect" aria-pressed="true">Open &amp; close</button
-        ><button data-mode="resize" aria-pressed="false">Resize</button
-        ><button data-mode="movement" aria-pressed="false">
-          Movement <small>shader preview</small></button
-        ><button data-mode="move" aria-pressed="false">Move <small>concept</small></button
-        ><button data-mode="swap" aria-pressed="false">Swap <small>concept</small></button>
+  <body>
+    <a class="skip-link" href="#library-heading">Skip to looks</a>
+    <header class="app-header">
+      <a class="app-brand" href="#library-heading" aria-label="NiriFX Studio">
+        <img class="brand-mark" src="data:image/svg+xml;base64,@APP_ICON@" alt="" />
+        <span>NiriFX <span class="brand-studio">Studio</span></span>
+      </a>
+      <nav class="workspace-nav" aria-label="Studio workspace">
+        <button id="workspace-looks" aria-pressed="true" type="button">Looks</button>
+        <button id="workspace-saved" aria-pressed="false" type="button">My looks</button>
       </nav>
-      <p id="concept-note" hidden>
-        Concept preview, not a simulation of the compositor renderer. Portable profiles retain your
-        action choices. Stock Niri config exports omit movement and pointer effects; use the NiriFX
-        session for those effects.
-      </p>
-      <canvas
-        id="motion-stage"
-        width="1000"
-        height="760"
-        aria-label="Window move and swap concept"
-        hidden
-      ></canvas>
-      <canvas
-        id="stage"
-        width="1000"
-        height="760"
-        aria-label="Interactive preview of NiriFX window effects"
-        tabindex="0"
-      ></canvas>
-      <section id="pointer-preview-tools" aria-label="Pointer wobble preview" hidden>
-        <p id="pointer-preview-status" role="status"></p>
-        <div class="controls">
-          <button class="button-secondary" id="pointer-demo" type="button">Play drag demo</button>
-          <button class="button-quiet" id="pointer-reset" type="button">Reset position</button>
-          <button class="button-quiet" id="pointer-stop" type="button">Return to effects</button>
-        </div>
-        <small
-          >Drag the sample window, or play the demo with your keyboard. Escape returns to effects.
-          This browser uses the native spring and shader math with synthetic content; it does not
-          verify your compositor.</small
-        >
-      </section>
-      <canvas
-        id="fragment-stage"
-        width="1000"
-        height="760"
-        tabindex="0"
-        aria-label="Interactive continuous fragment window"
-        hidden
-      ></canvas>
-      <section id="fragment-preview-tools" aria-label="Fragment dragging preview" hidden>
-        <p id="fragment-preview-status" role="status"></p>
-        <div class="controls">
-          <button id="fragment-demo" class="button-secondary" type="button">Play drag demo</button>
-          <button id="fragment-reset" class="button-quiet" type="button">Reset position</button>
-          <button id="fragment-stop" class="button-quiet" type="button">Return to effects</button>
-        </div>
-        <small
-          >Drag the sample window or press Enter to play the demo. Escape returns to effects. This
-          preview uses the native fragment response and square mesh with synthetic content; it does
-          not measure desktop performance.</small
-        >
-      </section>
-      <div class="controls playback-controls" id="effect-playback-controls">
-        <div class="button-group" role="group" aria-label="Playback">
-          <button class="button-secondary" id="preview-combo" type="button" aria-pressed="false">
-            Preview combo
-          </button>
-          <button class="button-secondary" id="open">Reconstruct</button
-          ><button class="button-secondary" id="close">Deconstruct</button
-          ><button class="button-quiet" id="pause">Pause</button>
-        </div>
-        <div class="button-group" role="group" aria-label="Edit history">
-          <button class="button-quiet" id="seed">New variation</button
-          ><button class="button-quiet" id="undo" disabled>Undo</button
-          ><button class="button-quiet" id="redo" disabled>Redo</button
-          ><button class="button-quiet" id="pin">Pin A</button
-          ><button class="button-quiet" id="compare" disabled aria-pressed="false">Show A</button>
-        </div>
-        <label id="resize-direction-label" hidden
-          >Direction
-          <select id="resize-direction">
-            <option value="grow">Grow</option>
-            <option value="shrink">Shrink</option>
-          </select>
-        </label>
-        <label class="timeline-control"
-          ><span id="timeline-label">Breakup</span>
-          <input id="progress" type="range" min="0" max="1000" value="450" /><output id="amount"
-            >45%</output
-          ></label
-        >
-      </div>
-      <details class="preview-preferences">
-        <summary>Preview preferences</summary>
-        <label class="motion-preference"
-          ><input id="reduced-motion" type="checkbox" /> Reduced motion: show endpoints without
-          playback</label
-        >
-        <small>Preview preference only. Use the timeline to inspect individual frames.</small>
-      </details>
-      <p id="caption"></p>
-      <p id="combo-preview-status" role="status" hidden></p>
-    </main>
-    <aside id="library-panel">
-      <span class="eyebrow">Make it yours</span>
-      <h2 id="library-heading">Choose an opening style</h2>
-      <div id="library-action-choices" class="controls">
-        <button
-          id="library-preserve"
-          title="Keep this action's existing desktop or shell configuration"
-        >
-          Preserve
+      <div class="app-header-tools">
+        <span id="studio-kind" class="badge">LOCAL STUDIO</span>
+        <button id="workspace-desktop" class="button-quiet" aria-pressed="false" type="button">
+          Desktop settings
         </button>
-        <button id="library-off" title="Disable this action's animation">Off</button>
-        <button class="button-secondary" id="library-replay">Replay</button>
       </div>
-      <small id="library-action-help"></small>
-      <div class="library-filters">
-        <div>
-          <label for="library-search">Search styles</label>
-          <input id="library-search" type="search" placeholder="Name or effect" />
+    </header>
+    <main id="workspace-shell">
+      <section id="installation-notice" class="installation-notice" hidden>
+        <div id="installation-announcement" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="installation-notice-title"></strong>
+          <p id="installation-notice-message"></p>
         </div>
-        <div>
-          <label for="library-collection">Collection</label>
-          <select id="library-collection">
-            <option value="recommended">Recommended</option>
-            <option value="favorites">Favorites</option>
-            <option value="customs">My profiles</option>
-            <option value="all">All effects</option>
-          </select>
-        </div>
-      </div>
-      <div id="library-results" role="group" aria-label="Styles and profiles"></div>
-      <small id="library-warning" role="status"></small>
-      <p id="library-empty" hidden>No matching looks. Try All effects or a different search.</p>
-      <details id="combo-options">
-        <summary>Customize your combo</summary>
-        <h2>Fine-tune your combo</h2>
-        <label for="combo-mode">Style choice</label>
-        <select id="combo-mode">
-          <option value="same">Same style for each NiriFX Style action</option>
-          <option value="mixed">Different styles per action</option>
-        </select>
-        <label for="combo-same">Shared style</label>
-        <select id="combo-same"></select>
-        <div id="combo-actions"></div>
-        <small
-          >Preserve keeps the underlying desktop or shell configuration. NiriFX Style uses your
-          selected effect. Off disables the action animation. Move controls dragging and reordering;
-          Swap can use its own style for Swap window left/right commands.</small
+        <button id="retry-installation" class="button-quiet" type="button" hidden>
+          Check again
+        </button>
+        <a
+          id="installation-notice-guide"
+          href="https://github.com/jturbide/niri-fx/blob/main/docs/tool-updates.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+          >Review tool setup</a
         >
-        <small id="movement-availability"></small>
-        <section id="native-fragments" aria-label="Continuous fragment response">
-          <label for="native-fragment-preset">Fragment response</label>
-          <select id="native-fragment-preset" aria-describedby="native-fragment-description">
-            <option value="">Timed movement — remove continuous response</option>
-          </select>
-          <small id="native-fragment-description"></small>
-          <details id="fragment-tuning">
-            <summary>Customize fragment response</summary>
-            <div id="fragment-fields" class="response-fields"></div>
-          </details>
+      </section>
+      <section id="session-attention" class="session-attention" hidden aria-label="NiriFX session">
+        <span id="session-attention-text"></span>
+        <button id="session-attention-open" class="button-secondary" type="button">
+          Open Desktop settings
+        </button>
+      </section>
+      <section id="looks-workspace" aria-label="Choose and preview a look">
+        <div class="workspace-intro">
+          <h1>Make your desktop feel like you.</h1>
+          <p>Choose a look, see it move, then apply it.</p>
+        </div>
+        <section id="action-picker" aria-labelledby="action-picker-title" hidden>
+          <div class="section-heading">
+            <h2 id="action-picker-title">Customize this look</h2>
+            <button id="close-customization" class="button-secondary" type="button">Done</button>
+          </div>
+          <nav id="library-actions" aria-label="Choose an action"></nav>
+          <div id="library-action-choices" class="controls">
+            <button
+              id="library-preserve"
+              title="Keep this action's existing desktop or shell configuration"
+            >
+              Don't change
+            </button>
+            <button id="library-off" title="Disable this action's animation">Turn off</button>
+            <button class="button-secondary" id="library-replay">Replay</button>
+          </div>
+          <small id="library-action-help"></small>
         </section>
-        <section id="pointer-settings" aria-label="Pointer wobble settings">
-          <label for="combo-pointer-mode">Pointer wobble</label>
-          <select
-            id="combo-pointer-mode"
-            aria-describedby="pointer-description pointer-movement-note"
-          >
-            <option value="preserve">Preserve</option>
-            <option value="style">NiriFX Style</option>
-            <option value="off">Off</option>
-          </select>
-          <label for="combo-pointer">Wobble style</label>
-          <select id="combo-pointer">
-            <option value="" hidden>Choose a style</option>
-            <option value="disabled" hidden>Off</option>
-          </select>
-          <small id="pointer-description"></small>
-          <small id="pointer-movement-note" hidden></small>
-          <button id="try-pointer" type="button" aria-pressed="false" disabled>
-            Try pointer wobble
-          </button>
-          <details id="pointer-tuning">
-            <summary>Customize pointer wobble</summary>
-            <div class="pointer-fields">
-              <label for="pointer-strength">Strength</label
-              ><input id="pointer-strength" type="number" step="0.05" />
-              <label for="pointer-damping">Damping (%)</label
-              ><input id="pointer-damping" type="number" step="1" />
-              <label for="pointer-frequency">Frequency (Hz)</label
-              ><input id="pointer-frequency" type="number" step="1" />
+        <div class="layout">
+          <section id="library-panel" class="look-gallery" aria-labelledby="library-heading">
+            <h2 id="library-heading">Find your look</h2>
+            <div class="library-filters">
+              <div>
+                <label for="library-search">Search looks</label>
+                <input id="library-search" type="search" placeholder="Find a look…" />
+              </div>
+              <div>
+                <label for="library-collection">Collection</label>
+                <select id="library-collection">
+                  <option value="recommended">Recommended</option>
+                  <option value="favorites">Favorites</option>
+                  <option value="customs">My looks</option>
+                  <option value="all">All looks</option>
+                </select>
+              </div>
             </div>
-          </details>
-          <small id="pointer-availability"></small>
-          <small
-            >Try pointer wobble to move the sample window. Preview combo includes a scripted drag
-            when pointer strength is above zero. Browser previews do not activate effects.</small
-          >
-          <a
-            href="https://github.com/jturbide/niri-fx/blob/main/docs/pointer-wobble.md"
-            target="_blank"
-            rel="noopener"
-            >Pointer wobble setup guide</a
-          >
-        </section>
-        <label for="combo-name">Profile name</label>
-        <input id="combo-name" type="text" maxlength="48" autocomplete="off" />
-      </details>
-    </aside>
-    <aside id="editor-panel" data-view="basic" hidden>
-      <div class="wide">
-        <button id="edit-pointer">Choose pointer wobble in Library</button
-        ><small id="editor-pointer-summary">Pointer wobble uses desktop settings.</small>
-      </div>
-      <div class="wide">
-        <label><input id="advanced" type="checkbox" /> Advanced controls</label
-        ><small
-          >Basic view keeps the main settings visible. All values remain in your preset.</small
-        >
-      </div>
-      <div class="wide">
-        <label for="family">Effect family</label
-        ><select id="family">
-          @FAMILY_OPTIONS@</select
-        ><small id="family-note"></small>
-      </div>
-      <div id="movement-preview-controls" class="wide" hidden>
-        <label for="movement-direction">Preview direction</label>
-        <select id="movement-direction">
-          <option value="right">Right</option>
-          <option value="left">Left</option>
-          <option value="down">Down</option>
-          <option value="up">Up</option>
-        </select>
-        <small
-          >NiriFX shader on synthetic content. The desktop controls position and interruptions; this
-          preview uses a simple path. Stock Niri exports omit movement.</small
-        >
-        <small id="fragment-preview-note" hidden
-          >This timed preview shows the movement material. Choose Try fragment dragging to grab,
-          hold and release the sample window with your saved response settings.</small
-        >
-      </div>
-      <div class="wide profile-controls">
-        <label for="profile">Ready-made profile</label>
-        <select id="profile">
-          <option value="">Choose a profile…</option>
-        </select>
-        <small id="profile-note"
-          >Choose both effects together, then adjust either action if you like.</small
-        >
-        <label><input id="independent" type="checkbox" /> Independent action effects</label>
-        <div id="action-controls" hidden>
-          <label for="desktop-motion">Desktop timing</label>
-          <select id="desktop-motion">
-            <option value="">Keep current workspace, camera and overview timing</option>
-            <option value="gentle">Gentle</option>
-            <option value="balanced">Balanced</option>
-            <option value="playful">Playful</option>
-            <option value="custom" disabled hidden>Imported timing</option>
-          </select>
-          <small
-            >Timing is applied with this profile. The canvas previews its window effects.</small
-          >
-          <label for="action">Editing action</label
-          ><select id="action">
-            <option value="open">Open</option>
-            <option value="close">Close</option>
-            <option value="resize">Resize</option>
-            <option value="movement">Movement (NiriFX session)</option>
-            <option value="swap">Swap (NiriFX session)</option>
-          </select>
-          <label for="action-mode">Action behavior</label>
-          <select id="action-mode">
-            <option value="preserve">Preserve</option>
-            <option value="style">NiriFX Style</option>
-            <option value="off">Off</option>
-          </select>
-          <small id="action-mode-note"></small>
-
-          <small id="action-companion-note" hidden></small>
-          <small
-            >Each action keeps its own settings. Preserve keeps the underlying configuration; Off
-            disables that action. Native movement requires a matching NiriFX session.</small
-          >
+            <div id="library-results" role="group" aria-label="Looks"></div>
+            <button id="library-see-all" class="button-secondary" type="button" hidden></button>
+            <small id="library-warning" role="status"></small>
+            <p id="library-empty" hidden>No looks found. Try another collection or search.</p>
+          </section>
+          <section id="preview-panel" class="preview-panel" aria-label="Selected look preview">
+            <div class="preview-heading">
+              <h2>Live preview</h2>
+              <div class="button-group">
+                <button
+                  id="try-fragments"
+                  class="button-quiet"
+                  type="button"
+                  aria-pressed="false"
+                  hidden
+                >
+                  Try fragment dragging
+                </button>
+                <button id="replay-look" class="button-secondary" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" />
+                  </svg>
+                  <span id="replay-look-text">Replay look</span>
+                </button>
+              </div>
+            </div>
+            <p id="concept-note" hidden>
+              Concept preview, not a simulation of the compositor renderer. Portable profiles retain
+              your action choices. Stock Niri config exports omit movement and pointer effects; use
+              the NiriFX session for those effects.
+            </p>
+            <canvas
+              id="motion-stage"
+              width="1000"
+              height="760"
+              aria-label="Window move and swap concept"
+              hidden
+            ></canvas>
+            <canvas
+              id="stage"
+              width="1000"
+              height="760"
+              aria-label="Interactive preview of NiriFX window effects"
+              tabindex="0"
+            ></canvas>
+            <section id="pointer-preview-tools" aria-label="Pointer wobble preview" hidden>
+              <p id="pointer-preview-status" role="status"></p>
+              <div class="controls">
+                <button class="button-secondary" id="pointer-demo" type="button">
+                  Play drag demo
+                </button>
+                <button class="button-quiet" id="pointer-reset" type="button">
+                  Reset position
+                </button>
+                <button class="button-quiet" id="pointer-stop" type="button">
+                  Return to effects
+                </button>
+              </div>
+              <small
+                >Drag the sample window, or play the demo with your keyboard. Escape returns to
+                effects. This browser uses the native spring and shader math with synthetic content;
+                it does not verify your compositor.</small
+              >
+            </section>
+            <canvas
+              id="fragment-stage"
+              width="1000"
+              height="760"
+              tabindex="0"
+              aria-label="Interactive continuous fragment window"
+              hidden
+            ></canvas>
+            <section id="fragment-preview-tools" aria-label="Fragment dragging preview" hidden>
+              <p id="fragment-preview-status" role="status"></p>
+              <div class="controls">
+                <button id="fragment-demo" class="button-secondary" type="button">
+                  Play drag demo
+                </button>
+                <button id="fragment-reset" class="button-quiet" type="button">
+                  Reset position
+                </button>
+                <button id="fragment-stop" class="button-quiet" type="button">
+                  Return to effects
+                </button>
+              </div>
+              <small
+                >Drag the sample window or press Enter to play the demo. Escape returns to effects.
+                This preview uses the native fragment response and square mesh with synthetic
+                content; it does not measure desktop performance.</small
+              >
+            </section>
+            <p id="caption"></p>
+            <p id="combo-preview-status" role="status" hidden></p>
+            <details id="preview-tools" class="preview-tools">
+              <summary>Preview controls</summary>
+              <nav id="preview-modes" class="tabs" aria-label="Preview mode">
+                <button data-mode="effect" aria-pressed="true">Open &amp; close</button
+                ><button data-mode="resize" aria-pressed="false">Resize</button
+                ><button data-mode="movement" aria-pressed="false">
+                  Movement <small>shader preview</small></button
+                ><button data-mode="move" aria-pressed="false">Move <small>concept</small></button
+                ><button data-mode="swap" aria-pressed="false">Swap <small>concept</small></button>
+              </nav>
+              <div class="controls playback-controls" id="effect-playback-controls">
+                <div class="button-group" role="group" aria-label="Playback">
+                  <button
+                    class="button-secondary"
+                    id="preview-combo"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    Play all actions
+                  </button>
+                  <button class="button-secondary" id="open">Open window</button
+                  ><button class="button-secondary" id="close">Close window</button
+                  ><button class="button-quiet" id="pause">Pause</button>
+                </div>
+                <div class="button-group" role="group" aria-label="Edit history">
+                  <button class="button-quiet" id="seed">New variation</button
+                  ><button class="button-quiet" id="undo" disabled>Undo</button
+                  ><button class="button-quiet" id="redo" disabled>Redo</button
+                  ><button class="button-quiet" id="pin">Pin A</button
+                  ><button class="button-quiet" id="compare" disabled aria-pressed="false">
+                    Show A
+                  </button>
+                </div>
+                <label id="resize-direction-label" hidden
+                  >Direction
+                  <select id="resize-direction">
+                    <option value="grow">Grow</option>
+                    <option value="shrink">Shrink</option>
+                  </select>
+                </label>
+                <label class="timeline-control"
+                  ><span id="timeline-label">Breakup</span>
+                  <input id="progress" type="range" min="0" max="1000" value="450" /><output
+                    id="amount"
+                    >45%</output
+                  ></label
+                >
+              </div>
+              <details class="preview-preferences">
+                <summary>Preview preferences</summary>
+                <label class="motion-preference"
+                  ><input id="reduced-motion" type="checkbox" /> Reduced motion: show endpoints
+                  without playback</label
+                >
+                <small
+                  >Preview preference only. Use the timeline to inspect individual frames.</small
+                >
+              </details>
+            </details>
+          </section>
         </div>
-      </div>
-      <div class="wide">
-        <label for="search">Find a style</label
-        ><input id="search" type="search" placeholder="Search presets" />
-        <label><input id="favorites-only" type="checkbox" /> Favorites only</label>
-        <button id="favorite" type="button" aria-pressed="false">Favorite this style</button>
-      </div>
-      <div class="wide">
-        <label for="preset-collection">Collection</label
-        ><select id="preset-collection">
-          <option value="">All collections</option>
-        </select>
-        <label for="preset">Starting style</label
-        ><select id="preset"></select>
-      </div>
-      <div class="wide">
-        <label for="name">Your preset name</label
-        ><input id="name" type="text" maxlength="48" value="My Fragments" autocomplete="off" />
-      </div>
-      @PARAMETER_CONTROLS@
-      <div id="fragment-note" class="wide">
-        <small
-          >Count is approximate. Triangles and hexagons start joined; circles, ellipses, diamonds
-          and stars emerge as pieces separate. Orientation turns the starting layout; spin controls
-          its motion. Shape controls affect opening, closing, resize and NiriFX movement. Gravity is
-          an artistic motion control, not a physical simulation. This preview uses the real effect
-          shader; monitor clipping and desktop performance can differ.</small
-        >
-      </div>
-    </aside>
-  </div>
-  <footer class="workspace-tools">
-    <div class="controls profile-tools" aria-label="Saved profiles">
-      <button class="button-secondary" id="store-profile">Save to My profiles</button>
-      <button class="button-quiet" id="copy-profile" hidden>Save a copy</button>
-      <button class="button-quiet" id="rename-profile" hidden>Rename saved profile</button>
-      <button class="button-quiet" id="remove-profile" hidden>Remove saved profile</button>
-    </div>
-    <p id="hosted-note" hidden>
-      Preview and customize here, then download a preset to use with your local NiriFX installation.
-      <a href="https://jturbide.github.io/niri-fx/gallery/">Browse the gallery</a> ·
-      <a href="https://github.com/jturbide/niri-fx#quick-start">Install NiriFX</a>
-    </p>
-    <details id="transfer-options">
-      <summary>Import, export and share</summary>
-      <div class="controls">
-        <button class="button-quiet" id="import">Import preset</button
-        ><input id="import-file" type="file" accept=".json,application/json" hidden /><button
-          class="button-quiet"
-          id="kdl"
-        >
-          Export stock Niri config</button
-        ><button class="button-quiet" id="pointer-kdl" hidden>Export NiriFX session config</button
-        ><button class="button-quiet" id="share">Share settings</button>
-        <label for="save-target">Save target</label
-        ><select id="save-target">
-          <option value="inir">iNiR / iRiS</option>
-          <option value="noctalia">Noctalia preset file</option>
-          <option value="standalone">Standalone Niri file</option></select
-        ><button class="button-quiet" id="save">Save to iRiS</button>
-      </div>
-      <small id="pointer-export-note" hidden
-        >Stock config exports omit pointer wobble, movement, swaps and fragment response. JSON
-        preserves them; the session export requires matching compositor extensions with
-        action-preservation support.</small
-      >
-      <label id="share-result" hidden
-        >Preview link<input id="share-url" type="text" readonly
-      /></label>
-      <small id="save-help"
-        >Saving adds a style to Settings → Windows → Movement → Style. Your current animation stays
-        active until you select another style there.</small
-      >
-    </details>
-    <section class="studio-info" aria-label="Studio version and help">
-      <span id="studio-identity"
-        >Studio @STUDIO_VERSION@ · UI build <code id="studio-build">@STUDIO_BUILD@</code></span
-      >
-      <details id="studio-about">
-        <summary>About this Studio</summary>
-        <p id="studio-mode-help">@STUDIO_MODE_HELP@</p>
-        <div id="studio-installation" hidden>
-          <p id="installation-detail"></p>
-          <button id="check-installation" class="button-secondary" type="button">
-            Check installation
+      </section>
+      <section id="application-dock" class="application-dock" aria-label="Apply your look">
+        <section class="selection-bar" aria-label="Current look and desktop changes">
+          <div class="selection-summary">
+            <strong id="selection-name"></strong>
+            <small id="selection-actions"></small>
+            <small id="active-look"></small>
+          </div>
+          <div class="controls" id="activation-controls" hidden>
+            <label id="activate-movement-label" hidden
+              ><input id="activate-movement" type="checkbox" /> Apply movement</label
+            >
+            <label id="activate-pointer-label" hidden
+              ><input id="activate-pointer" type="checkbox" />
+              <span id="activate-pointer-text">Apply pointer wobble</span></label
+            >
+            <button class="button-quiet" id="review-selection" hidden>Check again</button>
+            <button class="button-primary" id="apply-selection" disabled>Apply look</button>
+            <button class="button-secondary" id="restore-selection" disabled>
+              Undo last apply
+            </button>
+          </div>
+          <button
+            class="button-secondary"
+            id="workspace-customize"
+            aria-controls="action-picker customization-panel"
+            aria-expanded="false"
+          >
+            Customize
           </button>
-          <small id="installation-check-result" role="status" aria-live="polite"></small>
+          <button class="button-secondary" id="export">Download look</button>
+        </section>
+        <section id="apply-review" aria-label="Desktop changes">
+          <p id="review-summary"></p>
+          <details id="review-file-details">
+            <summary>Change details</summary>
+            <p id="review-notes" hidden></p>
+            <ul id="review-files"></ul>
+          </details>
+          <button class="button-quiet" id="cancel-review">Cancel</button>
+        </section>
+        <p id="status" role="status" aria-live="polite"></p>
+        <pre id="error" role="alert"></pre>
+      </section>
+      <section
+        id="customization-panel"
+        class="customization-panel"
+        aria-labelledby="customization-title"
+        hidden
+      >
+        <h2 id="customization-title">Fine-tune</h2>
+        <p>Optional. Adjust timing, strength and extra effects, or save your version.</p>
+        <nav class="tabs" aria-label="Customization level">
+          <button id="show-library" aria-pressed="true">Actions &amp; effects</button>
+          <button id="show-editor" aria-pressed="false">Detailed editor</button>
+        </nav>
+        <div id="action-customization">
+          <details id="combo-options">
+            <summary>All actions and optional effects</summary>
+            <p>Choose how each part of your desktop feels.</p>
+            <label for="combo-mode">Style choice</label>
+            <select id="combo-mode">
+              <option value="same">Same style for each NiriFX Style action</option>
+              <option value="mixed">Different styles per action</option>
+            </select>
+            <label for="combo-same">Shared style</label>
+            <select id="combo-same"></select>
+            <div id="combo-actions"></div>
+            <small
+              >Preserve keeps the underlying desktop or shell configuration. NiriFX Style uses your
+              selected effect. Off disables the action animation. Move controls dragging and
+              reordering; Swap can use its own style for Swap window left/right commands.</small
+            >
+            <small id="movement-availability"></small>
+            <section id="native-fragments" aria-label="Continuous fragment response">
+              <label for="native-fragment-preset">Fragment response</label>
+              <select id="native-fragment-preset" aria-describedby="native-fragment-description">
+                <option value="">Timed movement — remove continuous response</option>
+              </select>
+              <small id="native-fragment-description"></small>
+              <details id="fragment-tuning">
+                <summary>Customize fragment response</summary>
+                <div id="fragment-fields" class="response-fields"></div>
+              </details>
+            </section>
+            <section id="pointer-settings" aria-label="Pointer wobble settings">
+              <label for="combo-pointer-mode">Pointer wobble</label>
+              <select
+                id="combo-pointer-mode"
+                aria-describedby="pointer-description pointer-movement-note"
+              >
+                <option value="preserve">Preserve</option>
+                <option value="style">NiriFX Style</option>
+                <option value="off">Off</option>
+              </select>
+              <label for="combo-pointer">Wobble style</label>
+              <select id="combo-pointer">
+                <option value="" hidden>Choose a style</option>
+                <option value="disabled" hidden>Off</option>
+              </select>
+              <small id="pointer-description"></small>
+              <small id="pointer-movement-note" hidden></small>
+              <button id="try-pointer" type="button" aria-pressed="false" disabled>
+                Try pointer wobble
+              </button>
+              <details id="pointer-tuning">
+                <summary>Customize pointer wobble</summary>
+                <div class="pointer-fields">
+                  <label for="pointer-strength">Strength</label
+                  ><input id="pointer-strength" type="number" step="0.05" />
+                  <label for="pointer-damping">Damping (%)</label
+                  ><input id="pointer-damping" type="number" step="1" />
+                  <label for="pointer-frequency">Frequency (Hz)</label
+                  ><input id="pointer-frequency" type="number" step="1" />
+                </div>
+              </details>
+              <small id="pointer-availability"></small>
+              <small
+                >Try pointer wobble to move the sample window. Preview combo includes a scripted
+                drag when pointer strength is above zero. Browser previews do not activate
+                effects.</small
+              >
+              <a
+                href="https://github.com/jturbide/niri-fx/blob/main/docs/pointer-wobble.md"
+                target="_blank"
+                rel="noopener"
+                >Pointer wobble setup guide</a
+              >
+            </section>
+            <label for="combo-name">Look name</label>
+            <input id="combo-name" type="text" maxlength="48" autocomplete="off" />
+          </details>
         </div>
-        <p>
-          The UI build identifies these controls and built-in styles. Include it with the version
-          when reporting a Studio issue.
-        </p>
-        <p>
-          Compositor identity and support are separate. In a NiriFX session, open
-          <strong>Session details and saved recipe</strong> to inspect its build.
-        </p>
-      </details>
-    </section>
-  </footer>
-  <dialog
-    id="profile-dialog"
-    aria-labelledby="profile-dialog-title"
-    aria-describedby="profile-dialog-help"
-  >
-    <form id="profile-form">
-      <h2 id="profile-dialog-title"></h2>
-      <p id="profile-dialog-help"></p>
-      <div id="profile-dialog-name">
-        <label for="profile-save-name">Profile name</label>
-        <input id="profile-save-name" type="text" maxlength="48" autocomplete="off" required />
-      </div>
-      <p id="profile-dialog-error" role="alert"></p>
-      <div class="controls">
-        <button class="button-primary" id="profile-confirm" type="submit">Save profile</button>
-        <button class="button-quiet" id="profile-cancel" type="button">Cancel</button>
-      </div>
-    </form>
-  </dialog>
-  <script id="effect-catalog" type="application/json">
-    @EFFECT_JSON@
-  </script>
-  <!--@EFFECT_CORE_JS@-->
-  <!--@MOTION_JS@-->
-  <!--@LIBRARY_JS@-->
-  <!--@POINTER_PREVIEW_JS@-->
-  <!--@FRAGMENT_PREVIEW_JS@-->
-  <!--@FRAGMENT_CONTROLS_JS@-->
-  <!--@COMBO_PREVIEW_JS@-->
-  <!--@SESSION_SETUP_JS@-->
-  <!--@STUDIO_JS@-->
+        <aside id="editor-panel" data-view="basic" hidden>
+          <div class="wide">
+            <button id="edit-pointer">Choose pointer wobble</button
+            ><small id="editor-pointer-summary">Pointer wobble uses desktop settings.</small>
+          </div>
+          <div class="wide">
+            <label><input id="advanced" type="checkbox" /> Advanced controls</label
+            ><small
+              >Basic view keeps the main settings visible. All values remain in your preset.</small
+            >
+          </div>
+          <div class="wide">
+            <label for="family">Effect family</label
+            ><select id="family">
+              @FAMILY_OPTIONS@</select
+            ><small id="family-note"></small>
+          </div>
+          <div id="movement-preview-controls" class="wide" hidden>
+            <label for="movement-direction">Preview direction</label>
+            <select id="movement-direction">
+              <option value="right">Right</option>
+              <option value="left">Left</option>
+              <option value="down">Down</option>
+              <option value="up">Up</option>
+            </select>
+            <small
+              >NiriFX shader on synthetic content. The desktop controls position and interruptions;
+              this preview uses a simple path. Stock Niri exports omit movement.</small
+            >
+            <small id="fragment-preview-note" hidden
+              >This timed preview shows the movement material. Choose Try fragment dragging to grab,
+              hold and release the sample window with your saved response settings.</small
+            >
+          </div>
+          <div class="wide profile-controls">
+            <label for="profile">Start from a look</label>
+            <select id="profile">
+              <option value="">Choose a look…</option>
+            </select>
+            <small id="profile-note"
+              >Choose both effects together, then adjust either action if you like.</small
+            >
+            <label><input id="independent" type="checkbox" /> Independent action effects</label>
+            <div id="action-controls" hidden>
+              <label for="desktop-motion">Desktop timing</label>
+              <select id="desktop-motion">
+                <option value="">Keep current workspace, camera and overview timing</option>
+                <option value="gentle">Gentle</option>
+                <option value="balanced">Balanced</option>
+                <option value="playful">Playful</option>
+                <option value="custom" disabled hidden>Imported timing</option>
+              </select>
+              <small
+                >Timing is applied with this profile. The canvas previews its window effects.</small
+              >
+              <label for="action">Editing action</label
+              ><select id="action">
+                <option value="open">Open</option>
+                <option value="close">Close</option>
+                <option value="resize">Resize</option>
+                <option value="movement">Movement (NiriFX session)</option>
+                <option value="swap">Swap (NiriFX session)</option>
+              </select>
+              <label for="action-mode">Action behavior</label>
+              <select id="action-mode">
+                <option value="preserve">Preserve</option>
+                <option value="style">NiriFX Style</option>
+                <option value="off">Off</option>
+              </select>
+              <small id="action-mode-note"></small>
+
+              <small id="action-companion-note" hidden></small>
+              <small
+                >Each action keeps its own settings. Preserve keeps the underlying configuration;
+                Off disables that action. Native movement requires a matching NiriFX session.</small
+              >
+            </div>
+          </div>
+          <div class="wide">
+            <label for="search">Find a style</label
+            ><input id="search" type="search" placeholder="Search presets" />
+            <label><input id="favorites-only" type="checkbox" /> Favorites only</label>
+            <button id="favorite" type="button" aria-pressed="false">Favorite this style</button>
+          </div>
+          <div class="wide">
+            <label for="preset-collection">Collection</label
+            ><select id="preset-collection">
+              <option value="">All collections</option>
+            </select>
+            <label for="preset">Starting style</label
+            ><select id="preset"></select>
+          </div>
+          <div class="wide">
+            <label for="name">Look name</label
+            ><input id="name" type="text" maxlength="48" value="My Fragments" autocomplete="off" />
+          </div>
+          @PARAMETER_CONTROLS@
+          <div id="fragment-note" class="wide">
+            <small
+              >Count is approximate. Triangles and hexagons start joined; circles, ellipses,
+              diamonds and stars emerge as pieces separate. Orientation turns the starting layout;
+              spin controls its motion. Shape controls affect opening, closing, resize and NiriFX
+              movement. Gravity is an artistic motion control, not a physical simulation. This
+              preview uses the real effect shader; monitor clipping and desktop performance can
+              differ.</small
+            >
+          </div>
+        </aside>
+        <footer class="workspace-tools">
+          <div class="controls profile-tools" aria-label="Saved looks">
+            <button class="button-secondary" id="store-profile">Save to My looks</button>
+            <button class="button-quiet" id="copy-profile" hidden>Save a copy</button>
+            <button class="button-quiet" id="rename-profile" hidden>Rename look</button>
+            <button class="button-quiet" id="remove-profile" hidden>Remove look</button>
+          </div>
+          <p id="hosted-note" hidden>
+            Preview and customize here, then download a preset to use with your local NiriFX
+            installation.
+            <a href="https://jturbide.github.io/niri-fx/gallery/">Browse the gallery</a> ·
+            <a href="https://github.com/jturbide/niri-fx#quick-start">Install NiriFX</a>
+          </p>
+          <details id="transfer-options">
+            <summary>Import, export and share</summary>
+            <div class="controls">
+              <button class="button-quiet" id="import">Import preset</button
+              ><input id="import-file" type="file" accept=".json,application/json" hidden /><button
+                class="button-quiet"
+                id="kdl"
+              >
+                Export stock Niri config</button
+              ><button class="button-quiet" id="pointer-kdl" hidden>
+                Export NiriFX session config</button
+              ><button class="button-quiet" id="share">Share settings</button>
+              <label for="save-target">Save target</label
+              ><select id="save-target">
+                <option value="inir">iNiR / iRiS</option>
+                <option value="noctalia">Noctalia preset file</option>
+                <option value="standalone">Standalone Niri file</option></select
+              ><button class="button-quiet" id="save">Save to iRiS</button>
+            </div>
+            <small id="pointer-export-note" hidden
+              >Stock config exports omit pointer wobble, movement, swaps and fragment response. JSON
+              preserves them; the session export requires matching compositor extensions with
+              action-preservation support.</small
+            >
+            <label id="share-result" hidden
+              >Preview link<input id="share-url" type="text" readonly
+            /></label>
+            <small id="save-help"
+              >Saving adds a style to Settings → Windows → Movement → Style. Your current animation
+              stays active until you select another style there.</small
+            >
+          </details>
+        </footer>
+      </section>
+      <section id="desktop-panel" class="desktop-panel" aria-labelledby="desktop-title" hidden>
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Connected to your desktop</span>
+            <h1 id="desktop-title">Desktop settings</h1>
+          </div>
+          <button id="desktop-back" class="button-secondary" type="button">Back to looks</button>
+        </div>
+        <p>Manage your NiriFX session, installation and recovery.</p>
+        <section
+          id="session-setup"
+          class="session-setup"
+          hidden
+          aria-label="Set up or update the NiriFX session"
+        >
+          <div class="session-setup-heading">
+            <strong id="session-setup-title">NiriFX session</strong>
+            <button id="session-refresh" class="button-quiet" type="button">Check status</button>
+          </div>
+          <p id="session-setup-detail"></p>
+          <details>
+            <summary>Installed, running and next login</summary>
+            <dl class="session-versions">
+              <div>
+                <dt>Installed package</dt>
+                <dd id="session-installed"></dd>
+              </div>
+              <div>
+                <dt>Running desktop</dt>
+                <dd id="session-running"></dd>
+              </div>
+              <div>
+                <dt>Next NiriFX login</dt>
+                <dd id="session-next-login"></dd>
+              </div>
+            </dl>
+          </details>
+          <p id="session-config" hidden></p>
+          <button id="session-review" class="button-primary" type="button" hidden>
+            Review setup
+          </button>
+          <a
+            id="session-install-guide"
+            href="https://github.com/jturbide/niri-fx/blob/main/docs/arch-linux.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+            >Install the complete NiriFX package</a
+          >
+          <section id="session-plan" hidden aria-label="Review session setup">
+            <h2 id="session-plan-title"></h2>
+            <p id="session-plan-summary"></p>
+            <details id="session-plan-details">
+              <summary>Changes and recovery details</summary>
+              <p id="session-plan-notes"></p>
+              <ul id="session-plan-files"></ul>
+            </details>
+            <div class="controls">
+              <button id="session-apply" class="button-primary" type="button">
+                Apply for next login
+              </button>
+              <button id="session-cancel" class="button-quiet" type="button">Cancel</button>
+            </div>
+          </section>
+          <p id="session-result" role="status" aria-live="polite"></p>
+          <p id="session-error" role="alert"></p>
+        </section>
+        <section id="native-session" hidden aria-label="NiriFX session selection">
+          <strong>NiriFX session</strong>
+          <p id="native-session-help">
+            Choose your effects here, then review how they will be applied.
+          </p>
+          <small id="native-running"></small>
+          <section id="native-shared-settings" hidden aria-label="Shared desktop settings">
+            <strong id="native-config-mode"></strong>
+            <p id="native-shared-help"></p>
+            <small id="native-shared-source"></small>
+            <button class="button-secondary" id="native-share" disabled hidden>
+              Share normal Niri settings
+            </button>
+            <button class="button-quiet" id="native-recovery" disabled hidden>
+              Review frozen recovery
+            </button>
+          </section>
+          <details>
+            <summary>Session details and saved recipe</summary>
+            <button class="button-quiet" id="native-reopen" disabled>
+              Reopen next-login recipe
+            </button>
+            <small id="native-selected"></small>
+            <small id="native-rollback"></small>
+            <small id="native-reopen-note"></small>
+            <small id="native-base"></small>
+            <small id="native-bundles"></small>
+            <small id="native-running-detail"></small>
+          </details>
+        </section>
+        <section class="studio-info" aria-label="Studio version and help">
+          <span id="studio-identity"
+            >Studio @STUDIO_VERSION@ · UI build <code id="studio-build">@STUDIO_BUILD@</code></span
+          >
+          <details id="studio-about">
+            <summary>About this Studio</summary>
+            <p id="studio-mode-help">@STUDIO_MODE_HELP@</p>
+            <div id="studio-installation" hidden>
+              <p id="installation-detail"></p>
+              <button id="check-installation" class="button-secondary" type="button">
+                Check installation
+              </button>
+              <small id="installation-check-result" role="status" aria-live="polite"></small>
+            </div>
+            <p>
+              The UI build identifies these controls and built-in styles. Include it with the
+              version when reporting a Studio issue.
+            </p>
+            <p>
+              Compositor identity and support are separate. In a NiriFX session, open
+              <strong>Session details and saved recipe</strong> to inspect its build.
+            </p>
+          </details>
+        </section>
+      </section>
+    </main>
+    <dialog
+      id="profile-dialog"
+      aria-labelledby="profile-dialog-title"
+      aria-describedby="profile-dialog-help"
+    >
+      <form id="profile-form">
+        <h2 id="profile-dialog-title"></h2>
+        <p id="profile-dialog-help"></p>
+        <div id="profile-dialog-name">
+          <label for="profile-save-name">Look name</label>
+          <input id="profile-save-name" type="text" maxlength="48" autocomplete="off" required />
+        </div>
+        <p id="profile-dialog-error" role="alert"></p>
+        <div class="controls">
+          <button class="button-primary" id="profile-confirm" type="submit">Save look</button>
+          <button class="button-quiet" id="profile-cancel" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <script id="effect-catalog" type="application/json">
+      @EFFECT_JSON@
+    </script>
+    <!--@EFFECT_CORE_JS@-->
+    <!--@MOTION_JS@-->
+    <!--@LIBRARY_JS@-->
+    <!--@POINTER_PREVIEW_JS@-->
+    <!--@FRAGMENT_PREVIEW_JS@-->
+    <!--@FRAGMENT_CONTROLS_JS@-->
+    <!--@COMBO_PREVIEW_JS@-->
+    <!--@LOOK_THUMBNAILS_JS@-->
+    <!--@SESSION_SETUP_JS@-->
+    <!--@STUDIO_JS@-->
+  </body>
 </html>

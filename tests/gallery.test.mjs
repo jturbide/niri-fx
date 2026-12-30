@@ -12,7 +12,7 @@ test("gallery starts paused, filters examples and plays only one animation", asy
       "python3",
       [
         "-c",
-        'import json;from niri_fx.catalog import RECOMMENDED,PROFILES,COLLECTIONS;print(json.dumps({"recommended":list(RECOMMENDED),"profiles":len(PROFILES),"ribbons":[name for name in PROFILES if "ribbon" in name],"shapes":len(COLLECTIONS["shapes"]["styles"])}))',
+        'import json;from niri_fx.catalog import RECOMMENDED,PROFILES,COLLECTIONS;print(json.dumps({"recommended":list(RECOMMENDED),"profiles":len(PROFILES),"ribbons":[name for name in PROFILES if "ribbon" in name or name in COLLECTIONS["ribbons"]["styles"]],"shapes":len(COLLECTIONS["shapes"]["styles"])}))',
       ],
       { cwd: projectRoot, encoding: "utf8" },
     ),
@@ -113,7 +113,7 @@ test("gallery starts paused, filters examples and plays only one animation", asy
     );
     assert.equal(
       await browser.evaluate("document.querySelectorAll('article:not([hidden])').length"),
-      2,
+      3,
     );
     await browser.evaluate(
       "document.querySelector('article:not([hidden]) [data-play]').click();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))",
@@ -212,7 +212,7 @@ test("gallery starts paused, filters examples and plays only one animation", asy
     );
     assert.equal(
       await browser.evaluate("document.querySelectorAll('article:not([hidden])').length"),
-      2,
+      3,
     );
     mkdirSync(join(projectRoot, "artifacts/adoption-path"), { recursive: true });
     for (const width of [1280, 390]) {

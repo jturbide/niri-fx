@@ -26,11 +26,15 @@ execFileSync("python3", ["-m", "niri_fx", "preview", "--output", preview]);
 const browser = await launchBrowser();
 try {
   const { rpc, evaluate } = browser;
+  // The gallery uses Studio's dark theme, whatever the recording machine prefers.
+  await rpc("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: "dark" }],
+  });
   await browser.navigate(pathToFileURL(preview).href, { width: 720, height: 616 });
   // Capture-only layout: keep the actual canvas and synthetic window textures.
   await evaluate(`(()=>{
   const style=document.createElement('style');style.textContent=
-   'html,body{width:720px;height:616px;margin:0;padding:0;overflow:hidden;background:#10151e}header,body>p,aside,.tabs,.controls,.selection-summary,.selection-bar,#library-actions,.preview-heading,.workspace-tools,#apply-review,.preview-preferences,#concept-note,#movement-preview-controls,#caption,#status,main>small,.motion-preference,#error{display:none!important}.layout{display:block;margin:0 14px}canvas{width:690px;height:524px!important;max-height:none!important;min-height:0!important;border-radius:12px}canvas[hidden]{display:none}#gif-heading{height:53px;padding:18px 22px 0;box-sizing:border-box;font-size:18px;font-weight:600;color:#dfedf5}#gif-note{padding:10px 22px;font-size:12px;color:#93b5c5;display:block!important}';
+   'html,body{width:720px;height:616px;max-width:none;margin:0;padding:0;overflow:hidden;background:#10151e}.workspace-intro,#library-panel,#application-dock,#customization-panel,#desktop-panel,#preview-tools,.skip-link,header,body>p,aside,.tabs,.controls,#library-actions,#transfer-options,.selection-summary,.selection-bar,.preview-heading,.workspace-tools,#apply-review,.preview-preferences,#concept-note,#movement-preview-controls,#caption,#status,main>small,.motion-preference,#error,#combo-preview-status{display:none!important}#workspace-shell{max-width:none;margin:0;padding:0}#preview-panel{padding:0;border:0;background:none}.layout{display:block;margin:0 14px}html[data-workspace] canvas{width:690px;height:524px!important;max-height:none!important;min-height:0!important;border-radius:12px}canvas[hidden]{display:none}#gif-heading{height:53px;padding:18px 22px 0;box-sizing:border-box;font-size:18px;font-weight:600;color:#dfedf5}#gif-note{padding:10px 22px;font-size:12px;color:#93b5c5;display:block!important}';
   document.head.append(style);
   const heading=document.createElement('div');heading.id='gif-heading';document.body.prepend(heading);
   const note=document.createElement('div');note.id='gif-note';document.body.append(note);

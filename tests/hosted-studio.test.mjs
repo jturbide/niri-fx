@@ -60,7 +60,7 @@ test("hosted gallery settings load, edit, share and download without local endpo
     });
     assert.equal(
       await browser.evaluate('document.querySelectorAll("article:not([hidden])").length'),
-      2,
+      3,
     );
     await browser.evaluate('document.getElementById("share-view").click()');
     assert.equal(

@@ -206,7 +206,7 @@ test("pointer anchors match letterboxed pixels and active regrabs retain the nat
   await studio(async (browser) => {
     await choose(browser);
     await browser.evaluate(
-      "byId('stage').style.cssText='width:800px;height:380px;max-height:none;min-height:0'",
+      "byId('stage').style.cssText='box-sizing:content-box;width:800px;height:380px;max-height:none;min-height:0'",
     );
     await start(browser);
     // Independently specified geometry: a 1000x760 bitmap fits this 800x380 CSS
