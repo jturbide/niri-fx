@@ -32,16 +32,17 @@ const float FRAGMENTS_PI = 3.14159265359;
 // changes when drivers unroll different cell neighborhoods. Quantize the seed
 // once; each source cell and triangle part keeps its identity throughout flight.
 vec2 fragments_hash(vec2 cell) {
-    vec2 key = mod(floor(cell), 4096.0);
+    // Work in units of 1/4096: fract is then an exact, cheap mod 4096.
+    vec2 key = fract(floor(cell) / 4096.0);
     float seed = floor(clamp(niri_random_seed, 0.0, 1.0) * 65535.0);
     float part = floor(fract(cell.x) * 16.0);
-    float x = mod(dot(key, vec2(127.0, 311.0)) + mod(seed, 4096.0) * 17.0 + part * 199.0, 4096.0);
-    float y = mod(dot(key, vec2(269.0, 183.0)) + floor(seed / 4096.0) * 257.0 + part * 137.0, 4096.0);
+    float x = fract(dot(key, vec2(127.0, 311.0)) + (mod(seed, 4096.0) * 17.0 + part * 199.0) / 4096.0);
+    float y = fract(dot(key, vec2(269.0, 183.0)) + (floor(seed / 4096.0) * 257.0 + part * 137.0) / 4096.0);
     for (int i = 0; i < 3; i++) {
-        x = mod(x * x + y, 4096.0);
-        y = mod(y * 109.0 + x * 241.0 + 17.0, 4096.0);
+        x = fract(4096.0 * x * x + y);
+        y = fract(y * 109.0 + x * 241.0 + 17.0 / 4096.0);
     }
-    return (vec2(x, y) + 0.5) / 4096.0;
+    return vec2(x, y) + 0.5 / 4096.0;
 }
 
 float fragments_wave(float y, float height, float progress) {
@@ -80,6 +81,8 @@ int fragments_phase_index(vec2 geo) {
 }
 
 @FRAGMENT_SHAPES@
+const bool FX_HEX = FX_SHAPE == 5 && FX_MIX == 0.0;
+const float FX_LOOKUP = float(@SHAPED_RADIUS@);
 
 vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     if (breakup >= 1.0) return vec4(0.0);
@@ -103,7 +106,10 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     if (FRAGMENTS_GRAVITY == 3) direction = vec2(-1.0, 0.0);
     if (FRAGMENTS_GRAVITY == 4) direction = vec2(1.0, 0.0);
     vec4 result = vec4(0.0);
-    for (int band = 0; band < 3; band++) {
+    for (int layer = 0; layer < 3; layer++) {
+        // Front to back: once a pixel is covered, nothing behind it is visible.
+        if (result.a > 0.999) break;
+        int band = 2 - layer;
         float speed = 1.0 + (float(band) - 1.0) * 0.48 * FRAGMENTS_DISPERSION;
         float scale = 1.0 + 2.0 * FRAGMENTS_SCATTER * travel * speed / max(size.x, size.y);
         vec2 drift = direction * 220.0 * FRAGMENTS_STRENGTH * breakup * breakup * speed;
@@ -135,25 +141,56 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
         vec2 source_guess = center + inverse_field * (pixel - field_center) / scale;
         source_guess.x -= fragments_wave(source_guess.y, size.y, breakup);
         vec2 grid_guess = (inverse_layout * (source_guess - size * 0.5)) / (tile * stretch);
-        vec2 candidate = floor(FX_SHAPE == 5 && FX_MIX == 0.0 ? shaped_axial(grid_guess) : grid_guess);
-        // In inverse-field space a rotated piece plus wander is within this
-        // circle. Undoing the wave expands distances by at most 1 + .45*FX_WAVE.
-        // Reject impossible cells before seeded hashes, phase and flight math.
+        vec2 candidate = floor(FX_HEX ? shaped_axial(grid_guess) : grid_guess);
+        // Only pieces whose footprint can reach this pixel are worth visiting. In
+        // source space that footprint shrinks as the field spreads: bound it by the
+        // earliest release (widest wander) and the latest one (largest piece).
+        float late = FRAGMENTS_STAGGER;
+        float early_time = min(breakup, 1.0);
+        float late_time = clamp((breakup - late) / (1.0 - late), 0.0, 1.0);
+        float late_release = smoothstep(0.0, 0.72, late_time);
+        float footprint = min(1.0, 1.0 / scale) * (1.0 - 0.28 * late_release)
+                        * (1.0 - 0.92 * smoothstep(0.58, 1.0, late_time))
+                        * (1.0 - 0.85 * FX_SHRINK * late_release);
+        float unwave = 1.0 + 0.45 * FX_WAVE * abs(sin(FRAGMENTS_PI * breakup));
+        float wander_reach = 0.72 * FRAGMENTS_DISPERSION * smoothstep(0.0, 0.72, early_time) * tile;
+        // A contact shadow ends .94 radii from its piece, so it needs no more room.
         float lookup_reach = (radius + 0.72 * FRAGMENTS_DISPERSION * tile) * (1.0 + 0.45 * FX_WAVE);
-        // Export-time bounds include maximum rotated radius, aspect, wander,
-        // inverse-wave error and centroid offset (see shape_search_radius).
-        // Loop count is independent of window area and target particle count.
-        for (int y = -@SHAPED_RADIUS@; y <= @SHAPED_RADIUS@; y++) {
-          for (int x = -@SHAPED_RADIUS@; x <= @SHAPED_RADIUS@; x++) {
-            vec2 cell = candidate + vec2(float(x), float(y));
-            for (int part = 0; part < @SHAPED_PARTS@; part++) {
+        lookup_reach = min(lookup_reach, (radius * footprint + wander_reach) * unwave + 0.002 * tile);
+        // Convert that circle to a range of lattice rows, then of cells per row.
+        // Export-time bounds (see shape_search_radius) still cap both loops, so
+        // their count is independent of window area and target particle count.
+        vec2 slack = lookup_reach / (tile * stretch) + 0.002;
+        vec2 low = vec2(0.5), high = vec2(0.5);
+        if (FX_SHAPE == 2 || (FX_MIX > 0.0 && FX_SECONDARY == 2)) { low = vec2(1.0 / 3.0); high = vec2(2.0 / 3.0); }
+        vec2 first = ceil(grid_guess - slack - high), last = floor(grid_guess + slack - low);
+        if (FX_HEX) {
+            first.y = ceil((grid_guess.y - slack.y) / 1.5);
+            last.y = floor((grid_guess.y + slack.y) / 1.5);
+        }
+        first.y = max(first.y, candidate.y - FX_LOOKUP);
+        last.y = min(last.y, candidate.y + FX_LOOKUP);
+        for (int y = 0; y <= 2 * @SHAPED_RADIUS@; y++) {
+          float row = last.y - float(y);
+          if (row < first.y || result.a > 0.999) break;
+          vec2 columns = vec2(first.x, last.x);
+          if (FX_HEX)
+              columns = vec2(ceil((grid_guess.x - slack.x) / 1.73205080757 - row * 0.5),
+                             floor((grid_guess.x + slack.x) / 1.73205080757 - row * 0.5));
+          columns = vec2(max(columns.x, candidate.x - FX_LOOKUP), min(columns.y, candidate.x + FX_LOOKUP));
+          for (int x = 0; x <= 2 * @SHAPED_RADIUS@; x++) {
+            vec2 cell = vec2(columns.y - float(x), row);
+            if (cell.x < columns.x || result.a > 0.999) break;
+            for (int side = 0; side < @SHAPED_PARTS@; side++) {
+                int part = @SHAPED_PARTS@ - 1 - side;
                 if (part > 0 && shaped_kind(cell) != 2) continue;
                 vec2 lattice_center = shaped_center(cell, part);
+                // Turning the lattice keeps lengths, so compare in its own frame.
+                vec2 lookup_delta = (grid_guess - lattice_center) * tile * stretch;
+                if (dot(lookup_delta, lookup_delta) > lookup_reach * lookup_reach) continue;
                 vec2 source_center = size * 0.5 + layout * (lattice_center * tile * stretch);
                 if (any(lessThan(source_center + radius, vec2(0.0)))
                     || any(greaterThan(source_center - radius, size))) continue;
-                vec2 lookup_delta = source_guess - source_center;
-                if (dot(lookup_delta, lookup_delta) > lookup_reach * lookup_reach) continue;
                 // Each triangle has its own stable identity, speed band and spin.
                 vec2 random = fragments_hash(cell + vec2(float(part) * 0.371, float(part) * 0.619));
                 if (int(floor(random.x * 3.0)) != band) continue;
@@ -206,7 +243,7 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
 //@if DEPTH
                 fragment = fx_shade(fragment, tilt);
 //@end
-                result = fragment + result * (1.0 - fragment.a);
+                result += fragment * (1.0 - result.a);
             }
           }
         }
@@ -220,10 +257,10 @@ vec4 fragments_color(vec3 coords_geo, vec3 size_geo, float breakup) {
     if (FRAGMENTS_RELEASE == 0) return fragments_phase(coords_geo, size_geo, breakup, 0);
     vec4 result = vec4(0.0);
     for (int phase = 0; phase < 3; phase++) {
-        float delay = float(phase) * 0.5 * FRAGMENTS_WAVE_SPAN;
+        float delay = (1.0 - float(phase) * 0.5) * FRAGMENTS_WAVE_SPAN;
         float p = clamp((breakup - delay) / (1.0 - FRAGMENTS_WAVE_SPAN), 0.0, 1.0);
-        vec4 layer = fragments_phase(coords_geo, size_geo, p, phase);
-        result = layer + result * (1.0 - layer.a);
+        result += fragments_phase(coords_geo, size_geo, p, 2 - phase) * (1.0 - result.a);
+        if (result.a > 0.999) break;
     }
     return result;
 }

@@ -25,12 +25,17 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
     vec3 light = normalize(vec3(-0.42, -0.55, 0.72)), tint = fx_edge_color();
     vec4 result = vec4(0.0);
     if (fx_outside(px, size)) result = fx_capture(px, size) * (1.0 - smoothstep(0.0, 0.22, p));
-    // No shard can have travelled farther than this, so most cells need no work.
+    // Every point of the pane is within .82 pitch diagonals of its own site, and
+    // turning such a shard under this perspective enlarges it by at most 1/sqrt(1 - k²).
+    float shard = bound * 0.932 + 2.0, k = min(shard / depth, 0.9);
+    float reach = min(shard * inversesqrt(1.0 - k * k), bound * 1.2);
+    // No shard can have travelled farther than this, and all of them fly away
+    // from the impact before they fall, so most cells need no work.
     float latest = clamp((p - 0.2) / 0.48, 0.0, 1.0);
-    float spread = 120.0 * u * (2.0 - latest) * latest + bound * 1.2, drop = 470.0 * u * latest * latest;
-    vec2 half_reach = vec2(spread) + pitch * 0.32;
-    vec2 low = max(ceil((px - half_reach - vec2(0.0, drop)) / pitch - 0.5), 0.0);
-    vec2 high = min(floor((px + half_reach) / pitch - 0.5), grid - 1.0);
+    float spread = 120.0 * u * (2.0 - latest) * latest, drop = 470.0 * u * latest * latest;
+    vec2 beyond = step(impact, px) * spread, before = spread - beyond;
+    vec2 low = max(ceil((px - reach - beyond - vec2(0.0, drop)) / pitch - 0.82), 0.0);
+    vec2 high = min(floor((px + reach + before) / pitch - 0.18), grid - 1.0);
     vec2 cell = low - vec2(1.0, 0.0);
     for (int i = 0; i < 28; i++) {
         cell.x += 1.0;
@@ -38,7 +43,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
         if (cell.y > high.y || low.x > high.x) break;
         vec2 site = glass_site(cell, grid, size), away = site - impact;
         float sideways = px.x - site.x;
-        if (abs(sideways) > spread || sideways * away.x < -bound * 1.2 * abs(away.x)) continue;
+        if (abs(sideways) > spread + reach || sideways * away.x < -reach * abs(away.x)) continue;
         vec4 r = glass_hash(cell + 61.0);
         float release = 0.2 + 0.24 * length(away) / extent + 0.08 * r.x;
         float t = clamp((p - release) / 0.48, 0.0, 1.0);
@@ -47,7 +52,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
         vec2 move = normalize(away + 0.01) * (55.0 + 65.0 * r.y) * (2.0 - t) * t * u;
         move.y += (390.0 + 80.0 * r.z) * t * t * u;
         vec2 rel = px - site - move;
-        if (dot(rel, rel) > bound * bound * 1.44) continue;
+        if (dot(rel, rel) > reach * reach) continue;
         // Invert rotation about an in-plane axis under perspective.
         float turn = (r.x > 0.5 ? 1.0 : -1.0) * (1.4 + 2.6 * r.w) * t, a = r.z * 6.2831853;
         float ct = cos(turn), st = sin(turn), z = 1.0 - 0.18 * t;

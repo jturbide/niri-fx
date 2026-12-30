@@ -82,7 +82,10 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     vec4 result = vec4(0.0);
     // Three interleaved velocity bands break up the expanding-sheet look.
     // Each piece belongs to one band, with its own invertible flight field.
-    for (int band = 0; band < 3; band++) {
+    for (int layer = 0; layer < 3; layer++) {
+        // Front to back: once a pixel is covered, nothing behind it is visible.
+        if (result.a > 0.999) break;
+        int band = 2 - layer;
         float speed = 1.0 + (float(band) - 1.0) * 0.48 * FRAGMENTS_DISPERSION;
         float scale = 1.0 + 2.0 * FRAGMENTS_SCATTER * travel * speed / max(size.x, size.y);
         vec2 drift = direction * 220.0 * FRAGMENTS_STRENGTH * breakup * breakup * speed;
@@ -109,10 +112,32 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
         if (any(greaterThan(abs(pixel - bounds_center), extent))) continue;
         // Inverse wander <= .72 tiles, half-diagonal <= .708. Total < 1.5:
         // a 3x3 neighborhood per band covers all contributors (27 candidates).
-        for (int y = -1; y <= 1; y++) {
-          for (int x = -1; x <= 1; x++) {
-            vec2 cell = candidate + vec2(float(x), float(y));
-            if (any(lessThan(cell, vec2(0.0))) || any(greaterThanEqual(cell, count))) continue;
+        // Only pieces whose footprint can reach this pixel are worth visiting. In
+        // source space that footprint shrinks as the field spreads: bound it by the
+        // earliest release (widest wander) and the latest one (largest piece).
+        float late = FRAGMENTS_STAGGER;
+        float early_time = min(breakup, 1.0);
+        float late_time = clamp((breakup - late) / (1.0 - late), 0.0, 1.0);
+        float late_release = smoothstep(0.0, 0.72, late_time);
+        float footprint = min(1.0, 1.0 / scale) * (1.0 - 0.28 * late_release)
+                        * (1.0 - 0.92 * smoothstep(0.58, 1.0, late_time))
+                        * (1.0 - 0.85 * FX_SHRINK * late_release);
+        float reach = 0.708 * footprint;
+//@if DEPTH
+        // Contact shadows extend .816 tiles from an unshrunk piece.
+        reach *= 1.155;
+//@end
+        reach += 0.72 * FRAGMENTS_DISPERSION * smoothstep(0.0, 0.72, early_time) + 0.002;
+        vec2 grid = (source_guess - grid_origin) / tile - 0.5;
+        vec2 first = max(max(ceil(grid - reach), candidate - 1.0), vec2(0.0));
+        vec2 last = min(min(floor(grid + reach), candidate + 1.0), count - 1.0);
+        for (int y = 0; y <= 2; y++) {
+          if (last.y - float(y) < first.y || result.a > 0.999) break;
+          for (int x = 0; x <= 2; x++) {
+            vec2 cell = last - vec2(float(x), float(y));
+            if (cell.x < first.x || result.a > 0.999) break;
+            vec2 miss = grid - cell;
+            if (dot(miss, miss) > reach * reach) continue;
             vec2 source_center = grid_origin + (cell + 0.5) * tile;
             if (fragments_phase_index(source_center / size) != phase) continue;
             vec2 random = fragments_hash(cell);
@@ -176,7 +201,7 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
 //@if DEPTH
             fragment = fx_shade(fragment, tilt);
 //@end
-            result = fragment + result * (1.0 - fragment.a);
+            result += fragment * (1.0 - result.a);
           }
         }
     }
@@ -189,12 +214,12 @@ vec4 fragments_color(vec3 coords_geo, vec3 size_geo, float breakup) {
     if (FRAGMENTS_RELEASE == 0) return fragments_phase(coords_geo, size_geo, breakup, 0);
     vec4 result = vec4(0.0);
     // Three staggered source groups retain invertible fields and bounded lookup.
-    // Together mode still uses one field (27 candidates); waves use up to 81.
+    // Together considers at most 27 candidates, three release waves 81.
     for (int phase = 0; phase < 3; phase++) {
-        float delay = float(phase) * 0.5 * FRAGMENTS_WAVE_SPAN;
+        float delay = (1.0 - float(phase) * 0.5) * FRAGMENTS_WAVE_SPAN;
         float p = clamp((breakup - delay) / (1.0 - FRAGMENTS_WAVE_SPAN), 0.0, 1.0);
-        vec4 layer = fragments_phase(coords_geo, size_geo, p, phase);
-        result = layer + result * (1.0 - layer.a);
+        result += fragments_phase(coords_geo, size_geo, p, 2 - phase) * (1.0 - result.a);
+        if (result.a > 0.999) break;
     }
     return result;
 }

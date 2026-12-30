@@ -135,8 +135,9 @@ Omitted parameters use current defaults. Exports preserve existing resize settin
 unless a resize effect is requested. See the [update policy](upgrading.md).
 
 The varied fragment renderer checks up to **147 candidate cells per output pixel**,
-or **441** with staged release. The compact renderer uses 27/81. These are
-bounded lookup counts, not benchmark results. Slices checks up to its configured
+or **441** with staged release. The compact renderer uses at most 27/81. These are
+upper bounds, not benchmark results: each frame visits only the cells whose piece
+can reach the pixel at that moment, usually far fewer. Slices checks up to its configured
 2–48 strips; Elastic uses a whole-window warp without particle searches. Window
 area and expanded drawing bounds matter, and fewer particles alone do not
 necessarily make a shader faster. See [validation limits](validation.md).
@@ -206,7 +207,7 @@ from the live pointer.
 | `--pixel-wind` | right, left, up, down; dust travel direction, independent of release order |
 | `--pixel-x`, `--pixel-y` | 0–1; origin for radial release |
 
-Dust searches 33 candidate cells per output pixel. It is a bounded texture
+Dust searches at most 33 candidate cells per output pixel. It is a bounded texture
 animation, without persistent particles or collisions. Wipe/pixelate have no
 candidate search. Studio disables mode-specific controls when they do not apply.
 
