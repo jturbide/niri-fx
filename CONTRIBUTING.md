@@ -18,7 +18,7 @@ environment:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pip install -r requirements/requirements-dev.txt
 npm ci --ignore-scripts
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .

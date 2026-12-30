@@ -1,7 +1,9 @@
 version: 2
 updates:
+  # Dependabot scans / with pyproject.toml's minimum Python, which hides newer-only
+  # tools such as Pillow. Keep development requirements in their own directory.
   - package-ecosystem: pip
-    directory: /
+    directories: ["/", "/requirements"]
     schedule:
       interval: weekly
     open-pull-requests-limit: 2
