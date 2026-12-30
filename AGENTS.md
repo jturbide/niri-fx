@@ -2,7 +2,7 @@
 
 NiriFX generates Niri effects and configuration from validated data. Read
 [CONTRIBUTING.md](CONTRIBUTING.md) for development commands and
-[docs/architecture.md](docs/architecture.md) for module boundaries.
+[docs/development/architecture.md](docs/development/architecture.md) for module boundaries.
 For using NiriFX to configure a desktop, start with [docs/agents.md](docs/agents.md)
 or `python3 -m niri_fx agent-info`.
 
@@ -25,8 +25,9 @@ or `python3 -m niri_fx agent-info`.
 - Public examples and recordings use synthetic content. Keep personal configs,
   absolute workspace paths, session tokens, binaries and raw evidence out of Git.
   Local investigation belongs under ignored `artifacts/`.
-- Update Unreleased, affected guides and roadmap checklists to match observed
-  results. Regenerate catalogs and media through their scripts; retain recording
+- Update Unreleased, affected guides and the roadmap to match observed results. Keep
+  each subject on one page; user guides stay in `docs/`, engineering notes in
+  `docs/development/`. Regenerate catalogs and media through their scripts; retain recording
   provenance and distinguish browser previews from native compositor output.
 - Keep commits focused and honor configured signing. Preserve unrelated changes
   and existing restore snapshots. Do not disable signing to bypass a failure.

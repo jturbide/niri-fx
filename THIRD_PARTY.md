@@ -7,7 +7,7 @@ documentation and synthetic demonstration assets are copyright 2026 Julien
 Turbide and licensed under [MIT](LICENSE), except for the Niri-derived components
 and separately licensed packaging sources below.
 No community shader collection is vendored. Related projects are credited as
-references in [the research notes](docs/related-projects.md).
+references [below](#related-projects).
 
 ## Experimental Niri patches
 
@@ -64,3 +64,16 @@ installed tools. Demo recordings show synthetic content created for this project
 and contributors inspired the requested pixel wipe, disintegration and wisp
 behaviors. NiriFX implements its own GLSL for Niri; no Burn My Windows shader
 source, textures or preview recordings are included.
+
+## Related projects
+
+Other ways to animate Niri or other desktops. NiriFX includes no code from them.
+
+- [liixini/shaders](https://github.com/liixini/shaders): GLSL transitions for Niri.
+- [Nirimation](https://github.com/XansiVA/nirimation) and
+  [niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection):
+  animation presets for Niri.
+- [niri-animation-rotate](https://github.com/pnbarbeito/niri-animation-rotate): switches
+  between animation files.
+- [Compiz](https://github.com/compiz-reloaded/compiz-plugins-main): the original wobbly
+  windows.

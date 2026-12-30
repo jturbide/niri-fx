@@ -47,7 +47,9 @@ class ScopeTests(unittest.TestCase):
                     (ROOT / path).is_file(), "Review removed or renamed allowlist paths"
                 )
                 self.assertEqual(scope.required_checks([path]), (True, False))
-                self.assertEqual(scope.required_checks([path, "docs/validation.md"]), (True, False))
+                self.assertEqual(
+                    scope.required_checks([path, "docs/development/validation.md"]), (True, False)
+                )
         self.assertEqual(scope.required_checks(["README.md"]), (False, False))
 
     def test_shared_contracts_rendering_and_unknown_paths_force_the_full_suite(self):
@@ -106,7 +108,9 @@ class ScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(scope.required_checks([path]), (True, True))
                 self.assertEqual(
-                    scope.required_checks(["docs/validation.md", "niri_fx/agent.py", path]),
+                    scope.required_checks(
+                        ["docs/development/validation.md", "niri_fx/agent.py", path]
+                    ),
                     (True, True),
                 )
         self.assertEqual(scope.required_checks([]), (True, True))
