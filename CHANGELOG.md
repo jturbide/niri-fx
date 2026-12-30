@@ -9,6 +9,9 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Added
 
+- `niri-fx native cleanup` reviews and removes retained compositor bundles that no
+  session, selection, rollback, shared setting or kept recipe uses, along with
+  duplicate copies left in the change history by earlier versions.
 - Local Studio can review setup or updates from the complete installed NiriFX
   package, cancel without changes and select the reviewed session for next login.
   Installed, running and selected versions remain distinct; updates preserve
@@ -29,6 +32,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 - Native Studio shows whether desktop settings are shared or saved as a copy,
   with a visible **Share normal Niri settings** review using the configuration
   selected when Studio opens. No extra launch flag is needed.
+- Applying native effects no longer writes a second copy of the compositor into
+  the change history, halving the space each new effect recipe uses.
 - Studio uses the newly installed tools for package adoption, then asks users to
   save their draft and reopen before applying more desktop changes.
 - Continuous fragments reuse spring coefficients during long recovery without

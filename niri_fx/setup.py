@@ -733,12 +733,15 @@ def apply_plan(plan, state, expected=None):
             manifest["library_scope"] = plan["library_scope"]
         for i, item in enumerate(plan["changes"]):
             for side in ("before", "after"):
-                if item[side] is not None:
+                # A new bundle file is itself the retained copy, and native
+                # rollback never reads it from history. The hash is enough.
+                if item[side] is not None and not item.get("retained"):
                     atomic_write(folder / f"{i}.{side}", item[side])
             manifest["files"].append(
                 {k: item[k] for k in ("logical", "target", "mode")}
                 | {"before_sha256": digest(item["before"]), "after_sha256": digest(item["after"])}
                 | ({"kind": item["kind"]} if "kind" in item else {})
+                | ({"retained": True} if item.get("retained") else {})
             )
 
         def save():
