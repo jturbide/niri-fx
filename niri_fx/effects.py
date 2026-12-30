@@ -86,6 +86,7 @@ def _template(filename, entry=None):
             else entry,
         )
     for token, snippet in {
+        "MATERIAL": "material",
         "NOISE": "noise",
         "EDGE_COLOR": "edge-color",
         "RESIZE_COMMON": "resize-common",

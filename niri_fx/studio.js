@@ -272,7 +272,10 @@ function labels() {
     capabilities = catalog.families[parameters.family];
   byId("fragment-controls").hidden = !fragment;
   byId("fragment-note").hidden = !fragment;
+  const materials = specs.light_intensity.families;
+  byId("material-controls").hidden = !materials.includes(parameters.family);
   for (const family of Object.keys(catalog.families)) {
+    if (materials.includes(family)) continue;
     const group = { fragments: "fragment", slices: "slice" }[family] || family;
     byId(group + "-controls").hidden = parameters.family !== family;
   }
