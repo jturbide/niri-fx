@@ -103,6 +103,12 @@ def add_parser(commands):
             action="store_true",
             help="Also reload the verified NiriFX desktop; Apply requires --expect-plan",
         )
+    cleanup = actions.add_parser(
+        "cleanup", help="Review removal of bundles no session or selection uses"
+    )
+    cleanup.add_argument(
+        "--keep", action="append", default=[], metavar="BUNDLE", help="Also keep this bundle"
+    )
     entry = actions.add_parser(
         "session-entry", help="Stage a login launcher and display-manager entry"
     )
@@ -146,6 +152,7 @@ def add_parser(commands):
         share,
         recover,
         rollback,
+        cleanup,
         entry,
         tools_status,
         tools_update,
@@ -163,6 +170,7 @@ def add_parser(commands):
         share,
         recover,
         rollback,
+        cleanup,
         entry,
         tools_update,
         tools_rollback,
@@ -201,6 +209,16 @@ def run(args):
         raise ValueError("--expect-plan requires --apply")
     if action in ("share", "recover") and args.apply and not args.expect_plan:
         raise ValueError("Shared settings changes require --expect-plan from a fresh review")
+    if action == "cleanup":
+        from .native_cleanup import apply_cleanup, cleanup_plan
+
+        result = (
+            apply_cleanup(root, expected=args.expect_plan, keep=args.keep)
+            if args.apply
+            else cleanup_plan(root, keep=args.keep)
+        )
+        print(json.dumps(result | {"dry_run": not args.apply}, indent=2))
+        return 0
     if action == "adopt":
         from .native_package import adopt_plan, apply_adoption
 
