@@ -35,6 +35,9 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Fixed
 
+- Studio accepts connections only from programs of the user who started it. Its
+  session URL is visible to other local users in the browser's process arguments.
+- One idle connection no longer stops Studio from answering for up to ten seconds.
 - `doctor` checks the verified running NiriFX bundle automatically instead of
   inspecting stock Niri on `PATH`. It distinguishes the running session from the
   next-login selection, respects explicit config/binary choices and reports Swap
