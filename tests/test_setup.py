@@ -63,7 +63,7 @@ class SetupTests(unittest.TestCase):
         with patch(
             "niri_fx.capabilities.movement_capability", return_value={"activation_ready": False}
         ):
-            with self.assertRaisesRegex(ValueError, "verified running shader contract"):
+            with self.assertRaisesRegex(ValueError, "need a running NiriFX session"):
                 self.plan()
         self.assertEqual(self.config.read_bytes(), self.original)
         self.args.target = "auto"
@@ -111,7 +111,7 @@ class SetupTests(unittest.TestCase):
         with patch(
             "niri_fx.capabilities.pointer_capability", return_value={"activation_ready": False}
         ):
-            with self.assertRaisesRegex(ValueError, "verified running pointer contract"):
+            with self.assertRaisesRegex(ValueError, "needs a running NiriFX session"):
                 setup.plan_setup(self.args, profile)
         self.args.target = "auto"
         with self.assertRaisesRegex(ValueError, "explicit --target standalone"):

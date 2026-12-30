@@ -1,12 +1,11 @@
 # Arch Linux and CachyOS
 
-Choose `niri-fx` for a released version or `niri-fx-git` for current development.
-Starting with 0.22, **either package includes everything**: Studio, CLI, presets,
-examples, the complete patched compositor and its login entry. There is no
-separate tools or compositor package to install.
+Choose `niri-fx-lite` to add open, close and resize effects to your normal Niri.
+Choose `niri-fx` if you also want move, swap and drag effects: it adds the NiriFX
+session, a modified Niri you select at the login screen. Both contain the same
+Studio, CLI, presets and examples.
 
-Use Studio with stock Niri, or set up the included NiriFX session for advanced
-movement and pointer effects. Installing the package does not change your
+Your normal Niri stays installed either way. Installing a package does not change your
 current session, configuration or enabled effects. Shell integrations remain
 optional.
 
@@ -14,24 +13,35 @@ optional.
 
 Choose one package; they provide the same commands and conflict with each other:
 
-| Package | Source | Update behavior |
-| --- | --- | --- |
-| [`niri-fx`](https://aur.archlinux.org/packages/niri-fx) | Fixed release tag | Versioned updates through your AUR helper |
-| [`niri-fx-git`](https://aur.archlinux.org/packages/niri-fx-git) | Current `main` branch | Development checks or an explicit rebuild |
+| Package | Effects | Contains | Build |
+| --- | --- | --- | --- |
+| [`niri-fx-lite`](https://aur.archlinux.org/packages/niri-fx-lite) | Open, close, resize | Tools only, latest release | Quick, no compositor |
+| [`niri-fx`](https://aur.archlinux.org/packages/niri-fx) | Also move, swap, drag | Tools and NiriFX session, latest release | Compiles the modified Niri |
+| [`niri-fx-git`](https://aur.archlinux.org/packages/niri-fx-git) | Also move, swap, drag | Tools and NiriFX session, current `main` | Compiles the modified Niri |
+
+### Switch between them
+
+Install the other package and accept your package manager's request to replace the
+current one. Profiles, settings and Restore history stay in your home directory.
+
+- **From `niri-fx-lite` to `niri-fx`:** reopen Studio and
+  [set up the session](#use-the-nirifx-session).
+- **From `niri-fx` to `niri-fx-lite`:** log in to normal Niri first. The
+  **NiriFX (package)** login choice is removed with the package. Your saved session
+  files stay, and reinstalling `niri-fx` brings the login choice back.
 
 Review the package's build files before installing. With an existing AUR helper:
 
 ```sh
-paru -S niri-fx
-# Alternatively: yay -S niri-fx
+paru -S niri-fx-lite   # or niri-fx for the NiriFX session
+# Alternatively: yay -S niri-fx-lite
 /usr/bin/niri-fx studio --active
 ```
 
 For development versions, substitute `niri-fx-git`. Read
 [Unreleased](../CHANGELOG.md) for changes beyond the latest release.
-Both packages build the complete compositor from source and currently target
-Arch x86_64. Allow time and memory for the Rust build even if you plan to use
-only the tools with stock Niri.
+`niri-fx` and `niri-fx-git` build the complete compositor from source and currently
+target Arch x86_64. Allow time and memory for the Rust build.
 
 You can also build the release with standard Arch tools:
 
@@ -55,13 +65,14 @@ supported action, then **Review & apply**. Start with
 Native movement hooks are available only in the NiriFX session; installing the
 package does not add them to the running stock compositor.
 
-No separate package, shell source modification or session switch is needed for
-stock-supported effects. NiriFX keeps the normal `niri` package installed for
+No shell source modification or session switch is needed for stock-supported
+effects, and `niri-fx-lite` is enough. NiriFX keeps the normal `niri` package installed for
 its session services, portal configuration and recovery entry.
 
 ## Use the NiriFX session
 
-The package includes the full compositor and a **NiriFX (package)** login entry.
+This needs `niri-fx` or `niri-fx-git`. Both include the full compositor and a
+**NiriFX (package)** login entry.
 From 0.23, local Studio offers **Review setup** near the top of the window.
 Review the files, then choose **Apply for next login**. First setup
 keeps a saved copy of the Niri configuration selected when Studio opened; it does
@@ -107,7 +118,7 @@ existing per-user entry.
 Update one package through your normal AUR workflow. The first update from the
 0.21 tools-only packages also builds and installs the compositor and login entry.
 Existing tools remain usable with stock Niri; adopting the session is your choice.
-No split-package migration or additional package selection is required.
+Existing `niri-fx` and `niri-fx-git` users do not need to change anything.
 
 For `niri-fx-git`, enable your helper's development-package checks (for example,
 `paru -Syu --devel` or `yay -Syu --devel`) or rebuild the recipe. The AUR metadata
@@ -169,7 +180,7 @@ describes the partial copy. Keep that copy for inspection if a conflict is repor
 
 ```sh
 sudo pacman -R niri-fx
-# Use niri-fx-git instead if you installed the development package.
+# Use the name of the package you installed: niri-fx, niri-fx-git or niri-fx-lite.
 ```
 
 Removal deletes package-owned tools, the candidate and chooser entry. It leaves

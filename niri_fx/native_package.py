@@ -131,6 +131,11 @@ def adopt_plan(root, candidate, config=None, *, registered_entry=REGISTERED_ENTR
             "The packaged session uses this user's default XDG native storage; "
             "keep a custom-root installation on its existing per-user login entry"
         )
+    if not any(os.path.lexists(path) for path in (registered_entry, SESSION_LAUNCHER, candidate)):
+        raise ValueError(
+            "The NiriFX session is not installed. Install the full niri-fx package, which "
+            "replaces niri-fx-lite and keeps your settings, then run this command again"
+        )
     registered_entry = native_session._path(registered_entry)
     registered = native_session._read(
         registered_entry, native_session.MAX_METADATA_BYTES, mode=0o644

@@ -1,4 +1,4 @@
-"""Complete Arch archive contract: tools and native session are inseparable."""
+"""Arch archive contracts: complete packages and the light one without a session."""
 
 import base64
 import csv
@@ -206,6 +206,50 @@ class ArchSessionPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "License directory"):
             check.inventory(self.payload, self.files(), name, version)
 
+    def make_light(self):
+        for name in session.PAYLOAD:
+            (self.payload / name).unlink()
+        (self.licenses / "LICENSE.niri").unlink()
+        self.licenses.rename(self.licenses.with_name("niri-fx-lite"))
+        info = (
+            f"pkgname = niri-fx-lite\npkgver = {VERSION}-1\narch = any\nconflict = niri-fx\n"
+            "depend = niri\ndepend = python\ndepend = hicolor-icon-theme\n"
+        )
+        (self.payload / ".PKGINFO").write_text(info)
+        return info
+
+    def test_light_package_has_the_tools_without_any_session_file(self):
+        self.make_light()
+        output = self.root / "extracted"
+        files = check.extract_tar(self.archive(), output)
+        name, _, version = check.package_version(output)
+        self.assertEqual((name, version), ("niri-fx-lite", VERSION))
+        check.inventory(output, files, name, version)
+
+    def test_package_name_must_match_whether_the_session_is_included(self):
+        with self.assertRaisesRegex(ValueError, "Only the complete packages"):
+            check.inventory(self.payload, self.files(), "niri-fx-lite", VERSION)
+        self.make_light()
+        for name in ("niri-fx", "niri-fx-git"):
+            with (
+                self.subTest(name=name),
+                self.assertRaisesRegex(ValueError, "Only the complete packages"),
+            ):
+                check.inventory(self.payload, self.files(), name, VERSION)
+
+    def test_light_package_must_conflict_with_the_complete_one(self):
+        info = self.make_light()
+        path = self.payload / ".PKGINFO"
+        for invalid in (
+            info.replace("conflict = niri-fx\n", ""),
+            info + "provides = niri-fx\n",
+            info + "depend = niri-fx\n",
+            info.replace("arch = any", "arch = x86_64"),
+        ):
+            with self.subTest(pkginfo=invalid), self.assertRaises(ValueError):
+                path.write_text(invalid)
+                check.package_version(self.payload)
+
     def test_unsafe_members_are_rejected_before_any_extraction(self):
         for name, kind in (
             ("../escape", tarfile.REGTYPE),
@@ -232,7 +276,7 @@ class ArchSessionPackageTests(unittest.TestCase):
                     check.extract_tar(self.archive(extra=entry), destination)
                 self.assertFalse(destination.exists())
 
-    def test_neither_tools_only_nor_native_only_archive_is_accepted(self):
+    def test_partial_session_or_missing_tools_are_rejected(self):
         for name in (
             "usr/bin/niri-fx",
             check.DESKTOP,

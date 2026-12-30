@@ -7,6 +7,19 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+### Added
+
+- `niri-fx-lite` Arch package recipe: Studio, CLI and presets for open, close and
+  resize effects in normal Niri, without building the NiriFX session. `niri-fx` and
+  `niri-fx-git` keep their contents, so existing users do not need to change anything.
+- README guide to choosing between normal Niri and the NiriFX session.
+
+### Changed
+
+- Studio, `native adopt` and Move or pointer refusals name the package to install
+  when an effect needs the NiriFX session, instead of reporting a missing file or
+  asking for a matching binary.
+
 ## 0.23.0 - 2026-12-30
 
 ### Added

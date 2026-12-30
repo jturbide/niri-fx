@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit a complete Arch package without installing it or opening a desktop.
+"""Audit a complete or light Arch package without installing it or opening a desktop.
 
 Requires zstd. Extracts bounded regular files into temporary storage and runs the
 packaged entry point with isolated user directories, outside the checkout.
@@ -29,6 +29,7 @@ spec = importlib.util.spec_from_file_location(
 session = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(session)
 METADATA = {".PKGINFO", ".BUILDINFO", ".MTREE"}
+LIGHT = "niri-fx-lite"
 
 DESKTOP = "usr/share/applications/niri-fx-studio.desktop"
 ICON = "usr/share/icons/hicolor/scalable/apps/niri-fx.svg"
@@ -99,7 +100,7 @@ def allowed_file(name):
         or name == "usr/share/doc/niri-fx/README.Arch"
         or re.fullmatch(r"usr/share/doc/niri-fx/examples/[^/]+\.json", name)
         or re.fullmatch(
-            r"usr/share/licenses/niri-fx(?:-git)?/(?:LICENSE|LICENSE\.niri|LICENSE\.packaging|COPYING-NIRI|THIRD_PARTY\.md)",
+            r"usr/share/licenses/niri-fx(?:-git|-lite)?/(?:LICENSE|LICENSE\.niri|LICENSE\.packaging|COPYING-NIRI|THIRD_PARTY\.md)",
             name,
         )
     )
@@ -149,9 +150,12 @@ def extract_tar(unpacked, destination):
                 )
             paths[name] = member
         files = {name for name, member in paths.items() if member.isfile()}
+        # The light package has no session file at all; inventory() ties each
+        # shape to its package name. Any partial session is still rejected.
+        native = session.PAYLOAD if files & session.PAYLOAD else set()
         require(
             METADATA
-            | session.PAYLOAD
+            | native
             | {"usr/bin/niri-fx", DESKTOP, ICON, "usr/share/doc/niri-fx/README.Arch"}
             <= files,
             "Complete tools and native session package payload is incomplete",
@@ -182,9 +186,10 @@ def package_version(root):
             fields.setdefault(key, []).append(value)
     names = fields.get("pkgname", [])
     require(
-        len(names) == 1 and names[0] in {"niri-fx", "niri-fx-git"},
-        "Expected the complete niri-fx or niri-fx-git package",
+        len(names) == 1 and names[0] in {"niri-fx", "niri-fx-git", LIGHT},
+        "Expected the niri-fx, niri-fx-git or niri-fx-lite package",
     )
+    light = names[0] == LIGHT
     relationships = {
         key: {re.split(r"[<>=]", value, maxsplit=1)[0] for value in fields.get(key, [])}
         for key in ("provides", "conflict", "replaces")
@@ -194,16 +199,27 @@ def package_version(root):
         all(values <= {"niri-fx", "niri-fx-git"} for values in relationships.values()),
         "Packages must not provide or conflict with stock Niri or unrelated packages",
     )
-    require(fields.get("arch") == ["x86_64"], "Expected the native x86_64 package")
+    if light:
+        require(
+            fields.get("arch") == ["any"], "The light package must not be architecture-specific"
+        )
+        require(
+            relationships["conflict"] == {"niri-fx"} and not relationships["provides"],
+            "niri-fx-lite must conflict with niri-fx without claiming to provide it",
+        )
+    else:
+        require(fields.get("arch") == ["x86_64"], "Expected the native x86_64 package")
     dependencies = {re.split(r"[<>=]", value, maxsplit=1)[0] for value in fields.get("depend", [])}
+    required = {"niri", "python", "hicolor-icon-theme"}
+    if not light:
+        required |= {"bash", "systemd", "dbus", "wayland", "libglvnd"}
     require(
-        {"niri", "python", "bash", "systemd", "dbus", "wayland", "libglvnd", "hicolor-icon-theme"}
-        <= dependencies,
+        required <= dependencies,
         "Stock session lifecycle or explicit runtime dependency is missing",
     )
     require(
-        not dependencies & {"niri-fx", "niri-fx-git", "niri-fx-compositor-git"},
-        "Complete packages must not depend on a separate NiriFX package",
+        not dependencies & {"niri-fx", "niri-fx-git", LIGHT, "niri-fx-compositor-git"},
+        "Packages must not depend on a separate NiriFX package",
     )
     versions = fields.get("pkgver", [])
     require(len(versions) == 1, "Expected one package version")
@@ -222,6 +238,11 @@ def package_version(root):
 
 
 def inventory(root, files, pkgname, version):
+    light = pkgname == LIGHT
+    require(
+        not files & session.PAYLOAD if light else session.PAYLOAD <= files,
+        "Only the complete packages contain the NiriFX session",
+    )
     license_prefix = f"usr/share/licenses/{pkgname}/"
     require(
         all(
@@ -277,7 +298,8 @@ def inventory(root, files, pkgname, version):
     for name in RESOURCES:
         require((site / "niri_fx" / name).is_file(), f"Missing packaged resource: {name}")
     licenses = root / license_prefix
-    for name in ("LICENSE", "THIRD_PARTY.md", "LICENSE.packaging", "LICENSE.niri"):
+    names = ("LICENSE", "THIRD_PARTY.md", "LICENSE.packaging")
+    for name in names if light else (*names, "LICENSE.niri"):
         require(
             (licenses / name).is_file() and (licenses / name).stat().st_size > 100,
             f"Missing license: {name}",
@@ -415,7 +437,9 @@ def smoke(root, site, temporary, version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("package", type=Path, help="Built niri-fx or niri-fx-git .pkg.tar.zst")
+    parser.add_argument(
+        "package", type=Path, help="Built niri-fx, niri-fx-git or niri-fx-lite .pkg.tar.zst"
+    )
     args = parser.parse_args()
     require(shutil.which("zstd") is not None, "Install zstd to read the Arch package")
     package = args.package.resolve()
@@ -427,7 +451,7 @@ def main():
         files = extract(package, root, temporary)
         pkgname, pkgver, version = package_version(root)
         site = inventory(root, files, pkgname, version)
-        native = session.inventory(root, site, pkgname)
+        native = None if pkgname == LIGHT else session.inventory(root, site, pkgname)
         styles = smoke(root, site, temporary, version)
     print(
         json.dumps(
@@ -441,7 +465,7 @@ def main():
                 "catalog_entries": styles,
                 "status": "passed",
                 "native": native,
-                "scope": "complete archive, CLI/resources and native provenance; no installation, compositor execution or desktop connection",
+                "scope": "complete archive, CLI/resources and any native provenance; no installation, compositor execution or desktop connection",
             },
             indent=2,
         )

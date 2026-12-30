@@ -31,7 +31,9 @@ function createSessionSetup({ catalog, onApplied }) {
           ? "Ready for your next NiriFX login"
           : "No NiriFX session is selected"
       : {
-          missing: "Add the NiriFX session",
+          missing: snapshot?.next_login
+            ? "Session package not installed"
+            : "Want move, swap and drag effects?",
           ready: "Set up your NiriFX session",
           update: "Update your NiriFX session",
           current: "Your selected session is up to date",
@@ -51,7 +53,7 @@ function createSessionSetup({ catalog, onApplied }) {
       : snapshot.detail || "Check again to inspect the installed package and your selection.";
     element("session-installed").textContent = snapshot.installed
       ? `NiriFX ${snapshot.installed.version} · build ${short(snapshot.installed.build_id)}`
-      : "Complete package not installed";
+      : "NiriFX session not installed";
     element("session-next-login").textContent = snapshot.recovery
       ? `Selected build is ${snapshot.recovery.condition}: ${snapshot.recovery.reason}`
       : snapshot.next_login
@@ -71,6 +73,7 @@ function createSessionSetup({ catalog, onApplied }) {
       element(id).disabled = busy;
     element("session-apply").disabled ||= !review;
     element("session-plan").hidden = !review;
+    element("session-install-guide").textContent = "Which package do I need?";
     element("session-install-guide").hidden = state !== "missing";
   }
 
