@@ -36,7 +36,7 @@ test("complete combo playback preserves settings and renders selected action loo
       await evaluate(
         '[...document.querySelectorAll("#library-results [data-style]")].slice(0,5).map(node=>node.dataset.style)',
       ),
-      ["fragment-flow", "soft-landing", "slow-burn", "ribbon-current", "snappy"],
+      ["fragment-flow", "breaking-glass", "holodeck", "paper-to-ash", "soft-landing"],
     );
     await evaluate('document.querySelector("[data-style=fragment-flow]").click()');
     assert.equal(

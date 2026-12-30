@@ -906,10 +906,21 @@ PRESETS.update(
 PRESETS.update(
     {
         "burn-away": Effect(
-            family="burn", material_angle=14, edge_hue=26, edge_saturation=0.95, open_ms=1300, close_ms=1300
+            family="burn",
+            material_angle=14,
+            edge_hue=26,
+            edge_saturation=0.95,
+            open_ms=1300,
+            close_ms=1300,
         ),
         "shattered-glass": Effect(
-            family="glass", material_x=0.6, material_y=0.38, edge_hue=195, edge_saturation=0.45, open_ms=1200, close_ms=1250
+            family="glass",
+            material_x=0.6,
+            material_y=0.38,
+            edge_hue=195,
+            edge_saturation=0.45,
+            open_ms=1200,
+            close_ms=1250,
         ),
         "molten-pour": Effect(
             family="liquid", edge_hue=210, edge_saturation=0.3, open_ms=1100, close_ms=1150
@@ -918,7 +929,40 @@ PRESETS.update(
             family="hologram", edge_hue=188, edge_saturation=0.85, open_ms=1150, close_ms=1100
         ),
         "page-roll": Effect(
-            family="curl", material_angle=26, edge_hue=40, edge_saturation=0.2, open_ms=1000, close_ms=1000
+            family="curl",
+            material_angle=26,
+            edge_hue=40,
+            edge_saturation=0.2,
+            open_ms=1000,
+            close_ms=1000,
+        ),
+        "blue-flame": Effect(
+            family="burn",
+            material_angle=-18,
+            material_scale=1.25,
+            edge_hue=212,
+            edge_saturation=0.9,
+            light_intensity=1.15,
+            open_ms=1200,
+            close_ms=1200,
+        ),
+        "liquid-gold": Effect(
+            family="liquid",
+            material_scale=1.3,
+            edge_hue=42,
+            edge_saturation=0.9,
+            light_intensity=1.25,
+            open_ms=1150,
+            close_ms=1200,
+        ),
+        "emerald-scan": Effect(
+            family="hologram",
+            material_scale=0.75,
+            edge_hue=140,
+            edge_saturation=0.9,
+            light_intensity=1.1,
+            open_ms=1000,
+            close_ms=950,
         ),
     }
 )

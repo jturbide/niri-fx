@@ -130,6 +130,9 @@ class CuratedProfileTests(unittest.TestCase):
             tuple(RECOMMENDED_PROFILES),
             (
                 "fragment-flow",
+                "breaking-glass",
+                "holodeck",
+                "paper-to-ash",
                 "soft-landing",
                 "slow-burn",
                 "ribbon-current",
@@ -208,8 +211,8 @@ class CuratedProfileTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(PRESETS), 80)
-        self.assertEqual(len(PROFILES), 29)
+        self.assertEqual(len(PRESETS), 88)
+        self.assertEqual(len(PROFILES), 36)
         for name, (opening, closing, _) in PROFILE_RECIPES.items():
             if name in PROFILE_TUNING:
                 continue

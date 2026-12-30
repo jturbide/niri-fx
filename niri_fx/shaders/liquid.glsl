@@ -63,12 +63,17 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
     float whole = fx_capture(clamp(source, vec2(18.0), max(size - 18.0, vec2(18.0))), size).a;
     color = mix(color, color / max(color.a, 0.01) * whole, wet * step(0.05, color.a) * step(px.y, size.y + 480.0 * u));
     float body = color.a;
+    // A saturated glow color turns the melting content into tinted metal.
+    vec3 tint = fx_edge_color();
+    float bright = max(max(tint.r, tint.g), tint.b), vivid = (bright - min(min(tint.r, tint.g), tint.b)) / max(bright, 0.01);
+    float metal = vivid * vivid * smoothstep(0.03, 0.5, p) * min(power, 1.0);
+    color.rgb = mix(color.rgb, tint * (0.3 * body + 0.7 * dot(color.rgb, vec3(0.299, 0.587, 0.114))), metal);
     vec3 light = normalize(vec3(-0.45, -0.62, 0.64));
     color.rgb *= mix(1.0, clamp(0.3 + 0.7 * dot(normal, light) / light.z, 0.3, 1.25), wet);
     float gloss = pow(max(dot(normal, normalize(light + vec3(0.0, 0.0, 1.0))), 0.0), 60.0);
     // A soft second light wraps the opposite rim, as if lit through the liquid.
     float under = pow(max(dot(normal.xy, vec2(0.55, 0.7)), 0.0), 2.0) * shoulder;
-    vec3 sheen = mix(fx_edge_color(), vec3(1.0), 0.75) * gloss * 0.9 + fx_edge_color() * under * 0.38;
+    vec3 sheen = mix(tint, vec3(1.0), 0.75) * gloss * 0.9 + tint * under * 0.38;
     color.rgb = min(color.rgb + sheen * body * wet * power, vec3(body));
     return color * clamp(f + 0.5, 0.0, 1.0) + outside;
 }
