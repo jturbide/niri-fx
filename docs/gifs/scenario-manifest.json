@@ -1241,12 +1241,12 @@
         "no compositor response claim"
       ],
       "file": "docs/gifs/workflow-portable-recipe.gif",
-      "bytes": 733759,
+      "bytes": 733898,
       "sources": {
         "scripts/record-portable-recipe.mjs": "3fb8768637f0f6dbe6574926fd8b38eda575a34d0d5f06da623b8d7d55dcb5dd",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
         "niri_fx/profiles.py": "cd5bf3d7b70c5d63688f79eb880eec7ff6ff7b1e70534301e8cfc05387ad8432",
-        "niri_fx/documents.py": "7ff3cf067101368b9f46b7159a7234c5248d891276d10974768f539e7345c64c",
+        "niri_fx/documents.py": "b3df5aa4a372ef395a26fcde17895afef39f66d48972201454145c39defb50ad",
         "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
         "niri_fx/effect-core.js": "fb4dec4d0d7fe16cafa32b30a419435d4b7c044dd0c5f0176ae4102487c77a09",
         "niri_fx/library.js": "db62001a526eb9656f5eba3a7f280d32aac6483a2ee2bfb4194b3c5e3589c684",
@@ -1260,11 +1260,11 @@
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "f13b7c3415e23861d4b8fbaa4fbf3382d77f49482885ffac1eab221929c72ad4",
-        "inputs_sha256": "67e6b4318aac32a9e8678a8535881cf5007344bd3acd9e3978b96fa12ca00135",
+        "preview_sha256": "542c2387758eaa126afb99f61190b7413db9a7c462324b7ec485dfac212bafec",
+        "inputs_sha256": "01b1778c34104332b8511d5499c4ebc325ce33459eae49fbb82daba4fa1bcd97",
         "studio": {
-          "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "version": "0.25.1",
+          "build": "b74225afae78"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -2741,7 +2741,7 @@
         "movement_focus": 0,
         "movement_ms": 900
       },
-      "scale": 1.0,
+      "scale": 1,
       "overrides": {
         "open_ms": 1400,
         "close_ms": 1400
@@ -2894,7 +2894,7 @@
         "movement_focus": 0,
         "movement_ms": 900
       },
-      "scale": 1.0,
+      "scale": 1,
       "overrides": {
         "open_ms": 1400,
         "close_ms": 1400
@@ -3047,7 +3047,7 @@
         "movement_focus": 0,
         "movement_ms": 900
       },
-      "scale": 1.0,
+      "scale": 1,
       "overrides": {
         "open_ms": 1400,
         "close_ms": 1400
@@ -3200,7 +3200,7 @@
         "movement_focus": 0,
         "movement_ms": 900
       },
-      "scale": 1.0,
+      "scale": 1,
       "overrides": {
         "open_ms": 1400,
         "close_ms": 1400
