@@ -62,14 +62,13 @@ its session services, portal configuration and recovery entry.
 ## Use the NiriFX session
 
 The package includes the full compositor and a **NiriFX (package)** login entry.
-The development version of local Studio offers **Review setup** near the top of
-the window. Review the files, then choose **Apply for next login**. First setup
+From 0.23, local Studio offers **Review setup** near the top of the window.
+Review the files, then choose **Apply for next login**. First setup
 keeps a saved copy of the Niri configuration selected when Studio opened; it does
 not apply an unsaved Studio draft. Enable shared settings later from the session
 controls if you want normal Niri edits to follow both sessions.
 
-The CLI remains available in released versions. Before first use, review setup
-as your normal user:
+You can use the CLI instead. Before first use, review setup as your normal user:
 
 ```sh
 /usr/bin/niri-fx native adopt --config ~/.config/niri/config.kdl
@@ -92,7 +91,7 @@ still in stock Niri. It opens the selected NiriFX configuration so you can prepa
 Move, Swap and other effects before logging in. Opening this editor and previewing
 a style leave your session unchanged.
 
-The development version adds a visible settings card for
+Version 0.23 adds a visible settings card for
 [sharing normal Niri settings](shared-settings.md); first apply your choices for
 the next login, then review sharing. In 0.22.2, follow the guide's explicit
 `--shared-config` launch instructions to access the existing sharing controls.
@@ -121,7 +120,7 @@ page still uses its existing Studio process. Existing per-user launchers may
 precede packaged commands; use `/usr/bin/niri-fx --version` and
 `/usr/bin/niri-fx studio --active` to inspect and open the system installation.
 
-In the development version of local Studio, **Review update** uses the installed
+From 0.23, **Review update** in local Studio uses the installed
 package's tools, even if Studio is still running an earlier retained version.
 **Cancel** changes nothing. After Apply, save any draft and reopen Studio from
 its launcher. The compositor selection takes effect at the next NiriFX login;

@@ -121,7 +121,7 @@ niri-fx setup --target standalone --custom ./my-combo.json --no-launcher
 read the target, affected paths, notes, content hashes and `plan_sha256`.
 Temporary parser probes are removed after validation.
 
-Development `doctor` automatically selects a verified running managed NiriFX
+From 0.23, `doctor` automatically selects a verified running managed NiriFX
 bundle, keeping its identity separate from the next-login selection. Explicit
 `--config` or `--niri-binary` disables that choice; provide both to inspect a
 particular pair. Read `diagnostic_scope` and `native_session` before interpreting

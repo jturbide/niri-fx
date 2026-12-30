@@ -22,6 +22,23 @@ packages include Studio, CLI, presets and the complete compositor session. The
 Python wheel remains a tools installation. PyPI and Flatpak packages are not
 currently provided by this project.
 
+## 0.23.0 prerelease
+
+[NiriFX 0.23.0](https://github.com/jturbide/niri-fx/releases/tag/v0.23.0) builds the
+NiriFX session from Niri 26.12, so current Niri configurations are accepted and
+the Arch packages build against current system libraries. Building from source
+needs Rust 1.88 or newer.
+
+Local Studio can review session setup and updates from an installed complete
+package, preview continuous fragments interactively and offer to share normal
+Niri settings. `doctor` checks the running NiriFX session without extra arguments.
+
+Follow [the 0.23 upgrade steps](upgrading.md#from-0222-to-0230). Updating a package
+does not change an adopted session until you review and apply the update.
+The 26.12 session passed package checks and most nested compositor checks, but
+it has not been tested as a real login. See [tested environments and known
+limits](validation.md#niri-2612-base), and keep the ordinary Niri entry available.
+
 ## 0.22.2 prerelease
 
 [NiriFX 0.22.2](https://github.com/jturbide/niri-fx/releases/tag/v0.22.2) fixes
@@ -31,7 +48,7 @@ native storage argument supplied by older retained launchers.
 
 This maintenance release backports only that fix onto 0.22.1. Effect defaults,
 compositor patches and document schemas are unchanged. Newer Studio features and
-diagnostics remain on `main` under [Unreleased](../CHANGELOG.md#unreleased).
+diagnostics arrived in [0.23.0](#0230-prerelease).
 
 Follow [the 0.22.2 upgrade steps](upgrading.md#from-0221-to-0222). Existing managed
 installations need a reviewed package adoption or tools update before their
@@ -328,13 +345,13 @@ signing and publishing a version.
 Maintainers can exercise a published release wheel and a candidate wheel with
 `scripts/test-upgrade.py`. Download the old wheel and its `SHA256SUMS` from
 [v0.20.0](https://github.com/jturbide/niri-fx/releases/tag/v0.20.0), build the
-0.22.2 candidate wheel, then run from the checkout:
+0.23.0 candidate wheel, then run from the checkout:
 
 ```sh
 python3 scripts/test-upgrade.py \
   --from-wheel artifacts/upgrade-v020/niri_fx-0.20.0-py3-none-any.whl \
   --checksums artifacts/upgrade-v020/SHA256SUMS \
-  --to-wheel dist/niri_fx-0.22.2-py3-none-any.whl \
+  --to-wheel dist/niri_fx-0.23.0-py3-none-any.whl \
   --browser
 ```
 

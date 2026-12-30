@@ -21,6 +21,29 @@ Use the manifest selection printed after building; newer attempts no longer
 replace the fixed manifests used by older releases and launchers. The versioned
 upgrade notes below describe their original release workflows.
 
+## From 0.22.2 to 0.23.0
+
+0.23.0 builds the NiriFX session from Niri 26.12 instead of 26.04. Effect
+defaults and document schemas are unchanged, so saved profiles and recipes keep
+working. Keep retained sessions, Restore history and the ordinary Niri login entry.
+
+Update your Arch package through your normal AUR workflow, then review and apply
+the new session with the system command:
+
+```sh
+/usr/bin/niri-fx native adopt
+/usr/bin/niri-fx native adopt --apply --expect-plan REVIEWED_SHA256
+```
+
+Omit `--config` for an existing selection. The new compositor starts at your next
+NiriFX login; the previous selection is kept for
+[rollback](native-session.md#roll-back), which still depends on the system libraries it
+was built against. You can also open the installed Studio
+with `/usr/bin/niri-fx studio --active` and choose **Review update**.
+
+For source installations, rebuild the session with Rust 1.88 or newer and follow
+[the tools update workflow](tool-updates.md#subsequent-updates).
+
 ## From 0.22.1 to 0.22.2
 
 0.22.2 fixes managed Studio launchers that exit with

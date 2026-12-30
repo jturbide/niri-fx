@@ -43,7 +43,7 @@ python3 -m niri_fx doctor --text
 python3 -m niri_fx doctor --text --niri-binary /path/to/candidate/bin/niri
 ```
 
-In the development version, ordinary `doctor` identifies a running managed
+From 0.23, ordinary `doctor` identifies a running managed
 NiriFX session and checks its retained executable and startup configuration.
 The report distinguishes that running bundle from the bundle selected for next
 login, so an update waiting for login does not replace the current diagnostic
