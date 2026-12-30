@@ -11,7 +11,12 @@ from dataclasses import replace
 from pathlib import Path
 
 from . import native_session
-from .documents import MAX_DOCUMENT_BYTES, effect_document, parse_document
+from .documents import (
+    MAX_DOCUMENT_BYTES,
+    effect_document,
+    parse_document,
+    retained_document_matches,
+)
 from .effects import fragment_motion_eligible, render_kdl
 from .fragment_motion import PRESETS as FRAGMENT_PRESETS
 from .fragment_motion import fragment_documents, parse_fragment_motion
@@ -186,13 +191,14 @@ def validate_customization(recipe, files, baseline_root, *, variant):
     if files["config.kdl"] != _configured_root(baseline_root, recipe["overlay_file"]):
         raise ValueError("Native customization root no longer matches its retained baseline")
     document, effect = _document(recipe["document"])
-    if document != recipe["document"]:
+    if not retained_document_matches(recipe["document"], document):
         raise ValueError("Native customization document is not canonical")
     _validate_choices(effect, recipe["fragment_preset"], variant, retained=True)
     return {
         "schema": RECIPE_SCHEMA,
         "baseline_bundle": recipe["baseline_bundle"],
-        "document": document,
+        # Keep the retained text: tools rolled back to an older release must read it.
+        "document": recipe["document"],
         "fragment_preset": recipe["fragment_preset"],
     }
 
@@ -210,8 +216,10 @@ def portable_recipe(root, bundle_id, *, report=None):
     """
     report = report or native_session.inspect_bundle(root, bundle_id)
     recipe = report.get("customization")
-    if not recipe or recipe["fragment_preset"] is None:
+    if not recipe:
         return recipe
+    if recipe["fragment_preset"] is None:
+        return {**recipe, "document": _document(recipe["document"])[0]}
     files = _owned_files(report)
     if report.get("shared"):
         overlay = files["shared/native.kdl"]

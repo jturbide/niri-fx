@@ -22,9 +22,9 @@ packages include Studio, CLI, presets and the complete compositor session. The
 Python wheel remains a tools installation. PyPI and Flatpak packages are not
 currently provided by this project.
 
-## 0.25.0 prerelease
+## 0.25.1 prerelease
 
-[NiriFX 0.25.0](https://github.com/jturbide/niri-fx/releases/tag/v0.25.0) adds windows
+[NiriFX 0.25.1](https://github.com/jturbide/niri-fx/releases/tag/v0.25.1) adds windows
 that burn, shatter like glass, melt, scan in as holograms or roll away like paper.
 Seven new looks bring the choice to 36, and all of them work in normal Niri. Studio adds
 **Intensity**, **Speed** and **Glow color** sliders and **Surprise me**, and thirteen
@@ -34,7 +34,10 @@ The session is unchanged from 0.23.0, including its
 [tested environments and known limits](validation.md#niri-2612-base): it has not been
 tested as a real login.
 
-Follow [the 0.25 upgrade steps](upgrading.md#from-0240-to-0250).
+Version 0.25.0 was tagged but never published here: it refused session settings saved by
+earlier versions. Use 0.25.1.
+
+Follow [the 0.25 upgrade steps](upgrading.md#from-0240-to-0251).
 
 ## 0.24.0 prerelease
 
@@ -373,13 +376,13 @@ signing and publishing a version.
 Maintainers can exercise a published release wheel and a candidate wheel with
 `scripts/test-upgrade.py`. Download the old wheel and its `SHA256SUMS` from
 [v0.20.0](https://github.com/jturbide/niri-fx/releases/tag/v0.20.0), build the
-0.25.0 candidate wheel, then run from the checkout:
+0.25.1 candidate wheel, then run from the checkout:
 
 ```sh
 python3 scripts/test-upgrade.py \
   --from-wheel artifacts/upgrade-v020/niri_fx-0.20.0-py3-none-any.whl \
   --checksums artifacts/upgrade-v020/SHA256SUMS \
-  --to-wheel dist/niri_fx-0.25.0-py3-none-any.whl \
+  --to-wheel dist/niri_fx-0.25.1-py3-none-any.whl \
   --browser
 ```
 
