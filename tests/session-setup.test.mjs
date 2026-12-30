@@ -25,7 +25,7 @@ const plan = {
   notes: ["Your saved recipe and previous session remain available."],
 };
 
-async function fixture(t, { session = ready, hosted = false } = {}) {
+async function fixture(t, { session = ready, hosted = false, review = plan, applied = null } = {}) {
   const html = execFileSync(
     "python3",
     [
@@ -69,7 +69,7 @@ print(preview_document(PRESETS['balanced'], connection=connection, hosted=hosted
     if (path === "/session-status") return response.end(JSON.stringify(session));
     if (path === "/session-review") {
       pending = true;
-      return response.end(JSON.stringify(plan));
+      return response.end(JSON.stringify(review));
     }
     if (path === "/session-cancel") {
       assert.equal(body.expected, fingerprint);
@@ -91,6 +91,7 @@ print(preview_document(PRESETS['balanced'], connection=connection, hosted=hosted
         action: null,
         next_login: { ...ready.next_login, tools_version: "0.23.0", build_id: "new-build" },
       };
+      if (applied) session = applied;
       if (rejectApply === "uncertain") {
         session = { ...session, reopen_required: true, apply_uncertain: true };
         return response.writeHead(400).end(
@@ -270,6 +271,67 @@ test("reopening the same page keeps uncertain setup fenced and first setup names
     /not shared automatically.*\/example\/niri\/config.kdl.*draft is not applied/,
   );
 });
+
+for (const condition of ["missing", "damaged"])
+  test(`a ${condition} next-login build locks activation and offers a reviewed recovery`, async (t) => {
+    const cleared = condition === "missing";
+    const session = {
+      ...ready,
+      state: "recover",
+      action: "recover",
+      next_login: null,
+      activation_locked: true,
+      recovery: { condition, target: cleared ? "none" : "previous", reason: "Synthetic reason" },
+      detail: `The build selected for your next NiriFX login is ${condition}.`,
+    };
+    const view = await fixture(t, {
+      session,
+      review: {
+        ...plan,
+        intent: "recover",
+        selection: { selected: cleared ? null : fingerprint },
+        notes: ["Settings change: the previous version uses its own saved copy."],
+      },
+      applied: { ...session, state: "ready", recovery: undefined, selection_cleared: cleared },
+    });
+    const { browser } = view;
+    const text = (id) => browser.evaluate(`byId('${id}').textContent`);
+    const before = await draft(browser);
+    assert.match(await text("session-setup-title"), new RegExp(condition));
+    assert.match(await text("session-next-login"), new RegExp(`${condition}: Synthetic reason`));
+    assert.equal(await text("session-review"), "Review recovery");
+    assert.match(await text("active-look"), /locked until the NiriFX session is recovered/);
+    for (const id of ["review-selection", "restore-selection"])
+      assert.equal(await browser.evaluate(`byId('${id}').disabled`), true);
+    assert.equal(await browser.evaluate("byId('export').disabled"), false);
+    assert.equal(view.requests.length, 0, "Opening Studio must not start recovery");
+    if (process.env.NIRIFX_SESSION_SCREENSHOTS) {
+      mkdirSync(process.env.NIRIFX_SESSION_SCREENSHOTS, { recursive: true });
+      await view.click("session-review");
+      await browser.evaluate("scrollTo(0,0)");
+      const shot = await browser.rpc("Page.captureScreenshot", { format: "png" });
+      writeFileSync(
+        join(process.env.NIRIFX_SESSION_SCREENSHOTS, `session-${condition}.png`),
+        Buffer.from(shot.data, "base64"),
+      );
+      await view.click("session-cancel");
+    }
+    await view.click("session-review");
+    assert.match(
+      await text("session-plan-title"),
+      cleared ? /Clear the unusable/ : /Return to your previous/,
+    );
+    assert.equal(await browser.evaluate("byId('session-plan-details').open"), true);
+    assert.match(await text("session-plan-notes"), /Settings change/);
+    await view.click("session-apply");
+    assert.equal(
+      await text("session-setup-title"),
+      cleared ? "No NiriFX session is selected" : "Ready for your next NiriFX login",
+    );
+    assert.match(await text("session-setup-detail"), /reopen/);
+    assert.equal(await browser.evaluate("byId('review-selection').disabled"), true);
+    assert.equal(await draft(browser), before);
+  });
 
 test("missing packages show installation guidance while hosted Studio has no session controls", async (t) => {
   const missing = await fixture(t, {

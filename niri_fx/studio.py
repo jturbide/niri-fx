@@ -17,7 +17,7 @@ from .capabilities import pointer_capability
 from .catalog import STYLES
 from .documents import MAX_DOCUMENT_BYTES
 from .integration import make_custom_preset, read_shell_presets, update_registry
-from .library import Library, studio_target
+from .library import Library, SessionRecoveryRequired, studio_target
 from .preview import preview_document
 from .storage import atomic_write
 from .studio_installation import StudioInstallation
@@ -79,7 +79,13 @@ def make_server(arguments, effect):
     to the shared Library backend.
     """
     token = secrets.token_urlsafe(32)
-    target = studio_target(arguments)
+    # An unusable selection cannot say which configuration it owned. Keep drafts
+    # and recovery available, but fence every desktop writer for this launch.
+    locked = False
+    try:
+        target = studio_target(arguments)
+    except SessionRecoveryRequired:
+        target, locked = "standalone", True
     preferences_path = (
         Path(getattr(arguments, "state", Path(arguments.registry).parent)).expanduser()
         / "studio-preferences.json"
@@ -97,6 +103,14 @@ def make_server(arguments, effect):
         getattr(arguments, "custom", None) or getattr(arguments, "profile", None)
     )
 
+    def session_state(value):
+        # Repairing the selection outside this launch still needs a new target.
+        repaired = locked and value["state"] not in ("recover", "blocked")
+        return value | {
+            "reopen_required": session_changed or repaired,
+            "activation_locked": locked,
+        }
+
     def connection():
         value = {
             "origin": server.origin,
@@ -104,7 +118,7 @@ def make_server(arguments, effect):
             "target": target,
             "view": "editor" if getattr(arguments, "edit", False) else "library",
             "installation": installation.snapshot(),
-            "session": session.snapshot() | {"reopen_required": session_changed},
+            "session": session_state(session.snapshot()),
         }
         if target == "native":
             from .capabilities import swap_capability
@@ -269,10 +283,10 @@ def make_server(arguments, effect):
                     if self.path == "/session-apply":
                         session_changed = True
                     elif self.path == "/session-status":
-                        result = result | {"reopen_required": session_changed}
+                        result = session_state(result)
                     self.respond(200, result)
                     return
-                if session_changed and self.path in (
+                if (session_changed or locked) and self.path in (
                     "/save",
                     "/review",
                     "/apply",
@@ -285,7 +299,9 @@ def make_server(arguments, effect):
                     "/recovery-apply",
                 ):
                     raise ValueError(
-                        "Session setup changed. Save your draft and reopen Studio before applying more settings."
+                        "Recover the NiriFX session and reopen Studio before applying settings."
+                        if not session_changed
+                        else "Session setup changed. Save your draft and reopen Studio before applying more settings."
                     )
                 if self.path in (
                     "/store",

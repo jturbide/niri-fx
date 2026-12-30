@@ -17,7 +17,8 @@ function createFxLibrary({
   let nativeListing = null,
     nativeRestoreAvailable = false,
     nativeSetupChanged = false,
-    sessionSetupChanged = false;
+    sessionSetupChanged = false,
+    sessionMessage = "";
   const sharedBase = nativeOptions?.shared === true;
   const sharedSelectionChanged = () =>
     nativeSetupChanged ||
@@ -900,6 +901,8 @@ function createFxLibrary({
             : "Changes made through your shell or normal Niri files do not reach this saved copy. Choose your effects and apply them first, then review sharing the saved settings. Your unsaved draft is not used.";
       updateNativeButtons();
     }
+    // Refreshing the list must not re-enable controls fenced by session setup.
+    if (sessionSetupChanged) updateNativeButtons();
     cards();
   }
   function updateNativeButtons() {
@@ -913,6 +916,8 @@ function createFxLibrary({
         "native-recovery",
       ])
         element(id).disabled = true;
+      element("active-look").hidden = false;
+      element("active-look").textContent = sessionMessage;
       return;
     }
     if (!native || !nativeListing) return;
@@ -1314,14 +1319,15 @@ function createFxLibrary({
   return {
     sync,
     edit: () => view(true),
-    sessionChanged({ uncertain = false } = {}) {
+    sessionChanged({ uncertain = false, recovery = false } = {}) {
       sessionSetupChanged = true;
+      sessionMessage = recovery
+        ? "Applying effects is locked until the NiriFX session is recovered. You can still edit, save and export."
+        : uncertain
+          ? "Session setup needs checking. Save your draft and reopen Studio to check the selection before applying effects."
+          : "Session updated. Save your draft and reopen Studio before applying effects.";
       invalidate();
       updateNativeButtons();
-      element("active-look").hidden = false;
-      element("active-look").textContent = uncertain
-        ? "Session setup needs checking. Save your draft and reopen Studio to check the selection before applying effects."
-        : "Session updated. Save your draft and reopen Studio before applying effects.";
     },
   };
 }

@@ -22,6 +22,7 @@ from . import (
     native_tools,
     native_tools_launcher,
     package_session,
+    setup,
 )
 from .native_runtime import _bundle_file
 from .storage import digest
@@ -203,6 +204,7 @@ class StudioSession:
         self.pending = None
         self.reopen_required = False
         self.apply_uncertain = False
+        self.selection_cleared = False
 
     def snapshot(self):
         result = {
@@ -215,6 +217,7 @@ class StudioSession:
             "action": None,
             "reopen_required": self.reopen_required,
             "apply_uncertain": self.apply_uncertain,
+            "selection_cleared": self.selection_cleared,
         }
         try:
             report = native_session.status(self.root, socket_path=self.socket)
@@ -232,7 +235,7 @@ class StudioSession:
                     "detail": "Keeps your selected session's configuration and saved effects.",
                 }
                 if bundle["status"] != "metadata-match":
-                    raise ValueError("The selected session is damaged; review recovery first")
+                    return result | self._recovery(report, bundle)
                 if (self.root / "tools/selection.json").exists():
                     selection, _ = native_tools._read_selection(self.root)
                     if selection["phase"] != "active":
@@ -301,6 +304,43 @@ class StudioSession:
         except _READ_ERRORS as error:
             return result | {"state": "blocked", "detail": str(error)}
 
+    @staticmethod
+    def _recovery(report, bundle):
+        """Offer only the version already recorded for rollback, or no selection."""
+        previous = report["selection"].get("previous")
+        usable = any(
+            row["bundle_id"] == previous and row["status"] == "metadata-match"
+            for row in report["bundles"]
+        )
+        try:
+            installed = _installed()
+        except _READ_ERRORS:
+            installed = None
+        problem = (
+            "The build selected for your next NiriFX login is missing."
+            if bundle["condition"] == "missing"
+            else "The build selected for your next NiriFX login is damaged or was changed."
+        )
+        step = (
+            "Review a return to your previous version."
+            if usable
+            else "No earlier version can be used. Review clearing the selection, then set up the "
+            "installed package again."
+        )
+        return {
+            "state": "recover",
+            "installed": installed and {key: installed[key] for key in ("version", "build_id")},
+            "can_review": True,
+            "action": "recover",
+            "recovery": {
+                "condition": bundle["condition"],
+                "target": "previous" if usable else "none",
+                "reason": bundle["reason"],
+            },
+            "detail": f"{problem} {step} Nothing changes until you apply the review. "
+            "Stock Niri stays available at the login screen.",
+        }
+
     def status(self, request):
         if request != {}:
             raise ValueError("Session status accepts no client-selected paths")
@@ -328,6 +368,11 @@ class StudioSession:
         if request != {}:
             raise ValueError("Session review accepts no client-selected paths or settings")
         self.pending = None
+        if self._needs_recovery():
+            plan = native_session.repair_plan(self.root)
+            result = setup.summarize(plan) | {"dry_run": True}
+            self.pending = ("recover", result["plan_sha256"])
+            return result | {"intent": "recover"}
         arguments, intent = self._arguments()
         result = _command(arguments)
         fingerprint = result.get("plan_sha256")
@@ -338,7 +383,7 @@ class StudioSession:
             or not _HASH.fullmatch(fingerprint)
         ):
             raise ValueError("The installed package did not return a valid session review")
-        self.pending = fingerprint
+        self.pending = (intent, fingerprint)
         return result | {"intent": intent}
 
     def _consume(self, request):
@@ -347,20 +392,41 @@ class StudioSession:
             or set(request) != {"expected"}
             or not isinstance(request["expected"], str)
             or not self.pending
-            or request["expected"] != self.pending
+            or request["expected"] != self.pending[1]
         ):
             raise ValueError(
                 "Review session setup again; this review is missing, cancelled or stale"
             )
-        expected, self.pending = self.pending, None
-        return expected
+        reviewed, self.pending = self.pending, None
+        return reviewed
+
+    def _needs_recovery(self):
+        problem = native_session.selection_problem(self.root)
+        return problem is not None and problem["condition"] != "unreadable"
+
+    def _recover(self, expected):
+        # This runs in-process: a refusal has already restored any partial
+        # writes, so it can be reviewed again without reopening Studio.
+        result = setup.apply_plan(
+            native_session.repair_plan(self.root), self.root / "state/selection", expected
+        )
+        result.pop("restore", None)
+        self.reopen_required = True
+        self.selection_cleared = result["selection"]["selected"] is None
+        return result | {
+            "activation": "next-login",
+            "reopen_required": True,
+            "session": self.snapshot(),
+        }
 
     def cancel(self, request):
         self._consume(request)
         return {"cancelled": True}
 
     def apply(self, request):
-        expected = self._consume(request)
+        intent, expected = self._consume(request)
+        if intent == "recover":
+            return self._recover(expected)
         arguments, _ = self._arguments()
         # A killed or disconnected child can finish some writes without a
         # readable success reply. Fence this launch's desktop writers as soon

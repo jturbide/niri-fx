@@ -189,6 +189,7 @@ Keep your retained bundles and profiles while repairing the affected dependency.
 | `/usr/bin/niri-fx` reports `No module named niri_fx` after a Python update | Rebuild your chosen AUR package for the installed Python version. An adopted user's retained launcher loads its own copy of the package and can remain usable while system site-packages are unavailable. |
 | A retained launcher reports an incompatible interpreter or cannot import its tools | Restore a compatible Python installation, or use the repaired system CLI to review adoption of compatible tools. |
 | `/usr/bin/python3` itself is missing or cannot start | Repair the system Python package from a terminal or TTY. Python-based launchers cannot print their own recovery message when their interpreter cannot run. |
+| Studio says the next NiriFX login is missing its build or has a damaged one | Use **Review recovery** in Studio. See [session recovery](native-session.md#recover-a-missing-or-damaged-build). |
 | Niri reports a missing shared library or symbol | Repair the distribution's library/package mismatch, then rebuild the chosen NiriFX package if needed. A previous retained binary may depend on the same unavailable library. |
 
 Use the stock **Niri** login entry while repairing a NiriFX-specific failure.
