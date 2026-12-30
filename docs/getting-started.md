@@ -37,7 +37,7 @@ Download the wheel and `SHA256SUMS` from the same
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index --no-deps ./niri_fx-0.24.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index --no-deps ./niri_fx-0.25.0-py3-none-any.whl
 .venv/bin/niri-fx studio
 ```
 

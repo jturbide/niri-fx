@@ -24,6 +24,47 @@ EARLIER_RECORDINGS = {
 }
 
 
+# Before/after comparisons with a compositor build that no longer matches the
+# current Niri revision. Their reports keep the hash of the exact shader both
+# sides ran, so changes elsewhere in the generator do not outdate the clip.
+GENERATOR_SOURCES = {"niri_fx/effects.py", "niri_fx/presets.py"}
+RECORDED_RESIZE_SHADERS = {
+    "docs/gifs/native-resize-material-fragments-comparison.gif": (
+        "docs/benchmarks/resize-material-continuity.json",
+        (0, 2),
+        "balanced",
+        0.9,
+    ),
+    "docs/gifs/native-resize-material-triangles-comparison.gif": (
+        "docs/benchmarks/resize-material-continuity.json",
+        (1, 3),
+        "triangle-shatter",
+        0.9,
+    ),
+    "docs/gifs/native-resize-close-comparison.gif": (
+        "docs/benchmarks/resize-close.json",
+        (0, 1),
+        "triangle-shatter",
+        0.75,
+    ),
+}
+
+
+def same_recorded_shader(clip):
+    """Whether the generator still produces the shader shown on both sides."""
+    if clip["file"] not in RECORDED_RESIZE_SHADERS or clip.get("revision") not in (
+        EARLIER_RECORDINGS
+    ):
+        return False
+    from niri_fx.effects import PRESETS, resize_shader
+
+    report, sides, preset, strength = RECORDED_RESIZE_SHADERS[clip["file"]]
+    clips = json.loads((ROOT / report).read_text())["clips"]
+    effect = replace(PRESETS[preset], resize=True, resize_ms=1500, resize_strength=strength)
+    current = hashlib.sha256(resize_shader(effect).encode()).hexdigest()
+    return all(clips[side]["shader_sha256"] == current for side in sides)
+
+
 def without_fences(text):
     return re.sub(r"^```[^\n]*\n.*?^```\s*$", "", text, flags=re.M | re.S)
 
@@ -45,6 +86,8 @@ def recording_sources(clip, errors):
     for source, digest in clip.get("sources", {}).items():
         path = ROOT / source
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            if source in GENERATOR_SOURCES and same_recorded_shader(clip):
+                continue
             errors.append(f"Recording source changed; regenerate {name}: {source}")
     for key, patch in (
         ("patch_sha256", "niri-movement.patch"),

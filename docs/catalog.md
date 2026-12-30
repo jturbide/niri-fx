@@ -421,7 +421,8 @@ The same shader can deform a native swap in the optional experimental compositor
 
 ![Two windows curl and reconstruct while exchanging columns](gifs/native-swap-vortex-fold.gif)
 
-The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+Most native clips on this page were recorded on Niri 26.04, before the session moved to
+26.12. Clips of the styles refreshed in 0.25 were recorded on 26.12.
 
 [Control reference](effect-controls.md#distortion) · [Movement requirements](movement.md)
 

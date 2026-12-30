@@ -44,16 +44,16 @@ you do not need to choose individual patches.
 Stock Niri remains available, and NiriFX does not patch your shell's source files.
 
 This README describes `main`, which can include features newer than the latest
-release. [Download v0.24.0](https://github.com/jturbide/niri-fx/releases/tag/v0.24.0)
+release. [Download v0.25.0](https://github.com/jturbide/niri-fx/releases/tag/v0.25.0)
 for the versioned package, or read [choosing a version](docs/releases.md).
 NiriFX is in 0.x development. See the [path to 1.0](docs/stability.md) for planned
 stability guarantees and acceptance criteria.
 
-**New in 0.24:** Studio opens on complete looks. Pick one, press **Apply look**,
-and use **Undo last apply** to go back. **Customize** and **My looks** are there
-when you want them. Thirteen new looks bring the choice to 29, and
-[`niri-fx-lite`](docs/arch-linux.md) is a quick install for normal Niri.
-[What's changed](CHANGELOG.md#0240---2026-12-30) ·
+**New in 0.25:** windows can burn, shatter like glass, melt, scan in as holograms or roll
+away like paper, with seven new looks for normal Niri. Studio has quick **Intensity**,
+**Speed** and **Glow color** sliders and a **Surprise me** button, and thirteen popular
+effects land softer with real depth.
+[What's changed](CHANGELOG.md#0250---2026-12-30) ·
 [Upgrade a released installation](docs/upgrading.md).
 
 ## Quick start
@@ -189,7 +189,8 @@ and silhouette timing. Available since v0.12.0; existing resize settings are pre
 The [NiriFX session](docs/native-session.md) also uses these shapes for
 native movement and swaps:
 
-The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+Most native clips on this page were recorded on Niri 26.04, before the session moved to
+26.12. Clips of the styles refreshed in 0.25 were recorded on 26.12.
 
 | Triangle swap | Hexagon swap |
 | --- | --- |

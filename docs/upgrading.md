@@ -21,6 +21,23 @@ Use the manifest selection printed after building; newer attempts no longer
 replace the fixed manifests used by older releases and launchers. The versioned
 upgrade notes below describe their original release workflows.
 
+## From 0.24.0 to 0.25.0
+
+Updating applies nothing to your desktop. Saved profiles, favorites, Restore history
+and exported configurations keep their exact values and appearance. Document schemas
+are unchanged, but recipes saved by 0.25.0 include new settings that earlier versions
+do not accept.
+
+Thirteen built-in presets, and the looks that use them, have refined motion: Balanced,
+Explosion, Implosion, Black Hole, Triangle Shatter, Hex Swarm, Hexagon Burst, Hive
+Collapse, Ribbon Wave, Ribbon Transfer, Spring Wobble, Momentum Glide and Vortex Fold.
+Choose and apply one again to get the new version. For the earlier motion, set **Soft
+landing** and **Depth and shadow** to 0.
+
+Close and reopen Studio after updating. If you use the NiriFX session from an Arch
+package, review the update from **Desktop settings**, or with
+`/usr/bin/niri-fx native adopt`. The compositor is the same as in 0.24.0.
+
 ## From 0.23.0 to 0.24.0
 
 0.24.0 changes how Studio opens, not your effects. Saved profiles, favorites,

@@ -7,6 +7,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.25.0 - 2026-12-30
+
 ### Added
 
 - Five light and material effect families for normal Niri open and close: Burn,

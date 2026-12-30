@@ -3,7 +3,8 @@
 The recordings use synthetic window contents. No personal desktop or application
 content is captured.
 
-The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+Most native clips on this page were recorded on Niri 26.04, before the session moved to
+26.12. Clips of the styles refreshed in 0.25 were recorded on 26.12.
 
 Every browser recorder uses Studio's dark theme, whatever the machine prefers.
 

@@ -37,6 +37,15 @@ configuration tests retain explicit reviews, stale-plan refusal and unchanged
 unsaved drafts. These checks use owned files and synthetic session capabilities;
 they do not activate effects on the login desktop or validate compositor output.
 
+The light and material presets and the thirteen presets with refined motion in 0.25 were
+opened and closed at their own timing in nested stock Niri 26.04 and 26.12, with dark,
+light and see-through windows. Every window arrived intact and left an empty output,
+frames were inspected, and the compositor reported no shader errors. After a fix to piece
+shadows, the refined presets and Page Roll ran again on 26.04 and on the 26.12 session
+build. On an AMD Radeon 610M integrated GPU at 1080p, Shattered Glass peaked near 13 ms per
+frame and the other new effects near 7 ms or less in a browser timing test. That is shader
+cost only, and Shattered Glass may drop frames at higher resolutions.
+
 The thirteen looks added in 0.24 were also opened and closed at their own timing
 in nested stock Niri 26.04 on an isolated headless output. Every window arrived
 intact and left an empty output, intermediate frames were inspected, and the
@@ -66,8 +75,8 @@ median submission interval matches 26.04 (16.7 ms). Nested Niri occasionally
 stopped answering for ten seconds on both versions; the cause is not confirmed.
 
 No login session on real outputs was tested on this base. Results below that name
-revision `8ed0da44`, and all native recordings and benchmarks, were captured on
-Niri 26.04.
+revision `8ed0da44`, and native benchmarks, were captured on Niri 26.04. Clips of the
+styles refreshed in 0.25 were recorded again on 26.12; older ones still show 26.04.
 
 ## Arch packages
 
@@ -1129,7 +1138,7 @@ by the harness; the installed compositor and active desktop effect are preserved
 - 147 Python tests cover portable spring validation, unchanged ordinary timing,
   registry spring triples, separate window/desktop picker review, strict runtime capability parsing, refused activation
   and Apply rechecks, alongside existing snapshot/Restore protections.
-- The catalog contains 80 presets and 29 profiles with shader previews and portable settings.
+- The catalog contains 88 presets and 36 profiles with shader previews and portable settings.
   The three desktop packs additionally have stock workspace/camera/overview
   recordings. Canvas previews show their window effects only.
 - Mixed-shape checks cover every primary/secondary pair in documents, mixture
