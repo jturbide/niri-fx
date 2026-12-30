@@ -44,6 +44,9 @@ effect. **Advanced controls** shows the less common ones. The
 [settings reference](settings.md) explains each option. Undo and Redo keep your last
 100 changes.
 
+If a Fragments or Slices effect stutters, set **Drawing detail** to **Lighter** under
+**Advanced controls**.
+
 To compare two versions, choose **Pin A**, change something, then use **Show A/B**.
 
 ## Try dragging

@@ -11,6 +11,8 @@ release are in the
 | Every preset and look | GLSL compilation, plus rendered start, middle and end frames in a software browser | Intact when open, empty when closed, no leftover pixels |
 | Python and browser exports | The same test documents through both | Same values and shaders |
 | Light and material presets, and the 13 refined ones | Opened and closed in nested stock Niri 26.04 and 26.12, with dark, light and see-through windows | Clean, no shader errors |
+| Presets added in 0.26 | Opened and closed in nested Niri 26.12, mostly in dark windows; some also in light, see-through, small and large ones | Clean, no shader errors |
+| Drawing detail: Lighter | Three presets in nested Niri 26.12; same shaders from Python and the browser | Clean, no shader errors |
 | Looks added in 0.24 | Same, on 26.04 | Clean, no shader errors |
 | Apply, undo and conflicts | Temporary configs through the real app and command line, including iNiR's helper | Exact original files restored, later edits never overwritten |
 | Arch packages | Built, installed, updated and removed in clean Arch containers with two test users | Settings and normal Niri unchanged |

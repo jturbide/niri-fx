@@ -82,9 +82,10 @@ in normal Niri. Other looks leave those timings alone.
 ## Performance
 
 Most effects are light, but they all cost more on large windows and high-resolution
-displays. Shattered Glass is the heaviest of the material effects. Drawing it takes up to
-about 13 ms per frame at 1080p on a small integrated GPU (Radeon 610M), where the others
-stay near 7 ms or less.
+displays. On a small integrated GPU (Radeon 610M) at 1080p, with a nearly full-screen
+window, 93 of the 96 presets fit within a 60 Hz frame (16.7 ms). Triangle Shatter, Mixed
+Confetti and Shuffled Slats peak at about 17 ms. At 1440p, Shattered Glass and more of the
+dense effects no longer fit in a large window.
 
 If a Fragments or Slices effect stutters, set **Drawing detail** to **Lighter**: in
 **Customize**, open the **Detailed editor** and turn on **Advanced controls**. Pieces then

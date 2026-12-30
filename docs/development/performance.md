@@ -6,9 +6,10 @@ has not been measured.
 
 ## Results
 
-**Integrated GPU.** On an AMD Radeon 610M at 1080p, Shattered Glass peaked near 13 ms per
-frame and the other material effects stayed near 7 ms or less. A 60 Hz display leaves
-16.7 ms per frame. This was a browser test of drawing time for one window, so Niri's own
+**Integrated GPU.** On an AMD Radeon 610M at 1080p with a nearly full-screen window,
+Shattered Glass peaked at 15 ms per frame and the other material effects at 10 ms or less.
+A 60 Hz display leaves 16.7 ms per frame. Three of the 96 presets exceeded it: Triangle
+Shatter and Mixed Confetti at 17.1 ms and Shuffled Slats at 16.8 ms. At 1440p, Shattered Glass peaked at 27 ms. This was a browser test of drawing time for one window, so Niri's own
 work comes on top.
 
 The families added in 0.26, measured the same way with a window that nearly fills a
