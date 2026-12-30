@@ -78,6 +78,7 @@ xdg-open /tmp/meteor-shower.html
 python3 -m niri_fx preview --preset explosion \
   --particles 1500 --gravity-strength 0.85 --scatter 150 \
   --rotation random --spin 240 --swirl 180 --dispersion 0.8 --stagger 0.16 \
+  --landing 0 --depth 0 \
   --open-ms 900 --close-ms 900 --no-resize --output /tmp/orbit-burst.html
 xdg-open /tmp/orbit-burst.html
 ```

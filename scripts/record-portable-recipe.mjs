@@ -130,7 +130,11 @@ try {
     }`,
       [input, source.split("/").at(-1)],
     );
-    assert.deepEqual(await evaluate("effectDocument()"), input);
+    // Older examples omit settings added since; Studio fills in their defaults.
+    assert.deepEqual(
+      await evaluate("effectDocument()"),
+      await callFunction("function(input){return normalizePreset(input)}", [input]),
+    );
     await evaluate(
       "if(byId('customization-panel').hidden)byId('workspace-customize').click();document.querySelector('[data-library-action=movement]').click();byId('combo-options').open=true;byId('fragment-tuning').open=false",
     );

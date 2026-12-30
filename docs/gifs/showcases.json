@@ -2124,6 +2124,83 @@
           "source": "examples/profiles/jelly-twist.json"
         }
       ]
+    },
+    {
+      "name": "profile-inferno",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "INFERNO",
+          "source": "examples/profiles/inferno.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-spirit-fire",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "SPIRIT FIRE",
+          "source": "examples/profiles/spirit-fire.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-breaking-glass",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "BREAKING GLASS",
+          "source": "examples/profiles/breaking-glass.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-molten-gold",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "MOLTEN GOLD",
+          "source": "examples/profiles/molten-gold.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-holodeck",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "HOLODECK",
+          "source": "examples/profiles/holodeck.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-scan-and-shatter",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "SCAN AND SHATTER",
+          "source": "examples/profiles/scan-and-shatter.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-paper-to-ash",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "PAPER TO ASH",
+          "source": "examples/profiles/paper-to-ash.json"
+        }
+      ]
     }
   ]
 }

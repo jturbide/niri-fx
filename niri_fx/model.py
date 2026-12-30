@@ -43,6 +43,8 @@ ELASTIC_ANCHORS = {
     "bottom-right": (1.0, 1.0),
 }
 PRESET_SCHEMA = 3
+# Light and material families share intensity, detail and glow color controls.
+MATERIALS = ("burn", "glass", "liquid", "hologram", "curl")
 # Capabilities describe renderer support, never activation. Resize requires an
 # explicit flag or profile slot even when a family has a resize renderer.
 FAMILIES = {
@@ -63,6 +65,7 @@ FAMILIES = {
         "wisps",
         "distortion",
         "hexagons",
+        *MATERIALS,
     )
 }
 
@@ -403,6 +406,26 @@ class Effect:
         unit=" ms",
         integer=True,
     )
+    # Both finishing controls affect only opening and closing. Zero, the default,
+    # keeps recipes saved before 0.25 on their original shader text.
+    landing: float = parameter(
+        0,
+        basic=True,
+        label="Soft landing",
+        families=(),
+        group="timing",
+        limits=(0, 1),
+        token="LANDING",
+    )
+    depth: float = parameter(
+        0,
+        basic=True,
+        label="Depth and shadow",
+        families=("fragments", "slices", "elastic", "distortion", "hexagons"),
+        group="timing",
+        limits=(0, 1),
+        token="DEPTH",
+    )
     gravity: str = parameter(
         "space",
         basic=True,
@@ -581,7 +604,7 @@ class Effect:
     edge_hue: float = parameter(
         30,
         label="Edge color hue",
-        families=("dissolve", "wisps"),
+        families=("dissolve", "wisps", *MATERIALS),
         group="color",
         limits=(0, 360),
         unit="°",
@@ -658,7 +681,7 @@ class Effect:
     edge_saturation: float = parameter(
         0,
         label="Edge saturation",
-        families=("dissolve", "wisps"),
+        families=("dissolve", "wisps", *MATERIALS),
         group="color",
         limits=(0, 1),
         token="EDGE_SATURATION",
@@ -667,7 +690,7 @@ class Effect:
         1,
         basic=True,
         label="Edge brightness",
-        families=("dissolve", "wisps"),
+        families=("dissolve", "wisps", *MATERIALS),
         group="color",
         limits=(0, 1),
         token="EDGE_BRIGHTNESS",
@@ -1045,6 +1068,49 @@ class Effect:
         group="distortion",
         limits=(0, 1),
         token="GLITCH_CHROMA",
+    )
+    light_intensity: float = parameter(
+        1,
+        basic=True,
+        label="Light intensity",
+        families=MATERIALS,
+        group="material",
+        limits=(0, 1.5),
+        token="LIGHT_INTENSITY",
+    )
+    material_scale: float = parameter(
+        1,
+        basic=True,
+        label="Detail size",
+        families=MATERIALS,
+        group="material",
+        limits=(0.5, 1.5),
+        token="MATERIAL_SCALE",
+    )
+    material_angle: float = parameter(
+        0,
+        label="Travel angle",
+        families=("burn", "curl"),
+        group="material",
+        limits=(-60, 60),
+        token="MATERIAL_ANGLE",
+        unit="°",
+    )
+    material_x: float = parameter(
+        0.5,
+        label="Impact X",
+        families=("glass",),
+        group="material",
+        limits=(0, 1),
+        token="MATERIAL_X",
+    )
+    material_y: float = parameter(
+        0.5,
+        label="Impact Y",
+        families=("glass",),
+        group="material",
+        limits=(0, 1),
+        token="MATERIAL_Y",
     )
     movement_strength: float = parameter(
         0.64,

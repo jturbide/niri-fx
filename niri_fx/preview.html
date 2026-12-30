@@ -106,6 +106,14 @@
                 >
                   Try fragment dragging
                 </button>
+                <button id="surprise-look" class="button-secondary" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v5M16.5 18.5h5"
+                    />
+                  </svg>
+                  Surprise me
+                </button>
                 <button id="replay-look" class="button-secondary" type="button">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" />
@@ -178,6 +186,24 @@
                 This preview uses the native fragment response and square mesh with synthetic
                 content; it does not measure desktop performance.</small
               >
+            </section>
+            <section id="quick-tuning" class="quick-tuning" aria-label="Quick adjustments">
+              <div class="quick-control">
+                <label for="quick-intensity">Intensity</label>
+                <output id="quick-intensity-value" for="quick-intensity"></output>
+                <input id="quick-intensity" type="range" min="0" max="100" step="1" />
+              </div>
+              <div class="quick-control">
+                <label for="quick-speed">Speed</label>
+                <output id="quick-speed-value" for="quick-speed"></output>
+                <input id="quick-speed" type="range" min="0" max="100" step="1" />
+              </div>
+              <div class="quick-control" id="quick-color-control">
+                <label for="quick-color">Glow color</label>
+                <output id="quick-color-value" for="quick-color"></output>
+                <input id="quick-color" type="range" min="0" max="360" step="1" />
+              </div>
+              <button id="quick-undo" class="button-quiet" type="button" disabled>Undo</button>
             </section>
             <p id="caption"></p>
             <p id="combo-preview-status" role="status" hidden></p>
@@ -677,6 +703,7 @@
     </script>
     <!--@EFFECT_CORE_JS@-->
     <!--@MOTION_JS@-->
+    <!--@QUICK_TUNING_JS@-->
     <!--@LIBRARY_JS@-->
     <!--@POINTER_PREVIEW_JS@-->
     <!--@FRAGMENT_PREVIEW_JS@-->

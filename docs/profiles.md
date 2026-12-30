@@ -98,9 +98,9 @@ managed NiriFX session.
 
 ## Choose a finished pairing
 
-Start with **Recommended** in Studio for ten complete looks: Fragment Flow,
-Soft Landing, Slow Burn, Ribbon Current, Snappy, Event Horizon, Playful Motion,
-Honeycomb, Spotlight and Geometric Flow. **See all 29 looks** opens the rest.
+Start with **Recommended** in Studio for thirteen complete looks: Fragment Flow,
+Breaking Glass, Holodeck, Paper To Ash, Soft Landing, Slow Burn, Ribbon Current, Snappy, Event Horizon, Playful Motion,
+Honeycomb, Spotlight and Geometric Flow. **See all 36 looks** opens the rest.
 Their opening and closing effects have coordinated timing and modest refinements to travel,
 rotation or spring settling. The individual source presets keep their settings.
 
@@ -129,6 +129,13 @@ registrations and Noctalia preset packs need a reviewed update to add the new na
 | `tile-sweep` | Directional Wave | Directional Wave | Small tiles build the window from one side to the other |
 | `starfall` | Mixed Confetti | Mixed Confetti | Stars gather into a window, then rain down |
 | `jelly-twist` | Jelly | Twist Snap | A wobbly arrival and a twisting exit |
+| `breaking-glass` | Shattered Glass | Shattered Glass | Shards fly together, then the window cracks and falls |
+| `holodeck` | Hologram Scan | Hologram Scan | A projector scans the window in and beams it out |
+| `paper-to-ash` | Page Roll | Burn Away | A page unrolls, then burns to ash |
+| `inferno` | Burn Away | Burn Away | Fire uncovers the window, then burns it away |
+| `spirit-fire` | Blue Flame | Blue Flame | The same slow burn in cold blue flame |
+| `molten-gold` | Liquid Gold | Liquid Gold | The window turns to gold as it pours in and melts away |
+| `scan-and-shatter` | Hologram Scan | Shattered Glass | A hologram becomes solid, then breaks like glass |
 | `burst-and-drift` | Explosion | Dust Drift | A strong arrival followed by drifting dust |
 | `frost-and-fragments` | Frost Vanish | Pixel Dust | A frosted reveal that breaks into pixels |
 | `spring-and-ember` | Spring Wobble | Ember Erosion | A playful spring with a monochrome fade |

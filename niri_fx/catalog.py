@@ -123,6 +123,29 @@ PROFILE_RECIPES = {
     ),
     "starfall": ("mixed-confetti", "mixed-confetti", "Stars gather into a window, then rain down"),
     "jelly-twist": ("jelly", "twist-snap", "A wobbly arrival and a twisting exit"),
+    "inferno": ("burn-away", "burn-away", "Fire uncovers the window, then burns it away"),
+    "spirit-fire": ("blue-flame", "blue-flame", "The same slow burn in cold blue flame"),
+    "breaking-glass": (
+        "shattered-glass",
+        "shattered-glass",
+        "Shards fly together, then the window cracks and falls",
+    ),
+    "molten-gold": (
+        "liquid-gold",
+        "liquid-gold",
+        "The window turns to gold as it pours in and melts away",
+    ),
+    "holodeck": (
+        "hologram-scan",
+        "hologram-scan",
+        "A projector scans the window in and beams it out",
+    ),
+    "scan-and-shatter": (
+        "hologram-scan",
+        "shattered-glass",
+        "A hologram becomes solid, then breaks like glass",
+    ),
+    "paper-to-ash": ("page-roll", "burn-away", "A page unrolls, then burns to ash"),
 }
 PROFILE_MOTIONS = {f"{key}-motion": value for key, value in MOTION_PACKS.items()}
 PROFILE_RECIPES.update(
@@ -139,6 +162,9 @@ RECOMMENDED_PROFILES = {
     name: PROFILE_RECIPES[name][2]
     for name in (
         "fragment-flow",
+        "breaking-glass",
+        "holodeck",
+        "paper-to-ash",
         "soft-landing",
         "slow-burn",
         "ribbon-current",
@@ -312,6 +338,19 @@ PROFILE_TUNING = {
         },
     },
     "jelly-twist": {"open": {"open_ms": 760}, "close": {"close_ms": 600}},
+    "inferno": {
+        "open": {"open_ms": 1000, "light_intensity": 1.2},
+        "close": {"close_ms": 1050, "light_intensity": 1.2},
+    },
+    "spirit-fire": {"open": {"open_ms": 1000}, "close": {"close_ms": 1050}},
+    "breaking-glass": {"open": {"open_ms": 800}, "close": {"close_ms": 800}},
+    "molten-gold": {"open": {"open_ms": 900}, "close": {"close_ms": 950}},
+    "holodeck": {"open": {"open_ms": 800}, "close": {"close_ms": 750}},
+    "scan-and-shatter": {
+        "open": {"open_ms": 900, "edge_hue": 195},
+        "close": {"close_ms": 1000, "edge_hue": 195, "edge_saturation": 0.65},
+    },
+    "paper-to-ash": {"open": {"open_ms": 780}, "close": {"close_ms": 800}},
 }
 
 
@@ -344,6 +383,27 @@ COLLECTIONS = {
         "label": "Coordinated action sets",
         "description": "Finished looks with matching resize and movement choices",
         "styles": tuple(ACTION_SETS),
+    },
+    "materials": {
+        "label": "Light and materials",
+        "description": "Fire, glass, liquid, holograms and paper with real light and shadow",
+        "styles": (
+            "breaking-glass",
+            "holodeck",
+            "paper-to-ash",
+            "inferno",
+            "spirit-fire",
+            "molten-gold",
+            "scan-and-shatter",
+            "burn-away",
+            "blue-flame",
+            "shattered-glass",
+            "molten-pour",
+            "liquid-gold",
+            "hologram-scan",
+            "emerald-scan",
+            "page-roll",
+        ),
     },
     "desktop": {
         "label": "Desktop motion",

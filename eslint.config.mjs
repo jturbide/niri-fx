@@ -31,8 +31,12 @@ export default [
   },
   {
     files: ["niri_fx/library.js"],
-    languageOptions: { globals: { createEffectCore: "readonly" } },
+    languageOptions: { globals: { createEffectCore: "readonly", createQuickTuning: "readonly" } },
     rules: { "no-unused-vars": ["error", { varsIgnorePattern: "^createFxLibrary$" }] },
+  },
+  {
+    files: ["niri_fx/quick-tuning.js"],
+    rules: { "no-unused-vars": ["error", { varsIgnorePattern: "^createQuickTuning$" }] },
   },
   {
     files: ["niri_fx/effect-core.js"],

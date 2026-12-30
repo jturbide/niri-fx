@@ -7,6 +7,7 @@ belong to more than one collection. The full catalog remains available.
 | Collection ID | Look | Start with |
 | --- | --- | --- |
 | `action-sets` | Coordinated effects with separately enabled resize/movement companions | Fragments Motion |
+| `materials` | Fire, glass, liquid, holograms and paper with light and shadow | Breaking Glass, Holodeck or Paper To Ash |
 | `desktop` | Window effects with workspace, camera and overview timing | Balanced Motion |
 | `movement` | Timed rearrangement, from trailing pieces to whole-window deformation | Fragment Wake or Spring Rebound |
 | `everyday` | Compact movement and readable arrivals | Soft Landing, Snappy or Spotlight |

@@ -17,6 +17,8 @@ The next 0.x delivery focuses on Studio usability, session setup and motion qual
 - [x] Make complete looks the Studio starting point, with immediate preview,
       one Apply action after inline review, optional customization and clear Undo.
       Shipped in [0.24.0](CHANGELOG.md#0240---2026-12-30) with thirteen more looks.
+- [x] Add effects with light, material and depth, quick sliders and curated random
+      pairings, and refine popular effects, in [0.25.0](CHANGELOG.md#0250---2026-12-30).
 - [x] Set up and update an installed NiriFX session directly from local Studio,
       with review, cancellation, preserved recipes and clear next-login status.
 - [x] Reduce dense-history fragment recovery costs while preserving queued

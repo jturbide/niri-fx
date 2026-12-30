@@ -140,7 +140,8 @@ The **Movement and swaps** collection groups styles tuned for rearranging
 windows. They also work as stock opening and closing styles; native movement
 requires the NiriFX session.
 
-The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+Most native clips on this page were recorded on Niri 26.04, before the session moved to
+26.12. Clips of the styles refreshed in 0.25 were recorded on 26.12.
 
 | Fragment Wake | Ribbon Transfer | Momentum Glide |
 | --- | --- | --- |

@@ -11,7 +11,7 @@
 **Explode windows into fragments. Slide them into ribbons. Make them wobble.**
 
 NiriFX brings customizable animations to the **niri Wayland compositor**.
-Pick a finished style from **80 presets**, **9 effect families** and **29 ready-made profiles**. For further
+Pick a finished style from **88 presets**, **14 effect families** and **36 ready-made profiles**. For further
 customization, tune it in Studio, online or on your desktop. Use different effects for opening and closing, from a quiet ripple
 to a full window explosion.
 
@@ -44,16 +44,16 @@ you do not need to choose individual patches.
 Stock Niri remains available, and NiriFX does not patch your shell's source files.
 
 This README describes `main`, which can include features newer than the latest
-release. [Download v0.24.0](https://github.com/jturbide/niri-fx/releases/tag/v0.24.0)
+release. [Download v0.25.0](https://github.com/jturbide/niri-fx/releases/tag/v0.25.0)
 for the versioned package, or read [choosing a version](docs/releases.md).
 NiriFX is in 0.x development. See the [path to 1.0](docs/stability.md) for planned
 stability guarantees and acceptance criteria.
 
-**New in 0.24:** Studio opens on complete looks. Pick one, press **Apply look**,
-and use **Undo last apply** to go back. **Customize** and **My looks** are there
-when you want them. Thirteen new looks bring the choice to 29, and
-[`niri-fx-lite`](docs/arch-linux.md) is a quick install for normal Niri.
-[What's changed](CHANGELOG.md#0240---2026-12-30) ·
+**New in 0.25:** windows can burn, shatter like glass, melt, scan in as holograms or roll
+away like paper, with seven new looks for normal Niri. Studio has quick **Intensity**,
+**Speed** and **Glow color** sliders and a **Surprise me** button, and thirteen popular
+effects land softer with real depth.
+[What's changed](CHANGELOG.md#0250---2026-12-30) ·
 [Upgrade a released installation](docs/upgrading.md).
 
 ## Quick start
@@ -189,7 +189,8 @@ and silhouette timing. Available since v0.12.0; existing resize settings are pre
 The [NiriFX session](docs/native-session.md) also uses these shapes for
 native movement and swaps:
 
-The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+Most native clips on this page were recorded on Niri 26.04, before the session moved to
+26.12. Clips of the styles refreshed in 0.25 were recorded on 26.12.
 
 | Triangle swap | Hexagon swap |
 | --- | --- |
@@ -237,6 +238,20 @@ camera and overview springs.
 
 [Try a motion pack](docs/desktop-motion.md) · [Browse desktop profiles](https://jturbide.github.io/niri-fx/gallery/?collection=desktop)
 
+### Light and materials
+
+Windows that burn, shatter, melt, scan in or roll away like paper, in normal Niri.
+
+| Burn Away | Shattered Glass | Molten Pour |
+| --- | --- | --- |
+| ![Fire burns the window away from the bottom up](docs/gifs/preset-burn-away.gif) | ![A window cracks into 3D shards that catch the light](docs/gifs/preset-shattered-glass.gif) | ![A window melts into glossy liquid and drips away](docs/gifs/preset-molten-pour.gif) |
+
+| Hologram Scan | Page Roll | Liquid Gold |
+| --- | --- | --- |
+| ![A projector beam draws the window as a hologram](docs/gifs/preset-hologram-scan.gif) | ![A window peels up and rolls away like paper](docs/gifs/preset-page-roll.gif) | ![A window turns to gold as it melts](docs/gifs/preset-liquid-gold.gif) |
+
+[Controls and GPU cost](docs/effect-controls.md#light-and-material-effects)
+
 ### Finished pairings
 
 Choose a coordinated opening and closing look by name; detailed tuning is optional.
@@ -249,7 +264,7 @@ Choose a coordinated opening and closing look by name; detailed tuning is option
 | --- | --- | --- |
 | ![Triangles assemble and hexagons drift away](docs/gifs/profile-geometric-flow.gif) | ![Waving ribbons arrive and alternating strips leave](docs/gifs/profile-ribbon-current.gif) | ![A gentle elastic arrival and a frosted exit](docs/gifs/profile-soft-landing.gif) |
 
-[Browse all 29 profiles](docs/profiles.md) · [Choose by collection](docs/collections.md)
+[Browse all 36 profiles](docs/profiles.md) · [Choose by collection](docs/collections.md)
 
 ### Slices, springs and hexagons
 
@@ -333,7 +348,7 @@ python3 -m niri_fx list --profiles --text
 python3 -m niri_fx studio --profile fragment-flow
 ```
 
-[All 29 profiles, commands and downloads](docs/profiles.md) ·
+[All 36 profiles, commands and downloads](docs/profiles.md) ·
 [Ghost and Shockwave](docs/gifs/profile-ghost-and-shockwave.gif)
 
 ## Resize
@@ -534,7 +549,7 @@ compare shader costs while keeping the same particles and motion.
 
 | Feature | Requirement |
 | --- | --- |
-| Open/close, nine families | Stock Niri with animations enabled |
+| Open/close, 14 families | Stock Niri with animations enabled |
 | Resize, four families | Stock Niri; choose a profile action or a style with `--resize` |
 | Movement, swaps, pointer wobble, continuous fragments and interruption continuity | NiriFX session (the full `niri-fx` package or a source build) |
 | iNiR/iRiS, DMS, Noctalia pickers | Optional [shell integrations](docs/compatibility.md) |

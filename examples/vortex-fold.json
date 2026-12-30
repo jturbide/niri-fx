@@ -32,6 +32,8 @@
     "tile_size": 28,
     "scatter": 125,
     "open_ms": 1000,
+    "landing": 0.5,
+    "depth": 0.8,
     "close_ms": 900,
     "gravity": "space",
     "gravity_strength": 0.7,

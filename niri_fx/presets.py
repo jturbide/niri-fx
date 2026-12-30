@@ -13,7 +13,7 @@ PRESETS = {
         dispersion=0.3,
         stagger=0.1,
     ),
-    "balanced": Effect(),
+    "balanced": Effect(landing=0.7, depth=0.75),
     "fragment-wake": Effect(
         fragment_shape="triangle",
         particles=420,
@@ -42,6 +42,8 @@ PRESETS = {
         movement_ms=900,
         open_ms=700,
         close_ms=650,
+        landing=0.5,
+        depth=0.8,
     ),
     "momentum-glide": Effect(
         family="elastic",
@@ -54,6 +56,8 @@ PRESETS = {
         movement_ms=750,
         open_ms=520,
         close_ms=480,
+        landing=1,
+        depth=0.6,
     ),
     # Movement uses only part of each breakup path before reconstructing. These
     # settings keep the window recognizable during transit; their open/close
@@ -137,6 +141,8 @@ PRESETS = {
         fragment_orientation=12,
         open_ms=820,
         close_ms=780,
+        landing=0.65,
+        depth=0.9,
     ),
     "circle-burst": Effect(
         fragment_shape="circle",
@@ -179,6 +185,8 @@ PRESETS = {
         stagger=0.08,
         open_ms=880,
         close_ms=830,
+        landing=0.65,
+        depth=0.8,
     ),
     "dramatic": Effect(
         scatter=180,
@@ -201,6 +209,8 @@ PRESETS = {
         spin=300,
         dispersion=1,
         stagger=0.12,
+        landing=0.65,
+        depth=0.85,
     ),
     "implosion": Effect(
         scatter=30,
@@ -212,6 +222,8 @@ PRESETS = {
         spin=260,
         dispersion=1,
         stagger=0.2,
+        landing=0.55,
+        depth=0.85,
     ),
     "earth": Effect(
         scatter=65,
@@ -236,6 +248,8 @@ PRESETS = {
         swirl=30,
         dispersion=0.55,
         stagger=0.22,
+        landing=0.55,
+        depth=0.85,
     ),
     "space": Effect(
         scatter=100,
@@ -372,6 +386,8 @@ PRESETS = {
         wave_speed=1.5,
         open_ms=1100,
         close_ms=1050,
+        landing=0.45,
+        depth=0.8,
     ),
     "shuffled-slats": Effect(
         family="slices",
@@ -477,6 +493,8 @@ PRESETS = {
         elastic_damping=1.5,
         open_ms=1000,
         close_ms=900,
+        landing=1,
+        depth=0.7,
     ),
     "rubber-band": Effect(
         family="elastic",
@@ -749,6 +767,8 @@ PRESETS.update(
             movement_strength=0.42,
             open_ms=1000,
             close_ms=900,
+            landing=0.5,
+            depth=0.8,
         ),
         "soft-swirl": Effect(
             family="distortion",
@@ -768,7 +788,14 @@ PRESETS.update(
 PRESETS.update(
     {
         "hexagon-burst": Effect(
-            family="hexagons", hex_size=22, hex_spread=1.1, hex_spin=160, open_ms=950, close_ms=900
+            family="hexagons",
+            hex_size=22,
+            hex_spread=1.1,
+            hex_spin=160,
+            open_ms=950,
+            close_ms=900,
+            landing=0.55,
+            depth=0.8,
         ),
         "hive-collapse": Effect(
             family="hexagons",
@@ -779,6 +806,8 @@ PRESETS.update(
             hex_stagger=0.5,
             open_ms=1100,
             close_ms=1050,
+            landing=0.55,
+            depth=0.8,
         ),
         "signal-glitch": Effect(
             family="distortion",
@@ -899,6 +928,70 @@ PRESETS.update(
             open_ms=1000,
             close_ms=950,
             movement_strength=0.48,
+        ),
+    }
+)
+
+PRESETS.update(
+    {
+        "burn-away": Effect(
+            family="burn",
+            material_angle=14,
+            edge_hue=26,
+            edge_saturation=0.95,
+            open_ms=1300,
+            close_ms=1300,
+        ),
+        "shattered-glass": Effect(
+            family="glass",
+            material_x=0.6,
+            material_y=0.38,
+            edge_hue=195,
+            edge_saturation=0.45,
+            open_ms=1200,
+            close_ms=1250,
+        ),
+        "molten-pour": Effect(
+            family="liquid", edge_hue=210, edge_saturation=0.3, open_ms=1100, close_ms=1150
+        ),
+        "hologram-scan": Effect(
+            family="hologram", edge_hue=188, edge_saturation=0.85, open_ms=1150, close_ms=1100
+        ),
+        "page-roll": Effect(
+            family="curl",
+            material_angle=26,
+            edge_hue=40,
+            edge_saturation=0.2,
+            open_ms=1000,
+            close_ms=1000,
+        ),
+        "blue-flame": Effect(
+            family="burn",
+            material_angle=-18,
+            material_scale=1.25,
+            edge_hue=212,
+            edge_saturation=0.9,
+            light_intensity=1.15,
+            open_ms=1200,
+            close_ms=1200,
+        ),
+        "liquid-gold": Effect(
+            family="liquid",
+            material_scale=1.3,
+            edge_hue=42,
+            edge_saturation=0.9,
+            light_intensity=1.25,
+            open_ms=1150,
+            close_ms=1200,
+        ),
+        "emerald-scan": Effect(
+            family="hologram",
+            material_scale=0.75,
+            edge_hue=140,
+            edge_saturation=0.9,
+            light_intensity=1.1,
+            open_ms=1000,
+            close_ms=950,
         ),
     }
 )

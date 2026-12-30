@@ -2,6 +2,7 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("docs_check_labels", ROOT / "scripts/check-docs.py")
@@ -30,6 +31,23 @@ class RecordingLabels(unittest.TestCase):
         current = json.loads((ROOT / "experimental/native-compatibility.json").read_text())
         for revision in (current["upstream_revision"], "0" * 40, None):
             self.assertIn("regenerate", self.errors(self.clip(revision=revision))[0])
+
+    def test_generator_edits_need_the_recorded_shader(self):
+        clips = json.loads((ROOT / "docs/gifs/scenario-manifest.json").read_text())["clips"]
+        recorded = [clip for clip in clips if clip["file"] in check.RECORDED_RESIZE_SHADERS]
+        self.assertEqual(len(recorded), len(check.RECORDED_RESIZE_SHADERS))
+        generator = {"niri_fx/effects.py": "0" * 64}
+        for clip in recorded:
+            with self.subTest(clip["file"]):
+                self.assertEqual(self.errors(clip | {"sources": generator}), [])
+                # Shader files, scripts and other clips keep their exact file hash.
+                other = {"niri_fx/shaders/resize-shaped.glsl": "0" * 64}
+                self.assertEqual(len(self.errors(clip | {"sources": other})), 1)
+                report, sides, preset, strength = check.RECORDED_RESIZE_SHADERS[clip["file"]]
+                changed = (report, sides, preset, strength / 2)
+                with patch.dict(check.RECORDED_RESIZE_SHADERS, {clip["file"]: changed}):
+                    self.assertEqual(len(self.errors(clip | {"sources": generator})), 1)
+        self.assertEqual(len(self.errors(self.clip(sources=generator))), 1)
 
     def test_pages_must_label_earlier_clips(self):
         def labels(text, gifs):

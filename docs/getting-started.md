@@ -37,7 +37,7 @@ Download the wheel and `SHA256SUMS` from the same
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index --no-deps ./niri_fx-0.24.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index --no-deps ./niri_fx-0.25.0-py3-none-any.whl
 .venv/bin/niri-fx studio
 ```
 
@@ -50,7 +50,7 @@ activate the environment with `source .venv/bin/activate`.
 
 1. Studio opens on **Looks → Recommended**. Choose **Fragment Flow**, or try **Snappy**
    for something quick and quiet, **Soft Landing** for a frosted exit, **Slow Burn**
-   for glowing edges or **Honeycomb** for hexagons. **See all 29 looks** shows the rest.
+   for glowing edges or **Honeycomb** for hexagons. **See all 36 looks** shows the rest.
 2. The preview plays automatically; **Replay look** plays it again. Read the
    change summary beside **Apply look**. Studio checks the selection without
    changing files and enables Apply when that review is ready.

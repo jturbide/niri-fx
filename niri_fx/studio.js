@@ -180,7 +180,7 @@ function recordHistory() {
   historyButtons();
 }
 function historyButtons() {
-  byId("undo").disabled = historyIndex < 1;
+  byId("undo").disabled = byId("quick-undo").disabled = historyIndex < 1;
   byId("redo").disabled = historyIndex >= editHistory.length - 1;
 }
 function filterPresets() {
@@ -272,7 +272,10 @@ function labels() {
     capabilities = catalog.families[parameters.family];
   byId("fragment-controls").hidden = !fragment;
   byId("fragment-note").hidden = !fragment;
+  const materials = specs.light_intensity.families;
+  byId("material-controls").hidden = !materials.includes(parameters.family);
   for (const family of Object.keys(catalog.families)) {
+    if (materials.includes(family)) continue;
     const group = { fragments: "fragment", slices: "slice" }[family] || family;
     byId(group + "-controls").hidden = parameters.family !== family;
   }
@@ -1800,6 +1803,11 @@ try {
       refresh();
       recordHistory();
     };
+  byId("quick-undo").onclick = () => {
+    byId("undo").click();
+    // Undoing the last step disables this button; keep keyboard focus nearby.
+    if (byId("quick-undo").disabled) byId("replay-look").focus({ preventScroll: true });
+  };
   byId("name").onchange = recordHistory;
   byId("pin").onclick = () => {
     pinned = { parameters: { ...parameters }, seed };

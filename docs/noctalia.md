@@ -16,7 +16,7 @@ an include plus animation slowdown. Its
 define this file contract. These instructions target **Noctalia 5 / Niri Animations 0.2.0**. Noctalia Shell 4
 uses a different plugin system; use [standalone setup](standalone.md) with that version.
 
-Tested with **Noctalia 5.2.1 and Niri Animations 0.2.0**: the picker loads all
+Tested with **Noctalia 5.2.1 and 5.8.0 with Niri Animations 0.2.0**: the picker loads all
 the exported pack, applies a mixed-action profile and returns to the base settings.
 [Watch the workflow](gifs/workflow-noctalia.gif) or read the
 [test details](validation.md#workflow-and-compositor-scenarios).

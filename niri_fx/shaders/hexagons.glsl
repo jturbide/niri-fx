@@ -2,13 +2,20 @@
 // Pointy hexagons on an axial lattice. Inverse affine flight and a fixed 5x5
 // lookup keep work independent of the number of cells in the window.
 @NOISE@
+//@if DEPTH
+@DEPTH_HELPERS@
+//@end
 vec4 hex_texture(vec2 uv) {
     if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) return vec4(0.0);
     return texture2D(niri_tex, (niri_geo_to_tex * vec3(uv, 1.0)).xy);
 }
 vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
     float p = @PROGRESS@;
+//@if DEPTH
+    if (p <= 0.0) return fx_capture(coords_geo.xy);
+//@else
     if (p <= 0.0) return hex_texture(coords_geo.xy);
+//@end
     if (p >= 1.0) return vec4(0.0);
     vec2 size = max(size_geo.xy, vec2(1.0));
     vec2 pixel = coords_geo.xy * size, origin = size * 0.5;
@@ -35,7 +42,16 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
                        * (1.0 - 0.95 * smoothstep(0.65, 1.0, local_time));
         vec2 drift = vec2(cos(angle), sin(angle)) * radius * 0.45 * flight * scale;
         vec2 delta = pixel - (origin + (center - origin) * scale + drift);
+//@if DEPTH
+        // Mostly clipped border cells would cast shadows of pieces nobody sees.
+        if (all(greaterThan(center, vec2(0.0))) && all(lessThan(center, size)))
+            fx_drop(delta, 1.6 * radius * shrink, smoothstep(0.0, 0.5, local_time) * (1.0 - smoothstep(0.65, 1.0, local_time)), center / size);
+//@end
         if (dot(delta, delta) > radius * radius * shrink * shrink) continue;
+//@if DEPTH
+        float tilt = fx_tumble(fract(random * 7.0), local_time);
+        delta = fx_tilt(delta, random, tilt);
+//@end
         float spin = radians(@HEX_SPIN@) * (random * 2.0 - 1.0) * flight;
         float c = cos(spin), s = sin(spin);
         vec2 local = mat2(c, -s, s, c) * delta / shrink;
@@ -44,8 +60,15 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
         if (edge < 0.0) continue;
         float coverage = mix(1.0, smoothstep(0.0, 0.8, edge * shrink), smoothstep(0.0, 0.08, p));
         vec4 color = hex_texture((center + local) / size) * coverage * (1.0 - smoothstep(0.65, 1.0, local_time));
+//@if DEPTH
+        color = fx_shade(color, tilt);
+//@end
         result = color + result * (1.0 - color.a);
       }
     }
+//@if DEPTH
+    return fx_ground(result, coords_geo.xy, p);
+//@else
     return result;
+//@end
 }

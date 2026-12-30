@@ -31,6 +31,13 @@ before exporting or applying.
 | [Tile Sweep](tile-sweep.json) | Directional Wave | Directional Wave | [GIF](../../docs/gifs/profile-tile-sweep.gif) |
 | [Starfall](starfall.json) | Mixed Confetti | Mixed Confetti | [GIF](../../docs/gifs/profile-starfall.gif) |
 | [Jelly Twist](jelly-twist.json) | Jelly | Twist Snap | [GIF](../../docs/gifs/profile-jelly-twist.gif) |
+| [Breaking Glass](breaking-glass.json) | Shattered Glass | Shattered Glass | [GIF](../../docs/gifs/profile-breaking-glass.gif) |
+| [Holodeck](holodeck.json) | Hologram Scan | Hologram Scan | [GIF](../../docs/gifs/profile-holodeck.gif) |
+| [Paper To Ash](paper-to-ash.json) | Page Roll | Burn Away | [GIF](../../docs/gifs/profile-paper-to-ash.gif) |
+| [Inferno](inferno.json) | Burn Away | Burn Away | [GIF](../../docs/gifs/profile-inferno.gif) |
+| [Spirit Fire](spirit-fire.json) | Blue Flame | Blue Flame | [GIF](../../docs/gifs/profile-spirit-fire.gif) |
+| [Molten Gold](molten-gold.json) | Liquid Gold | Liquid Gold | [GIF](../../docs/gifs/profile-molten-gold.gif) |
+| [Scan And Shatter](scan-and-shatter.json) | Hologram Scan | Shattered Glass | [GIF](../../docs/gifs/profile-scan-and-shatter.gif) |
 | [Burst and Drift](burst-and-drift.json) | Explosion | Dust Drift | [GIF](../../docs/gifs/profile-burst-and-drift.gif) |
 | [Frost and Fragments](frost-and-fragments.json) | Frost Vanish | Pixel Dust | [GIF](../../docs/gifs/profile-frost-and-fragments.gif) |
 | [Spring and Ember](spring-and-ember.json) | Spring Wobble | Ember Erosion | [GIF](../../docs/gifs/profile-spring-and-ember.gif) |
@@ -55,6 +62,13 @@ python3 -m niri_fx preview --profile gravity-drop --output /tmp/gravity-drop.htm
 python3 -m niri_fx preview --profile tile-sweep --output /tmp/tile-sweep.html
 python3 -m niri_fx preview --profile starfall --output /tmp/starfall.html
 python3 -m niri_fx preview --profile jelly-twist --output /tmp/jelly-twist.html
+python3 -m niri_fx preview --profile breaking-glass --output /tmp/breaking-glass.html
+python3 -m niri_fx preview --profile holodeck --output /tmp/holodeck.html
+python3 -m niri_fx preview --profile paper-to-ash --output /tmp/paper-to-ash.html
+python3 -m niri_fx preview --profile inferno --output /tmp/inferno.html
+python3 -m niri_fx preview --profile spirit-fire --output /tmp/spirit-fire.html
+python3 -m niri_fx preview --profile molten-gold --output /tmp/molten-gold.html
+python3 -m niri_fx preview --profile scan-and-shatter --output /tmp/scan-and-shatter.html
 python3 -m niri_fx preview --profile pixel-shuffle --output /tmp/pixel-shuffle.html
 python3 -m niri_fx preview --profile ribbon-exit --output /tmp/ribbon-exit.html
 python3 -m niri_fx preview --custom examples/profiles/burst-and-drift.json --output /tmp/burst-and-drift.html

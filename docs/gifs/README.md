@@ -3,7 +3,8 @@
 The recordings use synthetic window contents. No personal desktop or application
 content is captured.
 
-The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+Most native clips on this page were recorded on Niri 26.04, before the session moved to
+26.12. Clips of the styles refreshed in 0.25 were recorded on 26.12.
 
 Every browser recorder uses Studio's dark theme, whatever the machine prefers.
 
@@ -92,9 +93,9 @@ records resolved parameters in `manifest.json`. This allows the documentation
 check to catch a changed recipe whose recording has not been regenerated.
 The partial render preserves manifest entries for the other existing clips.
 
-Eighteen profile clips use Studio's actual **Replay look** sequence: Fragment Flow,
-Geometric Flow, Ribbon Current, Soft Landing, Playful Motion and the thirteen looks
-added in 0.24. Their canonical
+Twenty-five profile clips use Studio's actual **Replay look** sequence: Fragment Flow,
+Geometric Flow, Ribbon Current, Soft Landing, Playful Motion, the thirteen looks
+added in 0.24 and the seven light and material looks added in 0.25. Their canonical
 recorder is `record-combo-showcases.mjs`; it retains action timing, source hashes
 and document/Undo checks in the manifest. Run it after a complete or showcase-only
 generic render, which also includes these filenames but records simpler shader
@@ -179,7 +180,7 @@ node scripts/record-combo-showcases.mjs --only=geometric-flow,ribbon-current,sof
 
 ## Pixels, wisps, distortion and configurable erosion
 
-The gallery contains **246 GIFs**, including all **80 presets**. The earlier eight
+The gallery contains **261 GIFs**, including all **88 presets**. The earlier eight
 preset loops and three comparisons show pixel modes, curling wisps, distortion
 patterns and black/white/warm Ember palettes. Dissolve preset loops, its noise-scale
 comparison and the Spring/Ember profile were regenerated for the revised shaders.
@@ -312,10 +313,10 @@ python3 scripts/test-shell-workflows.py dms --source /path/to/DankMaterialShell 
   --version 'DMS 1.6.2 / Quickshell 0.3.1' --record
 python3 scripts/test-shell-workflows.py noctalia --binary /path/to/noctalia \
   --assets /path/to/noctalia/assets --plugin /path/to/niri-animations \
-  --version 'Noctalia 5.2.1 / Niri Animations 0.2.0' --record
+  --version 'Noctalia 5.8.0 / Niri Animations 0.2.0' --record
 python3 scripts/test-shell-workflows.py iris --source /path/to/inir \
   --pointer-protocol /path/to/wlr-virtual-pointer-unstable-v1.xml \
-  --version 'iNiR/iRiS c08bb92 / Quickshell 0.3.1' --record
+  --version 'iNiR/iRiS c08bb92 / Quickshell 0.3.2' --record
 ```
 
 DMS requires Chromium for its actual Studio launch. iRiS additionally needs a C

@@ -15,6 +15,11 @@ function createLookThumbnails({ shaderFor, sample }) {
       wisps: 0.45,
       distortion: 0.4,
       hexagons: 0.38,
+      burn: 0.45,
+      glass: 0.42,
+      liquid: 0.5,
+      hologram: 0.5,
+      curl: 0.4,
     },
     finished = new Map(),
     queue = new Map();
