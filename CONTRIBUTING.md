@@ -12,7 +12,9 @@ in the [agent guide](docs/agents.md).
 ## Development setup
 
 Use Python 3.10+ from the repository root. Runtime code has no external Python
-dependencies. Install development tools in a virtual environment:
+dependencies. Pillow needs Python 3.11+, so image tests are skipped on 3.10 and
+gallery or recording tools need 3.11+. Install development tools in a virtual
+environment:
 
 ```sh
 python3 -m venv .venv
