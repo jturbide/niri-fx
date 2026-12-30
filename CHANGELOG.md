@@ -53,6 +53,9 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 - Incompatible iNiR serializer APIs return an actionable error instead of breaking
   the Studio request. Reviews use one helper source snapshot; changes after review
   require a fresh review, and existing Restore does not need the updated helper.
+- Studio accepts connections only from programs of the user who started it. Its
+  session URL is visible to other local users in the browser's process arguments.
+- One idle connection no longer stops Studio from answering for up to ten seconds.
 
 ## 0.22.2 - 2026-10-12
 

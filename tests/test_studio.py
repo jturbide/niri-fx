@@ -1,5 +1,9 @@
 import json
+import os
+import socket
+import sys
 import tempfile
+import time
 import unittest
 from argparse import Namespace
 from pathlib import Path
@@ -14,7 +18,7 @@ from helpers import shell_registry
 from niri_fx.documents import effect_document
 from niri_fx.effects import PRESETS
 from niri_fx.profiles import Profile
-from niri_fx.studio import make_server, valid_save_request
+from niri_fx.studio import connection_owner, make_server, valid_save_request
 
 
 class RequestTests(unittest.TestCase):
@@ -37,6 +41,32 @@ class RequestTests(unittest.TestCase):
         ):
             with self.subTest(key=key, value=value):
                 self.assertFalse(valid_save_request(dict(good, **{key: value}), origin, token))
+
+
+class ConnectionOwnerTests(unittest.TestCase):
+    def test_reads_the_client_socket_owner(self):
+        with socket.create_server(("127.0.0.1", 0)) as server:
+            port = server.getsockname()[1]
+            with socket.create_connection(("127.0.0.1", port)) as client:
+                self.assertEqual(connection_owner(client.getsockname()[1], port), os.getuid())
+                # The server's own end must not stand in for an unknown client.
+                self.assertIsNone(connection_owner(port, port))
+
+    def test_mapped_addresses_and_closed_sockets(self):
+        if sys.byteorder != "little":
+            self.skipTest("Fixture uses little-endian kernel addresses")
+        header = "sl local_address rem_address st tx_queue rx_queue tr tm->when retrnsmt uid\n"
+        row = "0: {0}0100007F:{1} {0}0100007F:1F90 {2} 0:0 0:0 0 {3} 0 1\n"
+        with tempfile.TemporaryDirectory() as directory:
+            table = Path(directory) / "tcp6"
+            table.write_text(
+                header
+                + row.format("0000000000000000FFFF0000", "C350", "01", 1234)
+                + row.format("", "C351", "06", 0)
+            )
+            tables = [Path(directory) / "missing", table]
+            self.assertEqual(connection_owner(0xC350, 8080, tables), 1234)
+            self.assertIsNone(connection_owner(0xC351, 8080, tables))
 
 
 class ServerTests(unittest.TestCase):
@@ -84,6 +114,43 @@ class ServerTests(unittest.TestCase):
         return Request(
             self.server.origin + "/save", json.dumps(document).encode(), headers, method="POST"
         )
+
+    def test_other_users_are_refused_even_with_the_session_url(self):
+        with (
+            patch("niri_fx.studio.connection_owner", return_value=os.geteuid() + 1),
+            self.assertRaises(OSError),
+        ):
+            urlopen(self.server.session_url, timeout=5)
+
+    def test_silent_connection_does_not_delay_other_requests(self):
+        with socket.create_connection(("127.0.0.1", self.server.server_port)):
+            started = time.monotonic()
+            with urlopen(f"{self.server.origin}/ping?token={self.token}", timeout=5) as response:
+                self.assertTrue(json.load(response)["ok"])
+            self.assertLess(time.monotonic() - started, 4)
+
+    def test_requests_are_handled_one_at_a_time(self):
+        active, overlap = [], []
+
+        def listing(_library):
+            overlap.append(len(active))
+            active.append(1)
+            time.sleep(0.05)
+            active.pop()
+            return {}
+
+        def fetch():
+            url = f"{self.server.origin}/library?token={self.token}"
+            with urlopen(url, timeout=5) as response:
+                response.read()
+
+        with patch("niri_fx.studio.Library.listing", listing):
+            threads = [Thread(target=fetch) for _ in range(4)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual(overlap, [0, 0, 0, 0])
 
     def test_session_page_and_actual_named_preset_save(self):
         with urlopen(self.server.session_url, timeout=5) as response:
