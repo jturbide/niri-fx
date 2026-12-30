@@ -1,5 +1,7 @@
+import hashlib
 import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -48,6 +50,25 @@ class RecordingLabels(unittest.TestCase):
                 with patch.dict(check.RECORDED_RESIZE_SHADERS, {clip["file"]: changed}):
                     self.assertEqual(len(self.errors(clip | {"sources": generator})), 1)
         self.assertEqual(len(self.errors(self.clip(sources=generator))), 1)
+
+    def test_identical_output_covers_only_the_compared_sources(self):
+        source = "niri_fx/shaders/slices.glsl"
+        current = hashlib.sha256((ROOT / source).read_bytes()).hexdigest()
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as proof:
+            change = {"recorded": "1" * 64, "current": current}
+            json.dump({"sources": {source: change}}, proof)
+            proof.flush()
+            with patch.object(check, "IDENTICAL_OUTPUT", proof.name):
+                recorded = self.clip(sources={source: "1" * 64})
+                self.assertEqual(self.errors(recorded), [])
+                # Another starting point, another file or the interface needs recording.
+                other = "niri_fx/shaders/glass.glsl"
+                self.assertEqual(len(self.errors(self.clip(sources={source: "2" * 64}))), 1)
+                self.assertEqual(len(self.errors(self.clip(sources={other: "1" * 64}))), 1)
+                workflow = recorded | {"file": "docs/gifs/workflow-library.gif"}
+                self.assertEqual(len(self.errors(workflow)), 1)
+        with patch.object(check, "IDENTICAL_OUTPUT", "docs/gifs/missing.json"):
+            self.assertEqual(len(self.errors(recorded)), 1)
 
     def test_pages_must_label_earlier_clips(self):
         def labels(text, gifs):
