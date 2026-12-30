@@ -718,13 +718,6 @@ try {
     }
     return s;
   }
-  const vertices = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-    gl.STATIC_DRAW,
-  );
   const sample = document.createElement("canvas");
   sample.width = 600;
   sample.height = 380;
@@ -799,9 +792,25 @@ try {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  uploadTexture(sample, 0);
-  uploadTexture(nextSample, 1);
+  // Every GPU object is lost with its context, so recovery repeats this setup.
+  function setupGraphics() {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
+    uploadTexture(sample, 0);
+    uploadTexture(nextSample, 1);
+    program = null;
+    lastSource = "";
+  }
+  setupGraphics();
   function rebuild() {
+    if (gl.isContextLost())
+      throw new Error(
+        "Preview graphics were interrupted. Your edits are kept and the preview returns when the browser recovers. If it stays blank, save your draft and reopen Studio.",
+      );
     const previewFrame = pointerPreviewFrame || comboPreviewFrame,
       renderMode = previewFrame?.mode || mode,
       resizing = renderMode === "resize",
@@ -1032,6 +1041,17 @@ try {
       document.documentElement.dataset.shaderStatus = "error";
     }
   }
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault(); // Without this, the browser never restores the context.
+    cancelAnimationFrame(frame);
+    cancelPointerPreview();
+    cancelComboPreview();
+    refresh();
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    setupGraphics();
+    refresh();
+  });
   // Pointer interaction owns a temporary view and clock, never a profile action.
   // Restoring the view leaves the editor's progress, seed and history untouched.
   let pointerView = null,

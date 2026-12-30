@@ -1,0 +1,3 @@
+module Quickshell
+FloatingWindow 1.0 FloatingWindow.qml
+ShellRoot 1.0 ShellRoot.qml

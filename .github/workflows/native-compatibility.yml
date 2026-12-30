@@ -19,6 +19,14 @@ on:
       - "scripts/check-native-compatibility.py"
       - "scripts/lib/native_build.py"
       - "scripts/lib/native_candidates.py"
+      - "scripts/lib/nested.py"
+      - "scripts/run-nested.py"
+      - "scripts/lib/fragment.py"
+      - "scripts/lib/pointer*.py"
+      - "scripts/fixtures/pointer*"
+      - "scripts/fixtures/quickshell/**"
+      - "scripts/test-fragment-*.py"
+      - "scripts/test-native-swap.py"
       - "tests/test_native_compatibility.py"
 
 permissions:
@@ -53,7 +61,7 @@ jobs:
         run: python3 scripts/check-native-compatibility.py patches --report artifacts/native-compatibility/patches.json
       - name: Retain patch diagnostics
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-patch-diagnostics
           path: |
@@ -100,13 +108,36 @@ jobs:
           key: native-downloads-${{ matrix.runner }}-${{ matrix.target }}-${{ matrix.rust_toolchain }}-${{ matrix.id }}-${{ hashFiles('experimental/native-compatibility.json', 'experimental/*.patch') }}
       - name: Compile and run focused native regressions
         run: python3 scripts/check-native-compatibility.py build --case "$CASE_ID" --report "artifacts/native-compatibility/$CASE_ID.json"
+      - name: Install isolated display and synthetic clients
+        if: matrix.id == 'nirifx-desktop'
+        run: |
+          sudo apt-get install -y --no-install-recommends sway grim dbus-daemon libwayland-bin libegl1
+          python3 -m venv "$RUNNER_TEMP/clients"
+          "$RUNNER_TEMP/clients/bin/pip" install PySide6-Essentials==6.12.1 pillow==13.0.0
+      - name: Run nested compositor checks without a desktop
+        if: matrix.id == 'nirifx-desktop'
+        run: |
+          # Software rendering cannot meet the frame-time limits of the
+          # fragment drag, concurrency and presets checks.
+          manifests=(artifacts/native-builds/*/manifest.json)
+          test "${#manifests[@]}" = 1
+          export NIRIFX_FRAGMENT_MANIFEST="$PWD/${manifests[0]}"
+          export PATH="$PWD/scripts/fixtures/quickshell:$RUNNER_TEMP/clients/bin:$PATH"
+          for check in native-swap fragment-fallback fragment-texture-reuse fragment-privacy; do
+            echo "::group::$check"
+            python3 scripts/run-nested.py -- python3 "scripts/test-$check.py"
+            echo "::endgroup::"
+          done
       - name: Retain compile diagnostics
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-${{ matrix.id }}-diagnostics
           path: |
             artifacts/native-compatibility/*.json
             artifacts/native-builds/*/attempt.json
             artifacts/native-builds/*/logs/*.log
+            artifacts/scenario-*/*.json
+            artifacts/scenario-*/*.log
+            artifacts/scenario-*/*.png
           retention-days: 7

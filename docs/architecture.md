@@ -303,7 +303,9 @@ First adoption or a changed binary uses the new wrapper at the next login.
 
 ## Studio trust and lifetime
 
-Only loopback is bound. Writes require matching Host and Origin plus a per-session
+Only loopback is bound, and the kernel's socket table must show that the client
+belongs to the user running Studio. Requests arrive concurrently but are handled
+one at a time, so Library transactions never overlap. Writes require matching Host and Origin plus a per-session
 token, and accept at most the shared 32 KiB document limit. Preview/catalog assets
 are local; token-bearing request URLs are not logged. Documents contain named
 parameters, never arbitrary shader source, paths or commands from the browser.

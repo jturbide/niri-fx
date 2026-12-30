@@ -123,6 +123,23 @@ your normal desktop settings instead. Do not edit a stored bundle.
 All commands accept `--root /path/to/native-storage` for a separate installation
 or temporary testing. Use that same root throughout the workflow.
 
+### Free space from unused versions
+
+Each new effect recipe keeps its own copy of the compositor, so frequent changes
+add up. Close Studio, then review what can be removed:
+
+```sh
+niri-fx native cleanup
+niri-fx native cleanup --apply --expect-plan REVIEWED_SHA256
+```
+
+The review lists every kept bundle with its reason: next login, rollback, a running
+process, a confirmed live Apply, shared settings or the baseline of another kept
+bundle. Bundles that cannot be verified are also kept. Add `--keep BUNDLE_ID` for
+others you want to retain. Apply also deletes duplicate compositor copies that
+versions up to 0.22 left in `state/`. Removal is permanent: you cannot select or
+roll back to a removed bundle. Saved profiles and desktop settings do not change.
+
 ### Import an existing include tree
 
 Add `--snapshot-includes` to `native stage` when the source config uses includes:

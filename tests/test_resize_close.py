@@ -9,6 +9,9 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
+if sys.version_info < (3, 11):
+    raise unittest.SkipTest("Pillow requires Python 3.11 or newer")
+
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]

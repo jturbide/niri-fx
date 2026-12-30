@@ -12,6 +12,7 @@ include experimental/COPYING-NIRI
 recursive-include scripts *.py
 recursive-include scripts *.mjs
 recursive-include scripts *.qml *.c
+recursive-include scripts/fixtures/quickshell qs qmldir
 recursive-include tests *.py *.mjs
 recursive-include tests *.json
 include requirements-dev.txt package.json package-lock.json eslint.config.mjs .prettierrc.json .editorconfig

@@ -6,9 +6,11 @@ import re
 import secrets
 import shutil
 import subprocess
+import sys
+import threading
 import time
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -68,6 +70,50 @@ def valid_save_request(headers, origin, token):
         and headers.get("Content-Type", "").split(";")[0].strip() == "application/json"
         and secrets.compare_digest(headers.get("X-NiriFX-Token", "").encode(), token.encode())
     )
+
+
+def connection_owner(client_port, server_port, tables=("/proc/net/tcp", "/proc/net/tcp6")):
+    """Return the user ID owning the client end of an IPv4 loopback connection.
+
+    Returns None when the kernel no longer lists an open client socket. Closed
+    sockets waiting for expiry are ignored because the kernel lists them as root.
+    """
+    loopback = int.from_bytes(bytes((127, 0, 0, 1)), sys.byteorder)
+    mapped = "0" * 16 + f"{int.from_bytes(bytes((0, 0, 255, 255)), sys.byteorder):08X}"
+    ends = f"{loopback:08X}:{client_port:04X}", f"{loopback:08X}:{server_port:04X}"
+    for table in tables:
+        try:
+            lines = Path(table).read_text().splitlines()[1:]
+        except FileNotFoundError:
+            continue  # IPv6 may be disabled.
+        for line in lines:
+            fields = line.split()
+            local, remote = fields[1].removeprefix(mapped), fields[2].removeprefix(mapped)
+            if (local, remote) == ends and fields[3] != "06":
+                return int(fields[7])
+    return None
+
+
+class StudioServer(ThreadingHTTPServer):
+    """Accept connections concurrently, but only from this user's own programs.
+
+    The session URL is visible to other local users in the browser's arguments,
+    so its token alone cannot distinguish them. Handlers take ``lock`` once a
+    request has arrived, which keeps Library operations strictly sequential.
+    """
+
+    def __init__(self, *args):
+        self.lock = threading.Lock()
+        super().__init__(*args)
+
+    def verify_request(self, request, client_address):
+        return connection_owner(client_address[1], self.server_port) == os.geteuid()
+
+    def server_close(self):
+        # Let a running Apply finish or roll back. Idle connections do not wait.
+        super().server_close()
+        with self.lock:
+            pass
 
 
 def make_server(arguments, effect):
@@ -183,6 +229,10 @@ def make_server(arguments, effect):
             self.wfile.write(payload)
 
         def do_GET(self):
+            with self.server.lock:
+                self.get()
+
+        def get(self):
             request = urlsplit(self.path)
             supplied = parse_qs(request.query).get("token", [""])[0]
             if (
@@ -256,14 +306,22 @@ def make_server(arguments, effect):
                 self.respond(403, {"error": "Save request must come from this editor session."})
                 return
             try:
-                self.server.last_seen = time.monotonic()
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= MAX_DOCUMENT_BYTES:
                     raise ValueError(
                         f"Preset request must be between 1 and {MAX_DOCUMENT_BYTES} bytes"
                     )
                 data = json.loads(self.rfile.read(length))
-                nonlocal session_changed
+            except (OSError, ValueError) as error:
+                self.respond(400, {"error": str(error)})
+                return
+            with self.server.lock:
+                self.post(data)
+
+        def post(self, data):
+            nonlocal session_changed
+            self.server.last_seen = time.monotonic()
+            try:
                 if self.path.startswith("/session-"):
                     action = {
                         "/session-status": session.status,
@@ -376,7 +434,7 @@ def make_server(arguments, effect):
             super().setup()
             self.connection.settimeout(10)
 
-    server = HTTPServer(("127.0.0.1", arguments.port), Handler)
+    server = StudioServer(("127.0.0.1", arguments.port), Handler)
     server.save_target = target
     server.origin = f"http://127.0.0.1:{server.server_port}"
     server.session_url = server.origin + "/?token=" + token

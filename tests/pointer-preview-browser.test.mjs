@@ -278,3 +278,35 @@ test("pointer anchors match letterboxed pixels and active regrabs retain the nat
     assert.equal(await browser.evaluate("pointerFrames.size"), 0);
   });
 });
+
+test("a graphics reset explains the blank preview and restores it with edits kept", async () => {
+  await studio(async (browser) => {
+    await choose(browser);
+    const before = await snapshot(browser);
+    const image = await browser.evaluate("pointerPixels()");
+    assert.ok(image.opaque > 0);
+    await start(browser);
+    await browser.evaluate(`window.lostGraphics=byId('stage').getContext('webgl')
+      .getExtension('WEBGL_lose_context');
+      window.graphicsEvent=type=>new Promise(resolve=>
+        byId('stage').addEventListener(type,()=>setTimeout(resolve,0),{once:true}));`);
+    await browser.evaluate(
+      "(()=>{const event=graphicsEvent('webglcontextlost');lostGraphics.loseContext();return event})()",
+    );
+    assert.equal((await state(browser)).active, false);
+    assert.match(
+      await browser.evaluate("byId('error').textContent"),
+      /graphics were interrupted.*edits are kept/,
+    );
+    assert.equal(await browser.evaluate("document.documentElement.dataset.shaderStatus"), "error");
+    await browser.evaluate(
+      "(()=>{const event=graphicsEvent('webglcontextrestored');lostGraphics.restoreContext();return event})()",
+    );
+    assert.equal(await browser.evaluate("byId('error').textContent"), "");
+    assert.equal(await browser.evaluate("document.documentElement.dataset.shaderStatus"), "ready");
+    assert.deepEqual(await browser.evaluate("pointerPixels()"), image);
+    assert.deepEqual(await snapshot(browser), before);
+    // Interactive previews work again on the restored context.
+    await start(browser);
+  });
+});

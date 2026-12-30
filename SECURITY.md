@@ -17,7 +17,7 @@ and latest release; older prototype versions have no separate maintenance branch
 
 ## Security boundaries
 
-Studio binds to loopback and requires a per-session token and matching Origin for
+Studio binds to loopback, refuses clients owned by other local users and requires a per-session token and matching Origin for
 write operations. It accepts validated effect parameters, not arbitrary shader
 source or filesystem destinations. It writes the configured iNiR registry with
 backup/atomic replacement and does not activate the saved preset. The separate

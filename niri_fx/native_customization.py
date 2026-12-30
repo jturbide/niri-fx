@@ -346,6 +346,7 @@ def configure_plan(root, base_bundle, document, *, fragment_preset=None):
             path = native_session._path(folder / name)
             item = change(path, data, expected_before=None)
             item["mode"] = 0o755 if name == "bin/niri" else 0o600
+            item["retained"] = True
             changes.append(item)
         observed.extend(changes)
     next_selection = (

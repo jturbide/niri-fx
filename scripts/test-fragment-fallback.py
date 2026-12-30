@@ -128,7 +128,7 @@ def exercise(protocol):
                 )
                 click_check(session, pointer, primary, 4)
 
-            log = (session.root / "niri.log").read_text()
+            log = session.compositor_log()
             failures = [line for line in log.splitlines() if "error compiling" in line.lower()]
             assert len(failures) >= 2, "The deliberately invalid shader never reached the compiler"
             assert all("error compiling continuous fragment mesh" in line for line in failures)

@@ -892,8 +892,8 @@
     "poster": "412f6fd276d88395f577f5ffe6ba0a577270c29906695bc874670505577ee778"
   },
   "workflow-action-choices": {
-    "source": "461687d0df460adbbfa502f5b8b52ee9a5d2024e49a579e0d54c6fb0721602c8",
-    "poster": "945686d36398b70a81ea8f25bb386bc2dca5c0f8d9515f024d5ebf4c516e58be"
+    "source": "be03db50c944794a5577b2e78e2355e140ed7510f14e4f2a81a19624b9622088",
+    "poster": "2d275242df1ffae1106654190d50bf2165fd6fc31564c01a8578ebed7bc46d02"
   },
   "workflow-dms": {
     "source": "c1c96cacb890e169b12f53805a4752fab8e13127db4d1fbe4881a13340eca603",
@@ -908,7 +908,7 @@
     "poster": "1765aaac814a80d1b257fdb2c8c3aa0f43dd7b8f51e49e9dbc47cb26873228e2"
   },
   "workflow-library": {
-    "source": "2f25b3a7ff042cd51c4990a676d2601256d9d7fc1782bba0511bb6103757bf09",
+    "source": "81fd6468525c25b4cdda00947650d46bee08039671a7d2864d305943d413ef5b",
     "poster": "62a4d4d538a3cb56f5f55ae4b3a8fb558d5866ecb22879bf14482304a8c61dfa"
   },
   "workflow-noctalia": {
@@ -916,16 +916,16 @@
     "poster": "e83588917eafb65f8979f59a565e9c18a4b7a891235dc8ec638ce9dabc1851d0"
   },
   "workflow-portable-recipe": {
-    "source": "0ee55aba08803c6741a746a76e0980985dcfcc2fce780d4a6c771e731ffe1278",
-    "poster": "7a6976c4fa58867ef1cc74893d1a9d05eb64c10269bf1a6203c46775c7766364"
+    "source": "b21b64b99706d33a19d4fee407cf8101ce683c691b2ea7b3024b41b1f572069e",
+    "poster": "dbcca54f4571b878230fad45edc7b9d6f86629d1b0636279dc1da2cc8d66829f"
   },
   "workflow-quickshell-picker": {
     "source": "2b1952348b7294de078d1770b2d9f261ea1439edc7fbcd62b71e5d7f3cd093d3",
     "poster": "95a2528a9b3e809c35fae6e6b8c2cd0defc69fa7811ee927aae5ff096047e3b1"
   },
   "workflow-studio-profile": {
-    "source": "df545e0881c0e9b0dc3df0c52c6c38aa74bf387808222fc410b9cbde50eb5948",
-    "poster": "05bbcc25d12e99c855ef863c7f27ece303268db8b05208f195046ef3f9af10b5"
+    "source": "c7ee575934ccfc763371f6abd7e222cb7253e956ffdca73f5d71da6ddd54c0cc",
+    "poster": "2feb53f5acc6650107a2b95bd5f385675a30905faee58e0af24cc1f09cfc3d4c"
   },
   "workflow-terminal": {
     "source": "f0c904a72c7c53e44718c2be5d8b963144c859979216ce572d23e5cf50985101",

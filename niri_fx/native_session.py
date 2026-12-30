@@ -159,6 +159,7 @@ def _bundle_outputs(folder, outputs):
         )
         observed.append(item)
         if before is None:
+            item["retained"] = True
             changes.append(item)
     if _bundle_inventory(folder) != inventory:
         raise ValueError("Native bundle inventory changed during review")
