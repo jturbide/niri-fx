@@ -3,6 +3,17 @@
 This guide follows **main**. For a tagged release, use the guide shipped with that
 version and consult the [changelog](../CHANGELOG.md). Built-ins preserve existing resize settings.
 
+## Landing, depth and shadow
+
+These two controls refine opening and closing. They do not change resize, movement
+or swaps. Zero, the default, exports exactly the shader a recipe had before they
+existed, so saved recipes and their appearance stay as they were.
+
+| Control / CLI flag | Meaning |
+| --- | --- |
+| Soft landing / `--landing` | 0–1. Pieces slow down as they reach the window and leave it gently; 1 removes all speed at contact. Elastic openings settle, with the largest swing first. Total time is unchanged. Works with every effect. |
+| Depth and shadow / `--depth` | 0–1. Fragments and hexagons tilt toward a light above and cast soft shadows; slices shade the strips below; elastic and distortion effects light their slopes. The window's border and shadow fade or bend with it instead of disappearing on the first frame. Applies to Fragments, Slices, Elastic, Distortion and Hexagons. |
+
 ## Fragments
 
 The **Piece shape** selector offers square, rectangle, triangle, circle, ellipse,

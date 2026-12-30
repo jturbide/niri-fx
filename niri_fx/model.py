@@ -403,6 +403,26 @@ class Effect:
         unit=" ms",
         integer=True,
     )
+    # Both finishing controls affect only opening and closing. Zero, the default,
+    # keeps recipes saved before 0.25 on their original shader text.
+    landing: float = parameter(
+        0,
+        basic=True,
+        label="Soft landing",
+        families=(),
+        group="timing",
+        limits=(0, 1),
+        token="LANDING",
+    )
+    depth: float = parameter(
+        0,
+        basic=True,
+        label="Depth and shadow",
+        families=("fragments", "slices", "elastic", "distortion", "hexagons"),
+        group="timing",
+        limits=(0, 1),
+        token="DEPTH",
+    )
     gravity: str = parameter(
         "space",
         basic=True,

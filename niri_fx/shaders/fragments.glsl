@@ -4,6 +4,9 @@
 // Generated constants are logical pixels, independent of output scale.
 const float FRAGMENTS_TILE = @TILE@;
 const float FRAGMENTS_SCATTER = @SCATTER@;
+//@if DEPTH
+@DEPTH_HELPERS@
+//@end
 
 vec2 fragments_hash(vec2 cell) {
     vec2 seed = cell + vec2(niri_random_seed * 71.0, niri_random_seed * 113.0);
@@ -62,6 +65,12 @@ vec4 fragments_color(vec3 coords_geo, vec3 size_geo, float breakup) {
             vec2 destination = center + (source_center - center) * expansion + jitter;
             vec2 local = (pixel - destination) / shrink;
             vec2 source = source_center + local;
+//@if DEPTH
+            float tilt = fx_tumble(random.y, local_time);
+            fx_drop(pixel - destination, FRAGMENTS_TILE * shrink, opacity * smoothstep(0.0, 0.4, local_time));
+            local = fx_tilt(local, random.x, tilt);
+            source = source_center + local;
+//@end
 
             // Half-open intervals avoid double drawing shared cell edges.
             float half_tile = FRAGMENTS_TILE * 0.5;
@@ -72,6 +81,9 @@ vec4 fragments_color(vec3 coords_geo, vec3 size_geo, float breakup) {
 
             // Niri textures use premultiplied alpha: fade RGB and alpha together.
             vec4 fragment = fragments_sample(source / size) * opacity;
+//@if DEPTH
+            fragment = fx_shade(fragment, tilt);
+//@end
             result = fragment + result * (1.0 - fragment.a);
         }
     }
