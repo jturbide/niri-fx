@@ -67,7 +67,7 @@ vec4 fragments_color(vec3 coords_geo, vec3 size_geo, float breakup) {
             vec2 source = source_center + local;
 //@if DEPTH
             float tilt = fx_tumble(random.y, local_time);
-            fx_drop(pixel - destination, FRAGMENTS_TILE * shrink, opacity * smoothstep(0.0, 0.4, local_time));
+            fx_drop(pixel - destination, FRAGMENTS_TILE * shrink, opacity * smoothstep(0.0, 0.4, local_time), source_center / size);
             local = fx_tilt(local, random.x, tilt);
             source = source_center + local;
 //@end

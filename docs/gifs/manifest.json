@@ -16783,17 +16783,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b"
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -22411,18 +22411,18 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/fragment-shapes.glsl": "a0365ba693dd4611ce1a466dff025298e3a57da9c2390524338e027571231e40",
         "niri_fx/shaders/shaped-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "niri_fx/shaders/shaped.glsl": "b771d920d7957b67cc9ff28b3bc9e86bc5299d6a58bd3cdd76867b71012ed91a"
+        "niri_fx/shaders/shaped.glsl": "a8e3e76d8c83ac2e0ddaf7ac037a74ca45eba850d1c1793bccc31efa7ea789be"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -22999,17 +22999,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/slices-entry.glsl": "99ff0eda734f2910f78c5dfd4230cd1b83bfd12dcc03a642dde45325d1e2457e",
-        "niri_fx/shaders/slices.glsl": "480dfb33cdedf27968c5347bd4d422c6df36ce32f8449871592ecbefbd53c97e"
+        "niri_fx/shaders/slices.glsl": "1e5933166a9aaca1d5be4ba6d0f1401c9b69975d672d113b551d4b0a276c0fbe"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -23586,7 +23586,7 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/dissolve.glsl": "d2e377d21b9240c98ae86a9b955ece1675760ad2310eda4f71482f3d68749966",
         "niri_fx/shaders/edge-color.glsl": "7c424de26bb4581033933f6fdd29cc121514716451f2c34fa9414f6ed8638512",
         "niri_fx/shaders/elastic-entry.glsl": "74de1e74ff530108cf8bf514ae174fe575f7076669603886d20d026e183411b0",
@@ -23595,11 +23595,11 @@
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -24971,19 +24971,19 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/elastic-entry.glsl": "74de1e74ff530108cf8bf514ae174fe575f7076669603886d20d026e183411b0",
         "niri_fx/shaders/elastic.glsl": "2cd71535b0b440477f398abcd62a31b793a2ce2c78d7ba93f9f3d6ca6881eb35",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b"
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -29574,17 +29574,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
-        "niri_fx/shaders/hexagons.glsl": "ff4228097dc3fd5a7e22393125a7747f9e8578f25bb1e7065a12b800ee605759",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
+        "niri_fx/shaders/hexagons.glsl": "6268aea154a418a33f552915b1e75ea65b802902819768e8a18b7099ad444c3a",
         "niri_fx/shaders/noise.glsl": "1d173bf2cb9ac15e46f70998ffcb823f4439d62f507323160cb00b57290c68a4"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -30161,20 +30161,20 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/distortion-entry.glsl": "e9ae40a10355ea5a3428cac6954a932003d3ceb8144d7f5436581ab2b3018de1",
         "niri_fx/shaders/distortion.glsl": "bbdd2fc0f005cc33c59c0b121727c6dd74286a6045cb5c2615f42bbb47c81602",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b",
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d",
         "niri_fx/shaders/noise.glsl": "1d173bf2cb9ac15e46f70998ffcb823f4439d62f507323160cb00b57290c68a4"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -30751,17 +30751,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/elastic-entry.glsl": "74de1e74ff530108cf8bf514ae174fe575f7076669603886d20d026e183411b0",
         "niri_fx/shaders/elastic.glsl": "2cd71535b0b440477f398abcd62a31b793a2ce2c78d7ba93f9f3d6ca6881eb35"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -31338,17 +31338,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b"
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -31925,17 +31925,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/slices-entry.glsl": "99ff0eda734f2910f78c5dfd4230cd1b83bfd12dcc03a642dde45325d1e2457e",
-        "niri_fx/shaders/slices.glsl": "480dfb33cdedf27968c5347bd4d422c6df36ce32f8449871592ecbefbd53c97e"
+        "niri_fx/shaders/slices.glsl": "1e5933166a9aaca1d5be4ba6d0f1401c9b69975d672d113b551d4b0a276c0fbe"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -32512,17 +32512,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/slices-entry.glsl": "99ff0eda734f2910f78c5dfd4230cd1b83bfd12dcc03a642dde45325d1e2457e",
-        "niri_fx/shaders/slices.glsl": "480dfb33cdedf27968c5347bd4d422c6df36ce32f8449871592ecbefbd53c97e"
+        "niri_fx/shaders/slices.glsl": "1e5933166a9aaca1d5be4ba6d0f1401c9b69975d672d113b551d4b0a276c0fbe"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -33099,17 +33099,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b"
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -33686,18 +33686,18 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/distortion-entry.glsl": "e9ae40a10355ea5a3428cac6954a932003d3ceb8144d7f5436581ab2b3018de1",
         "niri_fx/shaders/distortion.glsl": "bbdd2fc0f005cc33c59c0b121727c6dd74286a6045cb5c2615f42bbb47c81602",
         "niri_fx/shaders/noise.glsl": "1d173bf2cb9ac15e46f70998ffcb823f4439d62f507323160cb00b57290c68a4"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -34861,18 +34861,18 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/fragment-shapes.glsl": "a0365ba693dd4611ce1a466dff025298e3a57da9c2390524338e027571231e40",
         "niri_fx/shaders/shaped-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "niri_fx/shaders/shaped.glsl": "b771d920d7957b67cc9ff28b3bc9e86bc5299d6a58bd3cdd76867b71012ed91a"
+        "niri_fx/shaders/shaped.glsl": "a8e3e76d8c83ac2e0ddaf7ac037a74ca45eba850d1c1793bccc31efa7ea789be"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -35449,17 +35449,17 @@
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
-        "niri_fx/shaders/depth.glsl": "203d2826113d82e501e215ff1d761b701ec3e651128305d97beadac9439f9075",
+        "niri_fx/shaders/depth.glsl": "391d766342dc079f430e6b97e999309ed9ae372ef503dadc9ffafc27ce0ac4ce",
         "niri_fx/shaders/elastic-entry.glsl": "74de1e74ff530108cf8bf514ae174fe575f7076669603886d20d026e183411b0",
         "niri_fx/shaders/elastic.glsl": "2cd71535b0b440477f398abcd62a31b793a2ce2c78d7ba93f9f3d6ca6881eb35"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -40630,18 +40630,18 @@
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
         "scripts/record-combo-showcases.mjs": "fd24796b6a0c267747419b6a2eb6c399d8ba1117464c301a931ca138ad184439",
         "niri_fx/shaders/burn.glsl": "5a9000e39d09b0faf0f9d659f7295dc9b7b8550d44bfb6fe30e6a120788a8156",
-        "niri_fx/shaders/curl.glsl": "c04be1110d48ff8a5cd2f31fe459df274a4aceed8f1d433d351c7cc96f85539c",
+        "niri_fx/shaders/curl.glsl": "cc7d8886a4d8ee8ca1b935553cb41305a2c60f48c3c1a895bc6749a9436c65e1",
         "niri_fx/shaders/edge-color.glsl": "7c424de26bb4581033933f6fdd29cc121514716451f2c34fa9414f6ed8638512",
         "niri_fx/shaders/material.glsl": "78322968a329ab195f9e3b423338c70f9d8f4d37e160333fc4b79c07b1238cdc",
         "niri_fx/shaders/noise.glsl": "1d173bf2cb9ac15e46f70998ffcb823f4439d62f507323160cb00b57290c68a4"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "40819b9602f5e0994bd8f3be254ee46558316097e5d9fa4599ca81d30e44d58c",
-        "inputs_sha256": "9081e626bead845d7b0dcdff86908ca562f64fa3caf562b48d4e4365cfd23006",
+        "preview_sha256": "5ceac69eb5ad6c20822f3c7493c4517c1ebf68e0e773ac2fba80eef40c2ddb65",
+        "inputs_sha256": "9ce3b8c4701f44f6a38ae327b5b6efe957ebb0cad4bfb450ae023259e21c9d84",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",

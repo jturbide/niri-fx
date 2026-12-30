@@ -933,7 +933,8 @@ async function checkStudio() {
     }
   }
   finishStage("editor-capabilities-and-vortex");
-  // Generated edge highlights must never make a fully transparent source opaque.
+  // Edge highlights and piece shadows must never make a fully transparent source
+  // opaque. Fire, glass sparks and hologram beams add their own light by design.
   await evaluate(`(()=>{
   const context=byId('stage').getContext('webgl');context.activeTexture(context.TEXTURE0);
   window.alphaFixture={context,original:context.getParameter(context.TEXTURE_BINDING_2D),texture:context.createTexture()};
@@ -942,26 +943,9 @@ async function checkStudio() {
   for(const key of [context.TEXTURE_MIN_FILTER,context.TEXTURE_MAG_FILTER])context.texParameteri(context.TEXTURE_2D,key,context.LINEAR);
   for(const key of [context.TEXTURE_WRAP_S,context.TEXTURE_WRAP_T])context.texParameteri(context.TEXTURE_2D,key,context.CLAMP_TO_EDGE);
 })()`);
-  for (const preset of [
-    "ember-erosion",
-    "frost-vanish",
-    "pixel-wipe",
-    "pixelate",
-    "dust-drift",
-    "ghost-wisps",
-    "ink-current",
-    "shockwave",
-    "ripple-collapse",
-    "wave-fold",
-    "vortex-fold",
-    "soft-swirl",
-    "hexagon-burst",
-    "hive-collapse",
-    "signal-glitch",
-    "chromatic-glitch",
-    "ink-spread",
-    "ink-bloom",
-  ]) {
+  const luminous = new Set(["burn", "glass", "hologram"]);
+  for (const [preset, { family }] of Object.entries(await evaluate("catalog.presets"))) {
+    if (luminous.has(family)) continue;
     await evaluate(
       `byId('preset').value=${JSON.stringify(preset)};byId('preset').dispatchEvent(new Event('change'))`,
     );

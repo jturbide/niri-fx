@@ -778,17 +778,17 @@
         "niri_fx/studio.js": "0d722d19e294e24e944599f1c9dc3c4354d7fed7ed539a43c49ac95f618bf332",
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b",
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
         "scripts/record-pointer-preview.mjs": "08b51f153cc61ed3d4632ca76ba3e00a322d9a1296fb97bd8dc8a6b860f654e1"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "5109cec27b3fc10947e6ac144f84b490fbef62e4afa6675745e01fa41dbb442d",
-        "inputs_sha256": "f375d1bf9a9e803f9d520b75824df318e76c73975085e5711378fa0e2221537e",
+        "preview_sha256": "647e78d4340de8cca3b1e26aebe48bd40e9ff287ff3c361f43635fdd371bb0e4",
+        "inputs_sha256": "7136bf1bee79171fd5e88daa33f875955c2b06fa0b5d1e3ac61e92738174cf67",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -822,17 +822,17 @@
         "niri_fx/studio.js": "0d722d19e294e24e944599f1c9dc3c4354d7fed7ed539a43c49ac95f618bf332",
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b",
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
         "scripts/record-pointer-preview.mjs": "08b51f153cc61ed3d4632ca76ba3e00a322d9a1296fb97bd8dc8a6b860f654e1"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "3ce61cb4324e956e051666918c9c61dda01e77cc199fcd340bd401312a8b5326",
-        "inputs_sha256": "f375d1bf9a9e803f9d520b75824df318e76c73975085e5711378fa0e2221537e",
+        "preview_sha256": "71a80cde643e073ba892262b864a4d22c9c61fc38817412ed26f422b9bec9cfe",
+        "inputs_sha256": "7136bf1bee79171fd5e88daa33f875955c2b06fa0b5d1e3ac61e92738174cf67",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -866,17 +866,17 @@
         "niri_fx/studio.js": "0d722d19e294e24e944599f1c9dc3c4354d7fed7ed539a43c49ac95f618bf332",
         "niri_fx/preview.html": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
         "niri_fx/studio.css": "8d1ecd90ef189f181938bcd23ff1b3de16d8a2cd5dd9d93a2f1d12c9939eb3ba",
-        "niri_fx/shaders/gravity.glsl": "81a600cce836da87c34661c4d45afc995215edb1825a7e20db08362d47f71e1b",
+        "niri_fx/shaders/gravity.glsl": "9120c2d36a8ac15db9ff4b172b6045f6265bb933ed847e16f3ce5ef5d0b0006d",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
         "scripts/record-pointer-preview.mjs": "08b51f153cc61ed3d4632ca76ba3e00a322d9a1296fb97bd8dc8a6b860f654e1"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "f8f01225beed5fb04f68af43f6a1ccfb746de6dc82110352dd18661d8e85b89f",
-        "inputs_sha256": "f375d1bf9a9e803f9d520b75824df318e76c73975085e5711378fa0e2221537e",
+        "preview_sha256": "ca643545750e1f2ddd3779376bd058486451fa47243d0d6e0544911078532124",
+        "inputs_sha256": "7136bf1bee79171fd5e88daa33f875955c2b06fa0b5d1e3ac61e92738174cf67",
         "studio": {
           "version": "0.24.0",
-          "build": "ef81cfb3caf4"
+          "build": "4a9e13a84446"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",

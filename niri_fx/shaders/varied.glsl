@@ -173,7 +173,7 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
             vec2 motion = destination - source_center;
             vec2 relative = pixel - destination;
 //@if DEPTH
-            fx_drop(relative, (half_size.x + half_size.y) * shrink, opacity * release);
+            fx_drop(relative, (half_size.x + half_size.y) * shrink, opacity * release, source_center / size);
 //@end
             // Cheap circular rejection before trigonometry and texture reads.
             if (dot(relative, relative) > dot(half_size, half_size) * shrink * shrink) continue;

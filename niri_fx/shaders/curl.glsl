@@ -27,6 +27,8 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
     vec2 margin = min(contact, size - contact);
     float present = smoothstep(-radius * 1.6, radius * 0.8, min(margin.x, margin.y));
     float umbra = exp(-max(abs(s + radius * 0.1) - radius, 0.0) / (radius * (s > 0.0 ? 0.9 : 0.6))) * present * lifted;
+    // A see-through page casts a lighter shadow, or none.
+    if (umbra > 0.0) umbra *= fx_capture(clamp(contact, vec2(1.0), size - 1.0), size).a;
     float shadow = umbra * (s > 0.0 ? 0.36 : 0.5);
     result = vec4(result.rgb * (1.0 - shadow), result.a + (1.0 - result.a) * shadow * (s > 0.0 ? 1.0 : 0.6));
     if (abs(s) < radius) {

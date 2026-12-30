@@ -178,7 +178,7 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
 //@if DEPTH
                 // Mostly clipped border cells would cast shadows of pieces nobody sees.
                 if (all(greaterThan(source_center, vec2(0.0))) && all(lessThan(source_center, size)))
-                    fx_drop(relative, 1.15 * radius * shrink, opacity * release);
+                    fx_drop(relative, 1.15 * radius * shrink, opacity * release, source_center / size);
 //@end
                 if (dot(relative, relative) > radius * radius * shrink * shrink) continue;
 //@if DEPTH

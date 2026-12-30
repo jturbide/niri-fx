@@ -45,7 +45,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
 //@if DEPTH
         // Mostly clipped border cells would cast shadows of pieces nobody sees.
         if (all(greaterThan(center, vec2(0.0))) && all(lessThan(center, size)))
-            fx_drop(delta, 1.6 * radius * shrink, smoothstep(0.0, 0.5, local_time) * (1.0 - smoothstep(0.65, 1.0, local_time)));
+            fx_drop(delta, 1.6 * radius * shrink, smoothstep(0.0, 0.5, local_time) * (1.0 - smoothstep(0.65, 1.0, local_time)), center / size);
 //@end
         if (dot(delta, delta) > radius * radius * shrink * shrink) continue;
 //@if DEPTH

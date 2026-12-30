@@ -99,6 +99,9 @@ vec4 slices_color(vec3 coords_geo, vec3 size_geo, float progress) {
             aside = max(aside - 9.0 * flight * step(high, stripe), 0.0);
             float shade = max(1.0 - (aside * aside + dot(ends, ends)) / 420.0, 0.0);
             shade *= shade * 0.5 * FX_DEPTH * flight * (1.0 - smoothstep(0.35, 1.0, t));
+            // See-through parts of a strip cast nothing.
+            vec2 nearest = source + normal * (clamp(stripe, low, high) - stripe);
+            if (shade > 0.0) shade *= fx_capture(clamp(nearest / size + 0.5, 0.0, 0.999)).a;
             result = vec4(result.rgb * (1.0 - shade), result.a + shade * (1.0 - result.a));
         }
 //@end

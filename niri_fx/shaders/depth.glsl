@@ -26,11 +26,13 @@ vec4 fx_shade(vec4 color, float tilt) {
     return vec4(min(color.rgb * (1.0 + 0.45 * tilt) + 0.24 * glint * color.a, vec3(color.a)), color.a);
 }
 // Soft round shadow. Offset plus reach stays within .8 of a piece, inside the
-// cell neighborhood each renderer already searches.
-void fx_drop(vec2 offset, float piece, float weight) {
+// cell neighborhood each renderer already searches. A piece is only as dark as
+// the window is opaque at its center, so see-through areas cast nothing.
+void fx_drop(vec2 offset, float piece, float weight, vec2 center) {
     offset -= vec2(0.08, 0.2) * piece;
     float reach = 1.0 - dot(offset, offset) / max(0.36 * piece * piece, 0.0001);
-    if (reach > 0.0) fx_cast += (1.0 - fx_cast) * 0.5 * FX_DEPTH * weight * reach * reach;
+    if (reach > 0.0)
+        fx_cast += (1.0 - fx_cast) * 0.5 * FX_DEPTH * weight * reach * reach * fx_capture(clamp(center, 0.0, 0.999)).a;
 }
 // Let the captured frame and shadow leave gradually instead of on one frame,
 // then lay everything over the gathered piece shadows.
