@@ -787,9 +787,28 @@ def apply_plan(plan, state, expected=None):
         }
 
 
+def restorable(folder, data):
+    """Return whether a snapshot is applied, or was interrupted with changes on disk.
+
+    A killed Apply leaves "preparing" and a killed Restore leaves "restoring".
+    Either may have replaced only some files. Snapshots whose recorded result is
+    nowhere on disk need no recovery. Native transactions keep separate rollback.
+    """
+    if data["status"] == "applied":
+        return True
+    if data["status"] not in ("preparing", "restoring") or data["target"].startswith("native-"):
+        return False
+    return any(
+        _still_owned(item, read_bytes(Path(folder) / f"{i}.after"))
+        for i, item in enumerate(data["files"])
+    )
+
+
 def restore(state, identifier=None, apply=False, *, binary=None, verify_native=True):
     """Undo a selected/latest applied snapshot after verifying hashes and paths.
 
+    An interrupted Apply or Restore is finished backwards: files that already hold
+    their earlier contents stay untouched, and only the remaining ones are undone.
     Later user edits are conflicts, never an invitation to force an old backup
     over current data. Reverse write order unwinds dependent includes safely.
     """
@@ -812,12 +831,13 @@ def restore(state, identifier=None, apply=False, *, binary=None, verify_native=T
             data = json.loads(candidate.read_text())
             if data.get("schema") != 1:
                 raise ValueError("Unsupported setup snapshot schema")
-            if data["status"] == "applied":
+            if restorable(candidate.parent, data):
                 selected = candidate, data
                 break
         if selected is None:
             raise ValueError("No applied setup snapshot remains to restore")
         path, data = selected
+        interrupted = data["status"] != "applied"
         if data["target"] == "standalone":
             _standalone_owner(data.get("validation_config"), data["files"])
         if data["target"].startswith("native-session-"):
@@ -836,6 +856,8 @@ def restore(state, identifier=None, apply=False, *, binary=None, verify_native=T
             after = read_bytes(path.parent / f"{i}.after")
             if digest(before) != item["before_sha256"] or digest(after) != item["after_sha256"]:
                 raise ValueError("Setup snapshot contents failed their hash check")
+            if interrupted and _still_owned(item, before):
+                continue
             check_unchanged(item, after)
             work.append((item, before, after))
         # Restoring a previous experimental selection is an activation too.
@@ -869,14 +891,24 @@ def restore(state, identifier=None, apply=False, *, binary=None, verify_native=T
             "dry_run": not apply,
             "paths": [item["logical"] for item, _, _ in work],
             "experimental": native,
+            "interrupted": interrupted,
             "note": (
-                "For iNiR, select your previous non-NiriFX style first; restoring the registry does not rewrite the active shader."
+                "An earlier change was interrupted. This undoes the part that was written."
+                if interrupted
+                else "For iNiR, select your previous non-NiriFX style first; restoring the registry does not rewrite the active shader."
                 if data["target"] == "inir"
                 else "Restores the exact files from this snapshot."
             ),
         }
         if apply:
+            previous_status, data["status"] = data["status"], "restoring"
+
+            def save():
+                atomic_write(path, (json.dumps(data, indent=2) + "\n").encode())
+
             restored = []
+            # Record the attempt first, so an interruption stays recoverable.
+            save()
             try:
                 for item, before, after in reversed(work):
                     check_unchanged(item, after)
@@ -904,9 +936,11 @@ def restore(state, identifier=None, apply=False, *, binary=None, verify_native=T
                 for item, before, after in reversed(restored):
                     if _still_owned(item, before):
                         _write_change(item, after, before)
+                data["status"] = previous_status
+                save()
                 raise
             data["status"] = "restored"
-            atomic_write(path, (json.dumps(data, indent=2) + "\n").encode())
+            save()
         return result
 
 

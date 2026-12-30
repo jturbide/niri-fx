@@ -65,6 +65,21 @@ class LibraryTests(unittest.TestCase):
         self.assertFalse((self.config.parent / "nirifx/animations.kdl").exists())
         self.assertIsNone(self.library.listing()["active"])
 
+    def test_interrupted_apply_offers_restore_without_claiming_the_style_is_active(self):
+        original = self.config.read_bytes()
+        with patch("niri_fx.setup.validate_config"):
+            review = self.library.review(self.selection)
+            self.library.apply({"selection": self.selection, "expected": review["plan_sha256"]})
+        path = next(self.library.state.glob("*/manifest.json"))
+        # The state left when the process dies before recording a result.
+        path.write_text(path.read_text().replace('"status": "applied"', '"status": "preparing"'))
+        listing = self.library.listing()
+        self.assertTrue(listing["restore"])
+        self.assertIsNone(listing["active"])
+        self.library.undo()
+        self.assertEqual(self.config.read_bytes(), original)
+        self.assertFalse(self.library.listing()["restore"])
+
     def test_stale_review_and_restore_conflicts_preserve_external_edits(self):
         with patch("niri_fx.setup.validate_config"):
             review = self.library.review(self.selection)

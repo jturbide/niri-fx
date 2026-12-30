@@ -46,6 +46,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
   inspecting stock Niri on `PATH`. It distinguishes the running session from the
   next-login selection, respects explicit config/binary choices and reports Swap
   support alongside movement, pointer wobble and continuous fragments.
+- Restore recovers an Apply or Restore that was killed or lost power partway.
+  Previously the written files stayed active while Restore reported no snapshot.
 - Incompatible iNiR serializer APIs return an actionable error instead of breaking
   the Studio request. Reviews use one helper source snapshot; changes after review
   require a fresh review, and existing Restore does not need the updated helper.

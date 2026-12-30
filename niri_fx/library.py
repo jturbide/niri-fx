@@ -20,7 +20,17 @@ from .effects import render_kdl
 from .inir_serializer import serialize_preset
 from .integration import default_registry, make_custom_preset, merge_registry, read_shell_presets
 from .profiles import Profile
-from .setup import BEGIN, OWNED, apply_plan, change, default_config, plan_setup, restore, summarize
+from .setup import (
+    BEGIN,
+    OWNED,
+    apply_plan,
+    change,
+    default_config,
+    plan_setup,
+    restorable,
+    restore,
+    summarize,
+)
 from .storage import atomic_write, digest, read_bytes
 
 MAX_PROFILES = 100
@@ -159,7 +169,7 @@ class Library:
     def transaction(self):
         for path in sorted(self.state.glob("*/manifest.json"), reverse=True):
             data = json.loads(path.read_text())
-            if data.get("status") == "applied" and data.get("library_scope") == self.scope():
+            if data.get("library_scope") == self.scope() and restorable(path.parent, data):
                 return data["id"]
         raise ValueError("No applied NiriFX Library snapshot remains for this setup")
 
@@ -191,7 +201,8 @@ class Library:
             )
         except ValueError:
             history = None
-        if history and self.target != "inir":
+        # A partly written selection is recoverable, but is not the active one.
+        if history and not history["interrupted"] and self.target != "inir":
             manifest = json.loads(
                 (self.state / history["transaction"] / "manifest.json").read_text()
             )
