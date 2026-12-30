@@ -26,9 +26,20 @@ debug builds and passed their focused tests. The complete stack also passed the
 whole Niri library suite (421 tests, four ignored) plus the configuration and IPC
 suites, and its binary accepts the upstream 26.12 default configuration.
 
-No live or nested compositor session, GPU rendering, optimized build or Arch
-package was tested on this base. Results below that name revision `8ed0da44`,
-and all native recordings and benchmarks, were captured on Niri 26.04.
+An optimized desktop build on Arch Linux (libdisplay-info 0.4.0, NVIDIA RTX 4070
+Ti) ran nested in a window on another Wayland desktop through
+`scripts/run-nested.py --window`. The swap, shader fallback, texture reuse,
+capture privacy and fragment presets checks passed. Two checks miss a harness
+limit there: `test-fragment-concurrency.py` allows 80 ms for a command batch that
+took 90 ms on both 26.04 and 26.12, and `test-fragment-drag.py` allows 160 ms for
+a reversal that took 170 to 193 ms on 26.12 because screenshots during motion take
+one frame longer. Their other assertions pass with those limits relaxed, and the
+median submission interval matches 26.04 (16.7 ms). Nested Niri occasionally
+stopped answering for ten seconds on both versions; the cause is not confirmed.
+
+No login session on real outputs was tested on this base. Results below that name
+revision `8ed0da44`, and all native recordings and benchmarks, were captured on
+Niri 26.04.
 
 ## Arch packages
 
