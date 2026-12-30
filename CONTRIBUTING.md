@@ -122,6 +122,14 @@ export parity; it is not a compositor GPU benchmark. See
 - Put behavior in small shared functions; keep family-specific rendering in GLSL
   templates and capabilities in the family catalog. Check rendered behavior when
   changing shaders. The compact and varied renderers have different costs.
+- Nested compositor checks expect to run inside Niri. On any other desktop, over
+  SSH or in CI, prefix them with `python3 scripts/run-nested.py --` to use an
+  isolated headless output (needs `sway`). It uses the selected candidate, or
+  `--parent-niri PATH`, as the outer compositor. Fixture windows need Quickshell;
+  without it, install `PySide6-Essentials` and put `scripts/fixtures/quickshell`
+  first on `PATH` for the synthetic cards. The frame-time limits in
+  the `test-fragment-drag.py`, `test-fragment-concurrency.py` and
+  `test-fragment-presets.py` checks need a GPU.
 - Add focused unit tests for validation/math/contracts and temporary-file integration
   tests for ownership, restore and migrations. Browser E2E checks render actual
   pixels, compare Python exports and save all families through the real Studio CLI.

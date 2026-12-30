@@ -77,7 +77,7 @@ def main():
         help="Keep upstream desktop features (D-Bus, portals and screencasting)",
     )
     parser.add_argument(
-        "--test", action="store_true", help="Run config and animation regression tests"
+        "--test", action="store_true", help="Run the complete Niri library and config test suites"
     )
     variants = parser.add_mutually_exclusive_group()
     variants.add_argument(
@@ -208,48 +208,10 @@ def build_candidate(args, variant, patches, candidate):
     if args.test:
         candidate.record("tests")
         command("cargo", "test", "--locked", "-p", "niri-config", cwd=source, env=env)
-        command("cargo", "test", *flags, "--lib", "layout::tests::animations", cwd=source, env=env)
-        if not args.unmodified:
-            command(
-                "cargo", "test", *flags, "--lib", "animation::movement::tests", cwd=source, env=env
-            )
-            command("cargo", "test", *flags, "--lib", "animation::size::tests", cwd=source, env=env)
-            command("cargo", "test", *flags, "--lib", "resize_close", cwd=source, env=env)
-            command(
-                "cargo",
-                "test",
-                *flags,
-                "--lib",
-                "input::pointer_buttons::tests",
-                cwd=source,
-                env=env,
-            )
-            command(
-                "cargo", "test", *flags, "--lib", "tests::pointer_ownership", cwd=source, env=env
-            )
-            command(
-                "cargo",
-                "test",
-                *flags,
-                "--lib",
-                "render_helpers::resize::tests",
-                cwd=source,
-                env=env,
-            )
-            command(
-                "cargo",
-                "test",
-                *flags,
-                "--lib",
-                "render_helpers::movement::tests",
-                cwd=source,
-                env=env,
-            )
-        if args.pointer_wobble or args.fragment_drag:
-            command("cargo", "test", *flags, "--lib", "pointer_wobble", cwd=source, env=env)
-        if args.fragment_drag:
-            command("cargo", "test", *flags, "--lib", "fragment_motion", cwd=source, env=env)
-            command("cargo", "test", *flags, "--lib", "fragment_mesh", cwd=source, env=env)
+        # Run Niri's own library tests as well as the additions. The patches change
+        # shared layout, input and rendering code, and name filters silently
+        # skipped new modules.
+        command("cargo", "test", *flags, "--lib", cwd=source, env=env)
     candidate.record("compile")
     result = command(
         "cargo",

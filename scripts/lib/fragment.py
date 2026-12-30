@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from niri_fx.effects import render_kdl
@@ -20,6 +21,27 @@ class FragmentSession(NestedSession):
         super().__init__(*args, **kwargs)
         self.host["NIRI_DISABLE_SYSTEM_MANAGER_NOTIFY"] = "1"
         self.host.pop("NOTIFY_SOCKET", None)
+
+    def compositor_log(self):
+        """Return plain log text without EGL probe failures.
+
+        Smithay probes several EGL displays and reports each unavailable one at
+        ERROR, although Niri continues with the next, as on software rendering.
+        """
+        text = re.sub(r"\x1b\[[0-9;]*m", "", (self.root / "niri.log").read_text())
+        return "".join(
+            line
+            for line in text.splitlines(keepends=True)
+            if not re.search(r"\sERROR smithay::backend::egl::ffi: .*eglInitialize", line)
+        )
+
+    def check_render_log(self):
+        """Fail on ERROR records, not on warnings that mention an "os error"."""
+        log = self.compositor_log()
+        if re.search(r"^\S+\s+ERROR\s", log, re.M) or re.search(
+            r"panicked at|error compiling|error linking", log, re.I
+        ):
+            raise RuntimeError(f"Compositor reported errors; inspect {self.root / 'niri.log'}")
 
 
 def config(preset_name, *, movement_off=False, effect=None, settings=None):

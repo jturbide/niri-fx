@@ -142,7 +142,9 @@ sufficient. For an isolated toolchain, the build script also detects rustup unde
 build helper; it does not change system packages or shell startup files.
 
 The demo requires an existing Niri desktop and Quickshell. It opens a separate
-Niri window with two synthetic app cards. Click inside it, then use:
+Niri window with two synthetic app cards. On another Wayland desktop, prefix the
+command with `python3 scripts/run-nested.py --window --` and make the window that
+opens larger than the demo. Click inside it, then use:
 
 - **Alt+Left / Alt+Right:** exchange adjacent columns.
 - **Alt+R:** change column width (fragment resize requires `--resize`).
