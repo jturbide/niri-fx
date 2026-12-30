@@ -17,6 +17,9 @@ const float SL_FREQUENCY = @WAVE_FREQUENCY@;
 const float SL_SPEED = @WAVE_SPEED@;
 const float SL_PIVOT = @SLICE_PIVOT@;
 const float SL_COLLAPSE = @SLICE_COLLAPSE@;
+//@if DEPTH
+@DEPTH_HELPERS@
+//@end
 
 float slices_hash(float index, float salt) {
     return fract(sin(index * 127.1 + niri_random_seed * 43.7 + salt) * 43758.5453);
@@ -33,7 +36,11 @@ vec4 slices_sample(vec2 geo) {
 }
 
 vec4 slices_color(vec3 coords_geo, vec3 size_geo, float progress) {
+//@if DEPTH
+    if (progress <= 0.0) return fx_capture(coords_geo.xy);
+//@else
     if (progress <= 0.0) return slices_sample(coords_geo.xy);
+//@end
     if (progress >= 1.0) return vec4(0.0);
     vec2 size = max(size_geo.xy, vec2(1.0));
     vec2 pixel = (coords_geo.xy - 0.5) * size;
@@ -82,12 +89,29 @@ vec4 slices_color(vec3 coords_geo, vec3 size_geo, float progress) {
         if (SL_COLLAPSE > 0.0)
             source += normal * dot(unturned, normal) * (1.0 / width_scale - 1.0);
         float stripe = dot(source, normal) + span * 0.5;
+//@if DEPTH
+        // Each moving strip shades whatever lies under it, including earlier
+        // strips. Distance is measured to the strip clipped by the window.
+        float aside = max(low - stripe, stripe - high) * width_scale;
+        if (aside >= 0.0 && aside < 30.0 && flight > 0.0) {
+            // Light falls from above, so the lower side reaches farther.
+            vec2 ends = max(abs(source) - size * 0.5, 0.0);
+            aside = max(aside - 9.0 * flight * step(high, stripe), 0.0);
+            float shade = max(1.0 - (aside * aside + dot(ends, ends)) / 420.0, 0.0);
+            shade *= shade * 0.5 * FX_DEPTH * flight * (1.0 - smoothstep(0.35, 1.0, t));
+            result = vec4(result.rgb * (1.0 - shade), result.a + shade * (1.0 - result.a));
+        }
+//@end
         if (stripe < low || stripe >= high) continue;
         vec2 geo = source / size + 0.5;
         float fade = 1.0 - smoothstep(0.35, 1.0, t);
         // Reveal a subpixel edge only as strips move, preserving the intact image.
         float edge = mix(1.0, smoothstep(0.0, 0.75, min(stripe - low, high - stripe) * width_scale), flight);
         vec4 color = slices_sample(geo) * fade * edge;
+//@if DEPTH
+        // A gently bowed strip catches light along its upper or left edge.
+        color.rgb = min(color.rgb * (1.0 + 0.32 * FX_DEPTH * flight * (low + high - 2.0 * stripe) / (high - low)), vec3(color.a));
+//@end
         result = color + result * (1.0 - color.a);
     }
     return result;

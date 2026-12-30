@@ -18,6 +18,9 @@ const vec2 FRAGMENTS_ORIGIN = vec2(@ORIGIN_X@, @ORIGIN_Y@);
 const float FX_SHRINK = @FRAGMENT_SHRINK@;
 const float FX_ROUNDNESS = @FRAGMENT_ROUNDNESS@;
 const float FRAGMENTS_PI = 3.14159265359;
+//@if DEPTH
+@DEPTH_HELPERS@
+//@end
 
 vec2 fragments_hash(vec2 cell) {
     vec2 seed = cell + vec2(niri_random_seed * 71.0, niri_random_seed * 113.0);
@@ -100,6 +103,9 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
         vec2 extent = vec2(c * span.x + s * span.y, s * span.x + c * span.y)
                     + vec2(tile * (0.72 * FRAGMENTS_DISPERSION * scale + 0.71 * field_shrink));
         vec2 bounds_center = field_center + field * ((size * 0.5 - center) * scale);
+//@if DEPTH
+        extent += 0.3 * tile;
+//@end
         if (any(greaterThan(abs(pixel - bounds_center), extent))) continue;
         // Inverse wander <= .72 tiles, half-diagonal <= .708. Total < 1.5:
         // a 3x3 neighborhood per band covers all contributors (27 candidates).
@@ -129,8 +135,15 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
             destination += field * wander;
             vec2 motion = destination - source_center;
             vec2 relative = pixel - destination;
+//@if DEPTH
+            fx_drop(relative, tile * shrink, opacity * release);
+//@end
             // Cheap circular rejection before trigonometry and texture reads.
             if (dot(relative, relative) > 0.501 * tile * tile * shrink * shrink) continue;
+//@if DEPTH
+            float tilt = fx_tumble(random.y, local_time);
+            relative = fx_tilt(relative, random.x, tilt);
+//@end
             float angle = 0.0;
             if (FRAGMENTS_ROTATION == 1)
                 angle = (random.y * 2.0 - 1.0) * FRAGMENTS_SPIN * (FRAGMENTS_PI / 180.0)
@@ -160,6 +173,9 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
                 coverage *= smoothstep(0.0, 0.85, inside * shrink);
             }
             vec4 fragment = fragments_sample(source / size) * (opacity * coverage);
+//@if DEPTH
+            fragment = fx_shade(fragment, tilt);
+//@end
             result = fragment + result * (1.0 - fragment.a);
           }
         }

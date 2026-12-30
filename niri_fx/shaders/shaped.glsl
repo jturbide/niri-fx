@@ -23,6 +23,9 @@ const float FX_SPEED = @WAVE_SPEED@;
 const float FX_SHRINK = @FRAGMENT_SHRINK@;
 const float FX_ROUNDNESS = @FRAGMENT_ROUNDNESS@;
 const float FRAGMENTS_PI = 3.14159265359;
+//@if DEPTH
+@DEPTH_HELPERS@
+//@end
 
 // Integer-valued arithmetic stays below 2^24, where highp floats represent
 // every integer exactly. Power-of-two reduction avoids transcendental hash
@@ -125,6 +128,9 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
         vec2 extent = vec2(c * span.x + s * span.y, s * span.x + c * span.y)
                     + vec2(tile * 0.72 * FRAGMENTS_DISPERSION * scale + radius * field_shrink);
         vec2 bounds_center = field_center + field * ((size * 0.5 - center) * scale);
+//@if DEPTH
+        extent += 0.3 * tile;
+//@end
         if (any(greaterThan(abs(pixel - bounds_center), extent))) continue;
         vec2 source_guess = center + inverse_field * (pixel - field_center) / scale;
         source_guess.x -= fragments_wave(source_guess.y, size.y, breakup);
@@ -169,7 +175,16 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
                             * sqrt(fract(random.x * 3.0)) * 0.72 * FRAGMENTS_DISPERSION * tile * release * scale;
                 destination += field * wander;
                 vec2 motion = destination - source_center, relative = pixel - destination;
+//@if DEPTH
+                // Mostly clipped border cells would cast shadows of pieces nobody sees.
+                if (all(greaterThan(source_center, vec2(0.0))) && all(lessThan(source_center, size)))
+                    fx_drop(relative, 1.15 * radius * shrink, opacity * release);
+//@end
                 if (dot(relative, relative) > radius * radius * shrink * shrink) continue;
+//@if DEPTH
+                float tilt = fx_tumble(random.y, local_time);
+                relative = fx_tilt(relative, random.x, tilt);
+//@end
                 float angle = 0.0;
                 if (FRAGMENTS_ROTATION == 1)
                     angle = (random.y * 2.0 - 1.0) * radians(FRAGMENTS_SPIN)
@@ -188,6 +203,9 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
                 edge = min(edge, min(min(source.x, source.y), min(size.x - source.x, size.y - source.y)));
                 float coverage = mix(1.0, smoothstep(0.0, 0.85, edge * shrink), smoothstep(0.0, 0.12, breakup));
                 vec4 fragment = fragments_sample(source / size) * (opacity * coverage);
+//@if DEPTH
+                fragment = fx_shade(fragment, tilt);
+//@end
                 result = fragment + result * (1.0 - fragment.a);
             }
           }

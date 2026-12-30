@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Original NiriFX travelling shock front, radial ripples and planar wave folds.
 @NOISE@
+//@if DEPTH
+@DEPTH_HELPERS@
+//@end
 vec4 distortion_vortex(vec3 coords_geo, vec3 size_geo, float p) {
     vec2 size = max(size_geo.xy, vec2(1.0));
     vec2 origin = vec2(@DISTORTION_X@, @DISTORTION_Y@);
@@ -16,11 +19,21 @@ vec4 distortion_vortex(vec3 coords_geo, vec3 size_geo, float p) {
     float c = cos(angle), s = sin(angle);
     vec2 source = origin + vec2(c * delta.x + s * delta.y, -s * delta.x + c * delta.y) / size;
     if (p <= 0.0) source = coords_geo.xy;
+//@if DEPTH
+    // The sheet dips toward the vortex: one wall faces the light, the other
+    // turns away, and the captured border and shadow wind in with the content.
+    float wall = length(delta) / radius;
+    float dip = flight * exp(-@DISTORTION_FALLOFF@ * wall) * smoothstep(0.0, 0.25, wall);
+    float facing = dot(coords_geo.xy - origin, vec2(-0.45, -0.89) * size) / max(length((coords_geo.xy - origin) * size), 1.0);
+    vec4 sheet = fx_shade(fx_capture(source), clamp(-1.5 * dip * facing, -0.8, 0.8) * FX_DEPTH);
+    return sheet * (1.0 - smoothstep(@DISTORTION_FADE@, 1.0, p));
+//@else
     if (any(lessThan(source, vec2(0.0))) || any(greaterThanEqual(source, vec2(1.0)))) return vec4(0.0);
     // Closing keeps winding inward until transparent; opening retraces that
     // path. Logical-pixel rotation preserves proportions on wide/tall windows.
     return texture2D(niri_tex, (niri_geo_to_tex * vec3(source, 1.0)).xy)
          * (1.0 - smoothstep(@DISTORTION_FADE@, 1.0, p));
+//@end
 }
 vec4 distortion_color(vec3 coords_geo, vec3 size_geo, float p) {
     if (p >= 1.0) return vec4(0.0);
@@ -65,8 +78,15 @@ vec4 distortion_color(vec3 coords_geo, vec3 size_geo, float p) {
         source = uv + vec2((noise * 2.0 - 1.0) * @DISTORTION_STRENGTH@ * envelope * gate / size.x, 0.0);
     }
     if (p <= 0.0) { source = uv; mask = 1.0; }
+//@if DEPTH
+    vec4 color = fx_capture(source);
+    if (any(lessThan(source, vec2(0.0))) || any(greaterThanEqual(source, vec2(1.0)))) return color * mask;
+    if (@DISTORTION_MODE@ != 3)
+        color = fx_shade(color, clamp(wave * envelope * attenuation * dot(direction, vec2(-0.45, -0.89)), -0.8, 0.8) * FX_DEPTH);
+//@else
     if (any(lessThan(source, vec2(0.0))) || any(greaterThanEqual(source, vec2(1.0)))) return vec4(0.0);
     vec4 color = texture2D(niri_tex, (niri_geo_to_tex * vec3(source, 1.0)).xy);
+//@end
     if (@DISTORTION_MODE@ == 3 && @GLITCH_CHROMA@ > 0.0 && p > 0.0) {
         vec2 shift = vec2(@GLITCH_CHROMA@ * envelope * 5.0 / size.x, 0.0);
         vec4 red = texture2D(niri_tex, (niri_geo_to_tex * vec3(clamp(source + shift, 0.0, 1.0), 1.0)).xy);

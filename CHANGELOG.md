@@ -7,6 +7,21 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+### Added
+
+- **Soft landing** and **Depth and shadow** controls for opening and closing. Pieces
+  slow down as they meet the window, tilt toward the light and cast soft shadows;
+  springs settle instead of stopping. Both default to zero, so saved recipes keep
+  their exact values, shader text and appearance.
+
+### Changed
+
+- Balanced, Explosion, Implosion, Black Hole, Triangle Shatter, Hex Swarm, Hexagon
+  Burst, Hive Collapse, Ribbon Wave, Ribbon Transfer, Spring Wobble, Momentum Glide
+  and Vortex Fold use the new controls, as do the complete looks built from them.
+  Their window border and shadow now fade or bend with the window instead of
+  disappearing on the first frame. Resize, movement and swaps are unchanged.
+
 ## 0.24.0 - 2026-12-30
 
 ### Added

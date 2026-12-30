@@ -55,7 +55,12 @@ function createEffectCore(catalog) {
       ELASTIC_ORIGIN_X: glslNumber(catalog.elastic_anchors[p.elastic_anchor][0]),
       ELASTIC_ORIGIN_Y: glslNumber(catalog.elastic_anchors[p.elastic_anchor][1]),
       ENTRY: opening ? "open_color" : "close_color",
-      PROGRESS: opening ? "1.0 - niri_clamped_progress" : "niri_clamped_progress",
+      OPENING: opening ? "true" : "false",
+      PROGRESS:
+        (opening ? "1.0 - niri_clamped_progress" : "niri_clamped_progress") +
+        (p.landing
+          ? ` - ${glslNumber(p.landing)} * niri_clamped_progress * (1.0 - niri_clamped_progress)`
+          : ""),
     });
     const shaped =
       shape !== "square" ||
@@ -72,19 +77,28 @@ function createEffectCore(catalog) {
             : classic
               ? "classic"
               : "gravity";
-    return catalog.templates[
-      resizing
-        ? p.family === "fragments" &&
-          (shaped || p.fragment_shrink || p.fragment_roundness || p.size_variation)
-          ? "resize-shaped"
-          : catalog.resize_templates[p.family]
-        : moving
-          ? "move-" + renderer + (continuous && fragmentMotionEligible(p) ? "-continuous" : "")
-          : renderer
-    ].replace(/@([A-Z_]+)@/g, (_, key) => {
-      if (!Object.hasOwn(tokens, key)) throw new Error("Unknown shader token: " + key);
-      return tokens[key];
-    });
+    return (
+      catalog.templates[
+        resizing
+          ? p.family === "fragments" &&
+            (shaped || p.fragment_shrink || p.fragment_roundness || p.size_variation)
+            ? "resize-shaped"
+            : catalog.resize_templates[p.family]
+          : moving
+            ? "move-" + renderer + (continuous && fragmentMotionEligible(p) ? "-continuous" : "")
+            : renderer
+      ]
+        // Finishing sections apply to opening and closing only. See _select_sections.
+        .replace(
+          /^\/\/@if ([A-Z]+)\n([\s\S]*?)(?:^\/\/@else\n([\s\S]*?))?^\/\/@end\n/gm,
+          (_, name, enabled, otherwise = "") =>
+            !resizing && !moving && p[name.toLowerCase()] > 0 ? enabled : otherwise,
+        )
+        .replace(/@([A-Z_]+)@/g, (_, key) => {
+          if (!Object.hasOwn(tokens, key)) throw new Error("Unknown shader token: " + key);
+          return tokens[key];
+        })
+    );
   }
   function fragmentMotionEligible(p) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return false;

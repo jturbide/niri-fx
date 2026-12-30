@@ -92,6 +92,7 @@ def _template(filename, entry=None):
         "RESIZE_COMMON": "resize-common",
         "RESIZE_STATE": "resize-state",
         "FRAGMENT_SHAPES": "fragment-shapes",
+        "DEPTH_HELPERS": "depth",
     }.items():
         if f"@{token}@" in source:
             source = source.replace(
@@ -147,7 +148,8 @@ def renderer_name(effect):
 
 def shader(effect, opening):
     """Opening reverses the same breakup path; independent profiles choose separately."""
-    return _expand(shader_templates()[renderer_name(effect)], effect, opening)
+    sections = {name for name in ("LANDING", "DEPTH") if getattr(effect, name.lower()) > 0}
+    return _expand(shader_templates()[renderer_name(effect)], effect, opening, sections)
 
 
 def resize_shader(effect):
@@ -226,7 +228,35 @@ def shape_search_radius(effect, *, resizing=False):
     return max(math.floor(reach + high), math.ceil(reach - low))
 
 
-def _expand(template, effect, opening):
+def _progress(effect, opening):
+    """Ease the breakup so pieces meet the real window at low speed.
+
+    The curve p - landing * p * (1 - p) keeps exact 0 and 1 endpoints and never
+    reverses. Zero returns the original linear expression unchanged.
+    """
+    linear = "1.0 - niri_clamped_progress" if opening else "niri_clamped_progress"
+    if not effect.landing:
+        return linear
+    eased = f"{glsl_number(effect.landing)} * niri_clamped_progress * (1.0 - niri_clamped_progress)"
+    return f"{linear} - {eased}"
+
+
+def _select_sections(template, enabled):
+    """Drop optional shader sections, leaving no trace in recipes that omit them.
+
+    `//@if NAME`, an optional `//@else` and `//@end` each occupy one whole line and
+    do not nest. A zero control therefore exports the exact earlier shader text.
+    """
+    return re.sub(
+        r"^//@if ([A-Z]+)\n(.*?)(?:^//@else\n(.*?))?^//@end\n",
+        lambda match: match[2] if match[1] in enabled else match[3] or "",
+        template,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+
+
+def _expand(template, effect, opening, sections=()):
+    template = _select_sections(template, sections)
     tokens = shader_tokens(effect, PARAMETERS)
     tokens.update(
         {
@@ -242,7 +272,8 @@ def _expand(template, effect, opening):
             "ELASTIC_ORIGIN_X": glsl_number(ELASTIC_ANCHORS[effect.elastic_anchor][0]),
             "ELASTIC_ORIGIN_Y": glsl_number(ELASTIC_ANCHORS[effect.elastic_anchor][1]),
             "ENTRY": "open_color" if opening else "close_color",
-            "PROGRESS": "1.0 - niri_clamped_progress" if opening else "niri_clamped_progress",
+            "OPENING": "true" if opening else "false",
+            "PROGRESS": _progress(effect, opening),
         }
     )
 
