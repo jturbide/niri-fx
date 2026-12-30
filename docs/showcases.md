@@ -1,6 +1,6 @@
 # Choose an effect by scenario
 
-The gallery has **246 GIFs**, including all **80 built-in presets**. Use this
+The gallery has **261 GIFs**, including all **88 built-in presets**. Use this
 index to find a look or answer a tuning question. The [setup scenario guide](scenarios.md)
 separately covers installation on standalone Niri, iNiR/iRiS, DMS and Noctalia.
 
@@ -65,6 +65,13 @@ Opening and closing are independent; these are not application-specific rules.
 | [Tile Sweep](../examples/profiles/tile-sweep.json) | Directional Wave | Directional Wave | [Loop](gifs/profile-tile-sweep.gif) |
 | [Starfall](../examples/profiles/starfall.json) | Mixed Confetti | Mixed Confetti | [Loop](gifs/profile-starfall.gif) |
 | [Jelly Twist](../examples/profiles/jelly-twist.json) | Jelly | Twist Snap | [Loop](gifs/profile-jelly-twist.gif) |
+| [Breaking Glass](../examples/profiles/breaking-glass.json) | Shattered Glass | Shattered Glass | [Loop](gifs/profile-breaking-glass.gif) |
+| [Holodeck](../examples/profiles/holodeck.json) | Hologram Scan | Hologram Scan | [Loop](gifs/profile-holodeck.gif) |
+| [Paper To Ash](../examples/profiles/paper-to-ash.json) | Page Roll | Burn Away | [Loop](gifs/profile-paper-to-ash.gif) |
+| [Inferno](../examples/profiles/inferno.json) | Burn Away | Burn Away | [Loop](gifs/profile-inferno.gif) |
+| [Spirit Fire](../examples/profiles/spirit-fire.json) | Blue Flame | Blue Flame | [Loop](gifs/profile-spirit-fire.gif) |
+| [Molten Gold](../examples/profiles/molten-gold.json) | Liquid Gold | Liquid Gold | [Loop](gifs/profile-molten-gold.gif) |
+| [Scan And Shatter](../examples/profiles/scan-and-shatter.json) | Hologram Scan | Shattered Glass | [Loop](gifs/profile-scan-and-shatter.gif) |
 | [Burst and Drift](../examples/profiles/burst-and-drift.json) | Explosion | Dust Drift | [Loop](gifs/profile-burst-and-drift.gif) |
 | [Frost and Fragments](../examples/profiles/frost-and-fragments.json) | Frost Vanish | Pixel Dust | [Loop](gifs/profile-frost-and-fragments.gif) |
 | [Spring and Ember](../examples/profiles/spring-and-ember.json) | Spring Wobble | Ember Erosion | [Loop](gifs/profile-spring-and-ember.gif) |
@@ -150,6 +157,7 @@ GIFs demonstrate appearance. For shader timing data, see [GPU measurements](perf
 | Hexagonal tiles | [Hexagon Burst](gifs/preset-hexagon-burst.gif), [Hive Collapse](gifs/preset-hive-collapse.gif) |
 | Spreading ink | [Ink Spread](gifs/preset-ink-spread.gif), [Ink Bloom](gifs/preset-ink-bloom.gif) |
 | Signal distortion | [Signal Glitch](gifs/preset-signal-glitch.gif), [Chromatic Glitch](gifs/preset-chromatic-glitch.gif) |
+| Fire, glass, liquid, hologram and paper | [Burn Away](gifs/preset-burn-away.gif), [Blue Flame](gifs/preset-blue-flame.gif), [Shattered Glass](gifs/preset-shattered-glass.gif), [Molten Pour](gifs/preset-molten-pour.gif), [Liquid Gold](gifs/preset-liquid-gold.gif), [Hologram Scan](gifs/preset-hologram-scan.gif), [Emerald Scan](gifs/preset-emerald-scan.gif), [Page Roll](gifs/preset-page-roll.gif) |
 | Movement styles used for open/close | [Slice Exchange](gifs/preset-slice-exchange.gif), [Pixel Transfer](gifs/preset-pixel-transfer.gif), [Soft Phase](gifs/preset-soft-phase.gif) |
 | Edge Ripple and Torsion | [Edge Ripple comparison](gifs/compare-edge-ripple-resize.gif), [Torsion comparison](gifs/compare-torsion-resize.gif); [profiles and controls](resize.md) |
 | Continuous resize | [Elastic](gifs/elastic-resize.gif), [Accordion](gifs/accordion-resize.gif), [Ripple](gifs/ripple-resize.gif), [Compare](gifs/compare-resize-families.gif) |

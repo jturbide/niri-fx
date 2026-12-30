@@ -7,11 +7,11 @@ JSON downloads for every built-in style and pairing.
 
 ## See it in motion
 
-[Fragments](#fragment-styles) · [Slices](#slice-styles) · [Wobble](#elastic-styles) · [Reveals](#dissolve-and-iris-reveals) · [Pixels](#pixel-wipes-and-dust) · [Wisps](#wisps-and-currents) · [Distortions](#shockwaves-and-distortions) · [Profiles](#combine-different-actions) · [Compare the controls](#one-control-at-a-time) ·
+[Fragments](#fragment-styles) · [Slices](#slice-styles) · [Wobble](#elastic-styles) · [Reveals](#dissolve-and-iris-reveals) · [Pixels](#pixel-wipes-and-dust) · [Wisps](#wisps-and-currents) · [Distortions](#shockwaves-and-distortions) · [Light and materials](#light-and-materials) · [Profiles](#combine-different-actions) · [Compare the controls](#one-control-at-a-time) ·
 [Custom examples](#three-custom-examples) · [Resize](#resize) ·
 [Movement](#experimental-movement-and-swaps) · [Real workflows](#real-desktop-workflows) · [Install](../README.md#quick-start)
 
-All **80 presets** have a recording. The [visual scenario index](showcases.md)
+All **88 presets** have a recording. The [visual scenario index](showcases.md)
 also helps you compare controls and choose a combination for everyday use,
 strong explosions, drifting dust, subtle distortion or different open/close actions.
 
@@ -458,6 +458,24 @@ references for pixel wipes, disintegration and wisps. These NiriFX shaders are
 original implementations; no upstream shaders or preview assets are bundled.
 [Controls and limits](effect-controls.md).
 
+### Light and materials
+
+Five families use light, shadow and depth: fire, glass, liquid, holograms and paper.
+They open and close windows in normal Niri. Intensity, detail size and glow color
+are adjustable. [Controls and GPU cost](effect-controls.md#light-and-material-effects).
+
+| Burn Away | Shattered Glass | Molten Pour |
+| --- | --- | --- |
+| ![Fire burns the window away from the bottom up](gifs/preset-burn-away.gif) | ![A window cracks into 3D shards that catch the light](gifs/preset-shattered-glass.gif) | ![A window melts into glossy liquid and drips away](gifs/preset-molten-pour.gif) |
+
+| Hologram Scan | Page Roll | Blue Flame |
+| --- | --- | --- |
+| ![A projector beam draws the window as a hologram](gifs/preset-hologram-scan.gif) | ![A window peels up and rolls away like paper](gifs/preset-page-roll.gif) | ![The same slow burn in cold blue flame](gifs/preset-blue-flame.gif) |
+
+| Liquid Gold | Emerald Scan |
+| --- | --- |
+| ![A window turns to gold as it melts](gifs/preset-liquid-gold.gif) | ![A green hologram scan](gifs/preset-emerald-scan.gif) |
+
 ### Combine different actions
 
 Open with Spring Wobble and close with Ember Erosion in the same profile.
@@ -505,6 +523,20 @@ styles. They all work in normal Niri.
 | Jelly Twist |
 | --- |
 | ![A wobbly arrival and a twisting exit](gifs/profile-jelly-twist.gif) |
+
+Seven looks use the light and material effects.
+
+| Breaking Glass | Holodeck | Paper To Ash |
+| --- | --- | --- |
+| ![Shards fly together, then the window cracks and falls](gifs/profile-breaking-glass.gif) | ![A projector scans the window in and beams it out](gifs/profile-holodeck.gif) | ![A page unrolls, then burns to ash](gifs/profile-paper-to-ash.gif) |
+
+| Inferno | Spirit Fire | Molten Gold |
+| --- | --- | --- |
+| ![Fire uncovers the window, then burns it away](gifs/profile-inferno.gif) | ![The same slow burn in cold blue flame](gifs/profile-spirit-fire.gif) | ![The window turns to gold as it pours in and melts away](gifs/profile-molten-gold.gif) |
+
+| Scan And Shatter |
+| --- |
+| ![A hologram becomes solid, then breaks like glass](gifs/profile-scan-and-shatter.gif) |
 
 [Preview or export these profiles](../examples/profiles/README.md).
 

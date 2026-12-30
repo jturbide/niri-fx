@@ -50,7 +50,7 @@ activate the environment with `source .venv/bin/activate`.
 
 1. Studio opens on **Looks → Recommended**. Choose **Fragment Flow**, or try **Snappy**
    for something quick and quiet, **Soft Landing** for a frosted exit, **Slow Burn**
-   for glowing edges or **Honeycomb** for hexagons. **See all 29 looks** shows the rest.
+   for glowing edges or **Honeycomb** for hexagons. **See all 36 looks** shows the rest.
 2. The preview plays automatically; **Replay look** plays it again. Read the
    change summary beside **Apply look**. Studio checks the selection without
    changing files and enables Apply when that review is ready.

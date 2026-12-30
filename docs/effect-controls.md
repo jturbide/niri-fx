@@ -325,5 +325,15 @@ movement or pointer effects, and nothing changes on your desktop until you apply
 
 Burn, Glass, Liquid, Hologram and Curl support opening and closing in normal Niri.
 They share light intensity, detail size and glow color; Burn and Curl also have an
-angle, and Glass has an impact point. Glass is the most demanding of the five. On an
+angle, and Glass has an impact point.
+
+| Control | Values | Used by |
+| --- | --- | --- |
+| Light intensity / `--light-intensity` | 0–1.5 | All five |
+| Detail size / `--material-scale` | 0.5–1.5 | All five |
+| Angle / `--material-angle` | -60–60° | Burn and Curl |
+| Impact point / `--material-x`, `--material-y` | 0–1 across the window | Glass |
+| Glow color / `--edge-hue`, `--edge-saturation`, `--edge-brightness` | 0–360°, 0–1, 0–1 | All five |
+
+Glass is the most demanding of the five. On an
 older integrated GPU or a high-resolution display, choose another style if it stutters.

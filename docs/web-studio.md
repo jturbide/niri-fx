@@ -12,7 +12,7 @@ build in **About this Studio** when comparing it with an installed version.
 
 Opening [Web Studio](https://jturbide.github.io/niri-fx/studio/) directly starts in
 **Looks**. Choose a card such as Fragment Flow, Slow Burn or Honeycomb to preview a
-complete look, or **See all 29 looks**. **Customize** opens independent action
+complete look, or **See all 36 looks**. **Customize** opens independent action
 choices and **Detailed editor** opens tuning controls. **Save to My looks** uses
 this browser's local storage; **Download look** keeps a portable JSON copy. Local Apply
 and Restore controls are absent from the hosted page. See [Library](library.md).
@@ -48,7 +48,7 @@ native-checked math. These synthetic previews do not verify desktop input,
 capture or performance. See [portable fragment recipes](profiles.md#portable-fragment-response).
 
 1. Open the [gallery](https://jturbide.github.io/niri-fx/gallery/) and start with
-   nine recommended looks. **Open/close pairings** shows 29 finished combinations;
+   nine recommended looks. **Open/close pairings** shows 36 finished combinations;
    **All examples** opens the full collection. Searching from Start here explores
    the full catalog. Filter by family, scenario or renderer, then press **Play**.
    Only one animation plays at a time.

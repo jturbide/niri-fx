@@ -40,6 +40,7 @@ import-boundary test enforces that separation.
 | [effect-core.js](../niri_fx/effect-core.js) | Browser document validation, number formatting, shader expansion and KDL generation. No DOM, storage or WebGL. |
 | [library.js](../niri_fx/library.js) | Ready-made selection, combo editing and saved-profile navigation using the Studio document and history. |
 | [library.py](../niri_fx/library.py) | Document storage and reviewed activation adapters. Launch arguments fix all paths; Apply and Restore use existing transactions scoped to the same config and adapter. |
+| [quick_tuning.py](../niri_fx/quick_tuning.py), [quick-tuning.js](../niri_fx/quick-tuning.js) | Data for the intensity, speed and glow sliders and the Surprise me moods, with pure browser functions that apply them to a look. Slider positions are read from the look and never stored. No DOM or I/O. |
 | [studio.js](../niri_fx/studio.js) | UI state, history, action editing, synthetic WebGL preview and user-triggered save/download. |
 | [motion-preview.js](../niri_fx/motion-preview.js) | Labelled Canvas move/swap concepts. Not a compositor renderer. |
 | [pointer-preview.js](../niri_fx/pointer-preview.js) | Browser adaptation of the native analytical drag spring and inverse texture mapping, plus a deterministic synthetic input trace. No compositor input, layout or configuration writes. |

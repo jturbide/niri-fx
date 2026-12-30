@@ -92,9 +92,9 @@ records resolved parameters in `manifest.json`. This allows the documentation
 check to catch a changed recipe whose recording has not been regenerated.
 The partial render preserves manifest entries for the other existing clips.
 
-Eighteen profile clips use Studio's actual **Replay look** sequence: Fragment Flow,
-Geometric Flow, Ribbon Current, Soft Landing, Playful Motion and the thirteen looks
-added in 0.24. Their canonical
+Twenty-five profile clips use Studio's actual **Replay look** sequence: Fragment Flow,
+Geometric Flow, Ribbon Current, Soft Landing, Playful Motion, the thirteen looks
+added in 0.24 and the seven light and material looks added in 0.25. Their canonical
 recorder is `record-combo-showcases.mjs`; it retains action timing, source hashes
 and document/Undo checks in the manifest. Run it after a complete or showcase-only
 generic render, which also includes these filenames but records simpler shader
@@ -179,7 +179,7 @@ node scripts/record-combo-showcases.mjs --only=geometric-flow,ribbon-current,sof
 
 ## Pixels, wisps, distortion and configurable erosion
 
-The gallery contains **246 GIFs**, including all **80 presets**. The earlier eight
+The gallery contains **261 GIFs**, including all **88 presets**. The earlier eight
 preset loops and three comparisons show pixel modes, curling wisps, distortion
 patterns and black/white/warm Ember palettes. Dissolve preset loops, its noise-scale
 comparison and the Spring/Ember profile were regenerated for the revised shaders.
