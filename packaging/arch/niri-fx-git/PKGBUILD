@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: 0BSD
 
 pkgname=niri-fx-git
-pkgver=0.25.1.r98.gfb2998d
+pkgver=0.26.0.r100.g3b2169c
 provides=("niri-fx=${pkgver%%.r*}")
 conflicts=('niri-fx')
 _niri_revision=916ab0abcf2f5cb1021fd9c8e10689c01908aa54

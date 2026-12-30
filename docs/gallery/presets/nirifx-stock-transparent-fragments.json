@@ -42,6 +42,7 @@
     "close_ms": 1400,
     "landing": 0.65,
     "depth": 0.85,
+    "drawing": "full",
     "gravity": "space",
     "gravity_strength": 1.5,
     "particles": 1200,

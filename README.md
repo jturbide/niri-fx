@@ -3,7 +3,7 @@
 ![NiriFX: window effects for niri](docs/assets/nirifx-banner.svg)
 
 Animated window effects for the [Niri](https://github.com/niri-wm/niri) compositor.
-Windows can shatter, burn, melt, fold or dissolve when they open, close and resize.
+Windows can shatter, burn, freeze, tear, melt or crumble to sand when they open, close and resize.
 Pick a look in a small app called Studio, preview it, apply it, and undo it with one
 button.
 
@@ -13,7 +13,7 @@ button.
 | **Molten Gold** | **Fragment Flow** | **Event Horizon** |
 | ![A window pours in as liquid gold, then melts](docs/gifs/profile-molten-gold.gif) | ![Fragments assemble into a window, then collapse inward](docs/gifs/profile-fragment-flow.gif) | ![A window unwinds from a swirl and is pulled back in](docs/gifs/profile-event-horizon.gif) |
 
-There are **88 presets** and **36 ready-made looks**. See them all in the
+There are **96 presets** and **41 ready-made looks**. See them all in the
 [gallery](https://jturbide.github.io/niri-fx/gallery/), or
 [try them in your browser](https://jturbide.github.io/niri-fx/studio/) without
 installing anything.

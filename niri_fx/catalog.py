@@ -146,6 +146,27 @@ PROFILE_RECIPES = {
         "A hologram becomes solid, then breaks like glass",
     ),
     "paper-to-ash": ("page-roll", "burn-away", "A page unrolls, then burns to ash"),
+    "torn-away": ("page-roll", "torn-fabric", "A page unrolls, then rips in two like cloth"),
+    "first-frost": (
+        "deep-freeze",
+        "deep-freeze",
+        "The window thaws out of feathered frost, then freezes over",
+    ),
+    "hourglass": (
+        "golden-sand",
+        "golden-sand",
+        "Golden sand rises into a window, then pours away",
+    ),
+    "up-in-smoke": (
+        "smoke-form",
+        "smoke-form",
+        "Smoke gathers into a window, then drifts off",
+    ),
+    "ice-and-smoke": (
+        "deep-freeze",
+        "smoke-form",
+        "Frost clears from the window, which leaves as smoke",
+    ),
 }
 PROFILE_MOTIONS = {f"{key}-motion": value for key, value in MOTION_PACKS.items()}
 PROFILE_RECIPES.update(
@@ -165,6 +186,8 @@ RECOMMENDED_PROFILES = {
         "breaking-glass",
         "holodeck",
         "paper-to-ash",
+        "torn-away",
+        "first-frost",
         "soft-landing",
         "slow-burn",
         "ribbon-current",
@@ -351,6 +374,11 @@ PROFILE_TUNING = {
         "close": {"close_ms": 1000, "edge_hue": 195, "edge_saturation": 0.65},
     },
     "paper-to-ash": {"open": {"open_ms": 780}, "close": {"close_ms": 800}},
+    "torn-away": {"open": {"open_ms": 780}, "close": {"close_ms": 800}},
+    "first-frost": {"open": {"open_ms": 800}, "close": {"close_ms": 800}},
+    "hourglass": {"open": {"open_ms": 950}, "close": {"close_ms": 1050}},
+    "up-in-smoke": {"open": {"open_ms": 900}, "close": {"close_ms": 950}},
+    "ice-and-smoke": {"open": {"open_ms": 900}, "close": {"close_ms": 950}},
 }
 
 
@@ -386,7 +414,7 @@ COLLECTIONS = {
     },
     "materials": {
         "label": "Light and materials",
-        "description": "Fire, glass, liquid, holograms and paper with real light and shadow",
+        "description": "Fire, glass, ice, liquid, sand, smoke, cloth, paper and holograms with real light",
         "styles": (
             "breaking-glass",
             "holodeck",
@@ -395,6 +423,11 @@ COLLECTIONS = {
             "spirit-fire",
             "molten-gold",
             "scan-and-shatter",
+            "torn-away",
+            "first-frost",
+            "hourglass",
+            "up-in-smoke",
+            "ice-and-smoke",
             "burn-away",
             "blue-flame",
             "shattered-glass",
@@ -403,6 +436,14 @@ COLLECTIONS = {
             "hologram-scan",
             "emerald-scan",
             "page-roll",
+            "torn-fabric",
+            "side-rip",
+            "deep-freeze",
+            "violet-frost",
+            "sandfall",
+            "golden-sand",
+            "smoke-form",
+            "emerald-smoke",
         ),
     },
     "desktop": {

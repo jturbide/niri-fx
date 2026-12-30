@@ -10,7 +10,7 @@ cannot change your desktop.
 ## Choose a look
 
 A **look** is an effect for opening windows plus an effect for closing them.
-**Looks** shows the recommended ones, and **See all 36 looks** shows the rest.
+**Looks** shows the recommended ones, and **See all 41 looks** shows the rest.
 Selecting a look only previews it. **Surprise me** picks one for you.
 
 **Apply look** activates it. The summary beside the button says what will change and
@@ -43,6 +43,9 @@ style for it. Move, swap and pointer wobble can be previewed anywhere but need t
 effect. **Advanced controls** shows the less common ones. The
 [settings reference](settings.md) explains each option. Undo and Redo keep your last
 100 changes.
+
+If a Fragments or Slices effect stutters, set **Drawing detail** to **Lighter** under
+**Advanced controls**.
 
 To compare two versions, choose **Pin A**, change something, then use **Show A/B**.
 

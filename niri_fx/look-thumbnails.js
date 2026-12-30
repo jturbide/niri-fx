@@ -20,6 +20,10 @@ function createLookThumbnails({ shaderFor, sample }) {
       liquid: 0.5,
       hologram: 0.5,
       curl: 0.4,
+      sand: 0.42,
+      ice: 0.42,
+      fabric: 0.42,
+      smoke: 0.45,
     },
     finished = new Map(),
     queue = new Map();

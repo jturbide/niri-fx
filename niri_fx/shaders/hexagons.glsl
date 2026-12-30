@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Pointy hexagons on an axial lattice. Inverse affine flight and a fixed 5x5
+// Pointy hexagons on an axial lattice. Inverse affine flight and a bounded
 // lookup keep work independent of the number of cells in the window.
 @NOISE@
 //@if DEPTH
@@ -30,9 +30,29 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
     vec4 result = vec4(0.0);
     // A circumradius plus <= .45 radius of drift maps to <1.68 axial units.
     // Center offset from floor adds <1; offsets -2..2 cover both directions.
-    for (int y = -2; y <= 2; y++) {
-      for (int x = -2; x <= 2; x++) {
-        vec2 cell = candidate + vec2(float(x), float(y));
+    // Within that limit, visit only the cells whose piece can reach this pixel:
+    // the last ones to leave are the largest, and all shrink as they spread.
+    float late_time = clamp((p - @HEX_STAGGER@) / (1.0 - @HEX_STAGGER@), 0.0, 1.0);
+    float reach = min(1.0, 1.0 / scale) * (1.0 - 0.35 * smoothstep(0.0, 0.7, late_time))
+                * (1.0 - 0.95 * smoothstep(0.65, 1.0, late_time));
+//@if DEPTH
+    // Contact shadows extend 1.305 radii.
+    reach *= 1.31;
+//@end
+    reach = radius * (reach + 0.45 * flight + 0.002);
+    float first = max(ceil((guess.y - reach) / (1.5 * radius)), candidate.y - 2.0);
+    float last = min(floor((guess.y + reach) / (1.5 * radius)), candidate.y + 2.0);
+    // Front to back: once a pixel is covered, nothing behind it is visible.
+    for (int y = 0; y < 5; y++) {
+      float row = last - float(y);
+      if (row < first || result.a > 0.999) break;
+      float rise = guess.y - 1.5 * radius * row;
+      float chord = sqrt(max(reach * reach - rise * rise, 0.0));
+      vec2 columns = (vec2(guess.x) + vec2(-chord, chord)) / (1.73205080757 * radius) - row * 0.5;
+      columns = vec2(max(ceil(columns.x - 0.001), candidate.x - 2.0), min(floor(columns.y + 0.001), candidate.x + 2.0));
+      for (int x = 0; x < 5; x++) {
+        vec2 cell = vec2(columns.y - float(x), row);
+        if (cell.x < columns.x || result.a > 0.999) break;
         vec2 center = radius * vec2(1.73205080757 * (cell.x + cell.y * 0.5), 1.5 * cell.y);
         if (any(lessThan(center, vec2(-radius))) || any(greaterThan(center, size + radius))) continue;
         float random = fx_hash(cell), angle = random * 6.2831853;
@@ -63,7 +83,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
 //@if DEPTH
         color = fx_shade(color, tilt);
 //@end
-        result = color + result * (1.0 - color.a);
+        result += color * (1.0 - result.a);
       }
     }
 //@if DEPTH

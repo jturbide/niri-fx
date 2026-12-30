@@ -100,7 +100,7 @@ Worth knowing when you come from an older version:
 
 | Coming from | What changed |
 | --- | --- |
-| 0.24 or older | Thirteen presets move differently. Set **Soft landing** and **Depth and shadow** to 0 for the earlier motion. Looks saved by 0.25 do not open in older versions. |
+| 0.24 or older | Thirteen presets move differently. Set **Soft landing** and **Depth and shadow** to 0 for the earlier motion. Looks saved by 0.25 or 0.26 do not open in older versions. |
 | 0.23 or older | **Combos** became **Looks**, and **Review & apply** became **Apply look**. |
 | 0.22 or older | The NiriFX session moved from Niri 26.04 to 26.12 and needs an [update](session.md#update). |
 | 0.20 or older | Read the [older upgrade notes](https://github.com/jturbide/niri-fx/blob/v0.25.1/docs/upgrading.md). |

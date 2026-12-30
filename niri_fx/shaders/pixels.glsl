@@ -3,7 +3,7 @@
 @NOISE@
 // Cell order is seeded once per animation. Opening retraces the same field
 // backwards; no particles or random values are advanced frame by frame.
-float pixel_order(vec2 cell, vec2 uv, vec2 size) {
+float pixel_place(vec2 uv, vec2 size) {
     vec2 origin = vec2(@PIXEL_X@, @PIXEL_Y@);
     float radius = max(length(max(origin, 1.0 - origin) * size), 1.0);
     float order = length((uv - origin) * size) / radius;
@@ -13,7 +13,10 @@ float pixel_order(vec2 cell, vec2 uv, vec2 size) {
     if (@PIXEL_DIRECTION@ == 4) order = uv.y;
     if (@PIXEL_DIRECTION@ == 5) order = 1.0 - uv.y;
     if (@PIXEL_MODE@ == 1) order = length((uv - origin) * size) / radius;
-    return mix(clamp(order, 0.0, 1.0), fx_hash(cell), @PIXEL_RANDOMNESS@);
+    return clamp(order, 0.0, 1.0);
+}
+float pixel_order(vec2 cell, vec2 uv, vec2 size) {
+    return mix(pixel_place(uv, size), fx_hash(cell), @PIXEL_RANDOMNESS@);
 }
 vec4 pixel_texture(vec2 uv) {
     if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) return vec4(0.0);
@@ -48,14 +51,29 @@ vec4 pixels_color(vec3 coords_geo, vec3 size_geo, float p) {
     vec2 dest = vec2(dot(px, wind), dot(px, side)), near_cell = floor(dest / tile);
     vec4 result = vec4(0.0);
     // Travel is at most eight cells along wind and less than one sideways.
-    // 33 candidates suffice regardless of window dimensions or grain count.
-    for (int x = -9; x <= 1; x++) {
-        for (int y = -1; y <= 1; y++) {
+    // At most 33 candidates suffice regardless of window dimensions or grain count.
+    // Front to back: once a pixel is covered, nothing behind it is visible.
+    vec2 within = dest / tile - near_cell - 0.5;
+    float fastest = clamp(p / 0.35, 0.0, 1.0);
+    for (int x = 1; x >= -9; x--) {
+        float gap = within.x - float(x);
+        if (gap > @PIXEL_TRAVEL@ * fastest * fastest + 0.501 || result.a > 0.999) break;
+        for (int y = 1; y >= -1; y--) {
             vec2 cell = near_cell + vec2(float(x), float(y));
             vec2 center = (cell + 0.5) * tile;
             vec2 source_center = wind * center.x + side * center.y;
-            float order = pixel_order(cell, clamp(source_center / size, 0.0, 1.0), size);
+            // Position alone brackets the release time. Skip the seeded hashes
+            // when no time in that bracket carries this grain to this pixel.
+            float place = pixel_place(clamp(source_center / size, 0.0, 1.0), size);
+            float early = place * (1.0 - @PIXEL_RANDOMNESS@);
+            float most = clamp((p - 0.65 * early) / 0.35, 0.0, 1.0);
+            float least = clamp((p - 0.65 * (early + @PIXEL_RANDOMNESS@)) / 0.35, 0.0, 1.0);
+            float half_grain = 0.501 - 0.46 * least;
+            if (gap > @PIXEL_TRAVEL@ * most * most + half_grain || gap < @PIXEL_TRAVEL@ * least * least - half_grain
+                || abs(within.y - float(y)) > 0.75 * most + half_grain) continue;
+            float order = mix(place, fx_hash(cell), @PIXEL_RANDOMNESS@);
             float local = clamp((p - 0.65 * order) / 0.35, 0.0, 1.0);
+            if (abs(gap - @PIXEL_TRAVEL@ * local * local) > 0.501 - 0.46 * local) continue;
             // A positive scale floor keeps the inverse transform finite. Each
             // candidate is clipped in source space before texture sampling.
             float shrink = 1.0 - 0.92 * local;
@@ -70,7 +88,7 @@ vec4 pixels_color(vec3 coords_geo, vec3 size_geo, float p) {
             color *= 1.0 - smoothstep(0.5 - @PIXEL_SOFTNESS@, 1.0, local);
             // Premultiplied source-over composes overlapping grains. This is a
             // deterministic per-window order, not cross-window particle depth.
-            result = color + result * (1.0 - color.a);
+            result += color * (1.0 - result.a);
         }
     }
     return result;

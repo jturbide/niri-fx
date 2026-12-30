@@ -24,7 +24,8 @@ width does.
 
 ## The effect stutters
 
-Lower **Intensity**, reduce the number of pieces, or choose a lighter look such as Snappy,
+For Fragments and Slices, set **Drawing detail** to **Lighter** under **Advanced controls**.
+Otherwise lower **Intensity**, reduce the number of pieces, or choose a lighter look such as Snappy,
 Spring Wobble or Pixel Wipe. Glass and dense fragments cost the most. Large and
 high-resolution windows cost more than small ones. See
 [Performance](effects.md#performance).

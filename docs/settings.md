@@ -27,6 +27,10 @@ own values, so the default applies only when nothing else does.
 - [Liquid](#liquid)
 - [Hologram](#hologram)
 - [Curl](#curl)
+- [Sand](#sand)
+- [Ice](#ice)
+- [Fabric](#fabric)
+- [Smoke](#smoke)
 - [Continuous fragments](#continuous-fragments)
 - [Pointer wobble](#pointer-wobble)
 - [Workspace timing](#workspace-timing)
@@ -35,7 +39,7 @@ own values, so the default applies only when nothing else does.
 
 | Option | Label | Values | Default |
 | --- | --- | --- | --- |
-| `--family` | Effect family | `fragments`, `slices`, `elastic`, `dissolve`, `iris`, `pixels`, `wisps`, `distortion`, `hexagons`, `burn`, `glass`, `liquid`, `hologram`, `curl` | `fragments` |
+| `--family` | Effect family | `fragments`, `slices`, `elastic`, `dissolve`, `iris`, `pixels`, `wisps`, `distortion`, `hexagons`, `burn`, `glass`, `liquid`, `hologram`, `curl`, `sand`, `ice`, `fabric`, `smoke` | `fragments` |
 | `--open-ms` | Opening time | 100 to 1500 ms | `520` |
 | `--close-ms` | Closing time | 100 to 1500 ms | `480` |
 | `--landing` | Soft landing | 0 to 1 | `0` |
@@ -62,6 +66,7 @@ own values, so the default applies only when nothing else does.
 | `--tile-size` | Square size | 8 to 128 px | `28` |
 | `--scatter` | Initial spread | 0 to 240 px | `125` |
 | `--depth` | Depth and shadow | 0 to 1 | `0` |
+| `--drawing` | Drawing detail | `full`, `lighter` | `full` |
 | `--gravity` | Gravity direction | `none`, `down`, `up`, `left`, `right`, `center`, `space` | `space` |
 | `--gravity-strength` | Gravity strength | 0 to 3× | `0.7` |
 | `--particles` | Particles, approximately | 0 to 4096 | `720` |
@@ -102,6 +107,7 @@ own values, so the default applies only when nothing else does.
 | `--wave-frequency` | Wave frequency | 0.25 to 4 cycles | `1` |
 | `--wave-speed` | Wave speed | 0 to 4 cycles | `1` |
 | `--depth` | Depth and shadow | 0 to 1 | `0` |
+| `--drawing` | Drawing detail | `full`, `lighter` | `full` |
 | `--resize-ms` | Resize time | 100 to 1500 ms | `450` |
 | `--resize-strength` | Resize strength | 0 to 1 | `0.65` |
 | `--movement-strength` | Native movement strength | 0 to 1 | `0.64` |
@@ -248,7 +254,7 @@ own values, so the default applies only when nothing else does.
 | `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
 | `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
 | `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
-| `--material-x` | Impact X | 0 to 1 | `0.5` |
+| `--material-x` | Impact or tear X | 0 to 1 | `0.5` |
 | `--material-y` | Impact Y | 0 to 1 | `0.5` |
 
 ## Liquid
@@ -281,6 +287,47 @@ own values, so the default applies only when nothing else does.
 | `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
 | `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
 | `--material-angle` | Travel angle | -60 to 60° | `0` |
+
+## Sand
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+
+## Ice
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+
+## Fabric
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+| `--material-x` | Impact or tear X | 0 to 1 | `0.5` |
+
+## Smoke
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
 
 ## Continuous fragments
 

@@ -65,6 +65,22 @@ def same_recorded_shader(clip):
     return all(clips[side]["shader_sha256"] == current for side in sides)
 
 
+# scripts/prove-identical-output.mjs draws every catalog effect with an earlier and
+# the current shader source. Clips recorded from exactly that earlier source stay
+# valid until either side changes again. Workflow clips show the Studio interface,
+# which that comparison does not cover.
+IDENTICAL_OUTPUT = "docs/gifs/identical-output.json"
+INTERFACE_RECORDINGS = "docs/gifs/workflow-"
+
+
+def same_drawn_output(clip, source, recorded, current):
+    """Whether a pixel comparison covers this exact change to a drawing source."""
+    if clip["file"].startswith(INTERFACE_RECORDINGS) or not (ROOT / IDENTICAL_OUTPUT).is_file():
+        return False
+    proven = json.loads((ROOT / IDENTICAL_OUTPUT).read_text())["sources"].get(source)
+    return proven == {"recorded": recorded, "current": current}
+
+
 def without_fences(text):
     return re.sub(r"^```[^\n]*\n.*?^```\s*$", "", text, flags=re.M | re.S)
 
@@ -85,8 +101,11 @@ def recording_sources(clip, errors):
     name = clip["file"]
     for source, digest in clip.get("sources", {}).items():
         path = ROOT / source
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        current = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        if current != digest:
             if source in GENERATOR_SOURCES and same_recorded_shader(clip):
+                continue
+            if current and same_drawn_output(clip, source, digest, current):
                 continue
             errors.append(f"Recording source changed; regenerate {name}: {source}")
     for key, patch in (

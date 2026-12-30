@@ -37,6 +37,11 @@ try {
     "holodeck",
     "scan-and-shatter",
     "paper-to-ash",
+    "torn-away",
+    "first-frost",
+    "hourglass",
+    "up-in-smoke",
+    "ice-and-smoke",
   ];
   const args = process.argv.slice(2);
   assert(

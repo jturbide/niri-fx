@@ -1,6 +1,6 @@
 # Effects
 
-NiriFX has 14 families of effects. A preset is one ready-made setting of a family,
+NiriFX has 18 families of effects. A preset is one ready-made setting of a family,
 and a look pairs an opening with a closing. Browse them all in the
 [gallery](https://jturbide.github.io/niri-fx/gallery/) or the
 [preset list](presets.md).
@@ -21,6 +21,10 @@ and a look pairs an opening with a closing. Browse them all in the
 | Liquid | Pours and melts | No | No |
 | Hologram | Is scanned in and out by a projector | No | No |
 | Curl | Rolls and unrolls like a page | No | No |
+| Sand | Crumbles from the top and pours into a dune | No | No |
+| Ice | Freezes under feathered frost, then thins to lace | No | No |
+| Fabric | Rips down its length; the two halves fall away | No | No |
+| Smoke | Softens into drifting smoke, or gathers from it | No | No |
 
 Every family supports opening and closing. Open, close and resize work in normal Niri.
 Move, swap and drag need the [NiriFX session](session.md).
@@ -78,7 +82,12 @@ in normal Niri. Other looks leave those timings alone.
 ## Performance
 
 Most effects are light, but they all cost more on large windows and high-resolution
-displays. Shattered Glass is the heaviest of the material effects. Drawing it takes up to
-about 13 ms per frame at 1080p on a small integrated GPU (Radeon 610M), where the others
-stay near 7 ms or less. If an effect stutters, lower its **Intensity**, use fewer pieces
-or choose another look. The [measurements](development/performance.md) have the details.
+displays. On a small integrated GPU (Radeon 610M) at 1080p, with a nearly full-screen
+window, 93 of the 96 presets fit within a 60 Hz frame (16.7 ms). Triangle Shatter, Mixed
+Confetti and Shuffled Slats peak at about 17 ms. At 1440p, Shattered Glass and more of the
+dense effects no longer fit in a large window.
+
+If a Fragments or Slices effect stutters, set **Drawing detail** to **Lighter**: in
+**Customize**, open the **Detailed editor** and turn on **Advanced controls**. Pieces then
+fly at one speed instead of three, and slices use about a third fewer, wider strips. For
+other effects, lower the **Intensity** or choose another look. The [measurements](development/performance.md) have the details.

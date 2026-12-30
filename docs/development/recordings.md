@@ -46,6 +46,11 @@ build and its manifest; run them with `--help`. Raw videos and frames stay in `a
   `native-manifest.json` and `scenario-manifest.json`. They hold parameters, file sizes and
   hashes of the sources. `check-docs.py` fails if a preset or a source changed after its
   recording. Record again; do not edit the manifest.
+- **A shader edit that keeps the same picture does not need new clips.** Run
+  `node scripts/prove-identical-output.mjs CHECKOUT` with a checkout of the recorded
+  version. It draws every changed shader with both versions, fails on a visible difference
+  and records the hashes in `identical-output.json`. `workflow-*` clips show Studio itself
+  and always need a new recording.
 - **Do not edit sources while recording.** The Studio recorders notice and discard the take.
 - **Record one nested session at a time** and keep its window visible. A hidden window gets
   fewer frames.

@@ -25,6 +25,7 @@ const float FX_ROUNDNESS = @FRAGMENT_ROUNDNESS@;
 // The exporter selects ±2 for unwaved fields (reach < 3 nominal cells),
 // retaining the reference ±3 neighborhood for waved fields. Literal bounds
 // avoid driver-specific loop-unrolling differences in sine-based seeded hashes.
+const float FX_LOOKUP = float(@VARIED_RADIUS@);
 const float FRAGMENTS_PI = 3.14159265359;
 //@if DEPTH
 @DEPTH_HELPERS@
@@ -98,8 +99,11 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     vec4 result = vec4(0.0);
     // Three interleaved velocity bands break up the expanding-sheet look.
     // Each piece belongs to one band, with its own invertible flight field.
-    for (int band = 0; band < 3; band++) {
-        float speed = 1.0 + (float(band) - 1.0) * 0.48 * FRAGMENTS_DISPERSION;
+    for (int layer = 0; layer < @BAND_COUNT@; layer++) {
+        // Front to back: once a pixel is covered, nothing behind it is visible.
+        if (result.a > 0.999) break;
+        int band = @BAND_COUNT@ - 1 - layer;
+        float speed = 1.0 + (float(band) - @BAND_MIDDLE@.0) * 0.48 * FRAGMENTS_DISPERSION;
         float scale = 1.0 + 2.0 * FRAGMENTS_SCATTER * travel * speed / max(size.x, size.y);
         vec2 drift = direction * 220.0 * FRAGMENTS_STRENGTH * breakup * breakup * speed;
         if (FRAGMENTS_GRAVITY == 5)
@@ -138,15 +142,42 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
         // wander <= .72, wave inverse error <= .45 * (.99 + .72).
         // Including the .5 cell-center offset gives < 3.2 with waves (±3).
         // Without waves the sum is .5 + .2 + .99 + .72 = 2.41 < 3,
-        // so every integer offset lies in -2..2. Keep hash evaluation unchanged.
-        for (int y = -@VARIED_RADIUS@; y <= @VARIED_RADIUS@; y++) {
-          for (int x = -@VARIED_RADIUS@; x <= @VARIED_RADIUS@; x++) {
-            vec2 cell = candidate + vec2(float(x), float(y));
-            if (any(lessThan(cell, vec2(0.0))) || any(greaterThanEqual(cell, count))) continue;
+        // so every integer offset lies in -2..2.
+        // Only pieces whose footprint can reach this pixel are worth visiting. In
+        // source space that footprint shrinks as the field spreads: bound it by the
+        // earliest release (widest wander) and the latest one (largest piece).
+        float late = FRAGMENTS_STAGGER * 1.035;
+        float early_time = min(breakup + 0.035 * FRAGMENTS_STAGGER, 1.0);
+        float late_time = clamp((breakup - late) / (1.0 - late), 0.0, 1.0);
+        float late_release = smoothstep(0.0, 0.72, late_time);
+        float footprint = min(1.0, 1.0 / scale) * (1.0 - 0.28 * late_release)
+                        * (1.0 - 0.92 * smoothstep(0.58, 1.0, late_time))
+                        * (1.0 - 0.85 * FX_SHRINK * late_release);
+        float reach = 0.708 * (1.0 + 0.4 * FX_SIZE) * footprint;
+//@if DEPTH
+        // Contact shadows extend .816 of a piece's width plus height.
+        reach *= 1.155;
+//@end
+        reach += 0.72 * FRAGMENTS_DISPERSION * smoothstep(0.0, 0.72, early_time) + 0.002;
+        // Undoing the wave can only stretch the horizontal distance.
+        float skew = 0.45 * FX_WAVE * abs(sin(FRAGMENTS_PI * breakup)) * reach;
+        vec2 grid = (source_guess - grid_origin) / tile - 0.5;
+        vec2 slack = vec2(reach + skew, reach) + 0.2 * FX_SIZE;
+        vec2 first = max(max(ceil(grid - slack), candidate - FX_LOOKUP), vec2(0.0));
+        vec2 last = min(min(floor(grid + slack), candidate + FX_LOOKUP), count - 1.0);
+        float circle = reach + 0.283 * FX_SIZE;
+        for (int y = 0; y <= 2 * @VARIED_RADIUS@; y++) {
+          if (last.y - float(y) < first.y || result.a > 0.999) break;
+          for (int x = 0; x <= 2 * @VARIED_RADIUS@; x++) {
+            vec2 cell = last - vec2(float(x), float(y));
+            if (cell.x < first.x || result.a > 0.999) break;
+            vec2 miss = abs(grid - cell);
+            miss.x = max(miss.x - skew, 0.0);
+            if (dot(miss, miss) > circle * circle) continue;
             // Band ownership depends only on the cell's existing seeded hash.
             // Reject other bands before evaluating four jittered boundaries.
             vec2 random = fragments_hash(cell);
-            if (int(floor(random.x * 3.0)) != band) continue;
+            if (int(floor(random.x * @BAND_COUNT@.0)) != band) continue;
             vec2 low = fragments_boundary(cell), high = fragments_boundary(cell + 1.0);
             low = mix(low, vec2(0.0), vec2(1.0) - step(vec2(0.5), cell));
             high = mix(high, count, step(count - 0.5, cell + 1.0));
@@ -213,7 +244,7 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
 //@if DEPTH
             fragment = fx_shade(fragment, tilt);
 //@end
-            result = fragment + result * (1.0 - fragment.a);
+            result += fragment * (1.0 - result.a);
           }
         }
     }
@@ -226,12 +257,12 @@ vec4 fragments_color(vec3 coords_geo, vec3 size_geo, float breakup) {
     if (FRAGMENTS_RELEASE == 0) return fragments_phase(coords_geo, size_geo, breakup, 0);
     vec4 result = vec4(0.0);
     // Three staggered source groups retain invertible fields and bounded lookup.
-    // Together uses 75–147 candidates; three release phases use up to 441.
+    // Together considers at most 75–147 candidates, three release phases 441.
     for (int phase = 0; phase < 3; phase++) {
-        float delay = float(phase) * 0.5 * FRAGMENTS_WAVE_SPAN;
+        float delay = (1.0 - float(phase) * 0.5) * FRAGMENTS_WAVE_SPAN;
         float p = clamp((breakup - delay) / (1.0 - FRAGMENTS_WAVE_SPAN), 0.0, 1.0);
-        vec4 layer = fragments_phase(coords_geo, size_geo, p, phase);
-        result = layer + result * (1.0 - layer.a);
+        result += fragments_phase(coords_geo, size_geo, p, 2 - phase) * (1.0 - result.a);
+        if (result.a > 0.999) break;
     }
     return result;
 }

@@ -26,6 +26,8 @@ LATER_SETTINGS = {
     "material_angle",
     "material_x",
     "material_y",
+    # 0.26
+    "drawing",
 }
 
 

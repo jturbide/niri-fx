@@ -50,14 +50,14 @@ MOODS = {
         "duration": (750, 1050),
     },
     "spirit-flame": {
-        "open": ("burn-away", "ghost-wisps", "frost-vanish"),
-        "close": ("burn-away", "ghost-wisps", "ink-current"),
+        "open": ("burn-away", "ghost-wisps", "smoke-form"),
+        "close": ("burn-away", "ghost-wisps", "smoke-form"),
         "hues": ((150, 175), (200, 225), (265, 290)),
         "duration": (850, 1150),
     },
     "crystal": {
-        "open": ("frost-vanish", "shattered-glass", "triangle-shatter"),
-        "close": ("shattered-glass", "triangle-shatter"),
+        "open": ("deep-freeze", "shattered-glass", "triangle-shatter"),
+        "close": ("deep-freeze", "shattered-glass", "triangle-shatter"),
         "hues": ((180, 215),),
         "duration": (800, 1100),
     },
@@ -75,9 +75,15 @@ MOODS = {
     },
     "paper": {
         "open": ("page-roll", "ribbon-fold", "venetian-shutter"),
-        "close": ("page-roll", "ribbon-fold", "burn-away"),
+        "close": ("page-roll", "torn-fabric", "burn-away"),
         "hues": ((22, 42),),
         "duration": (700, 950),
+    },
+    "desert": {
+        "open": ("sandfall", "golden-sand", "dust-drift"),
+        "close": ("sandfall", "golden-sand", "dust-drift"),
+        "hues": ((28, 46),),
+        "duration": (850, 1150),
     },
     "deep-space": {
         "open": ("vortex-fold", "soft-swirl", "ghost-wisps"),
