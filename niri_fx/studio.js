@@ -180,7 +180,7 @@ function recordHistory() {
   historyButtons();
 }
 function historyButtons() {
-  byId("undo").disabled = historyIndex < 1;
+  byId("undo").disabled = byId("quick-undo").disabled = historyIndex < 1;
   byId("redo").disabled = historyIndex >= editHistory.length - 1;
 }
 function filterPresets() {
@@ -1803,6 +1803,11 @@ try {
       refresh();
       recordHistory();
     };
+  byId("quick-undo").onclick = () => {
+    byId("undo").click();
+    // Undoing the last step disables this button; keep keyboard focus nearby.
+    if (byId("quick-undo").disabled) byId("replay-look").focus({ preventScroll: true });
+  };
   byId("name").onchange = recordHistory;
   byId("pin").onclick = () => {
     pinned = { parameters: { ...parameters }, seed };

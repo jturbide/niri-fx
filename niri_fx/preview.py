@@ -38,6 +38,7 @@ from .fragment_motion import fragment_documents
 from .motion import SPRING_LIMITS, Spring, motion_documents
 from .pointer import POINTER_LIMITS, PointerWobble, pointer_documents
 from .profiles import PROFILE_SCHEMA, Profile
+from .quick_tuning import quick_tuning_documents
 
 _STUDIO_ASSETS = (
     "assets/niri-fx.svg",
@@ -46,6 +47,7 @@ _STUDIO_ASSETS = (
     "studio.css",
     "studio.js",
     "library.js",
+    "quick-tuning.js",
     "look-thumbnails.js",
     "effect-core.js",
     "motion-preview.js",
@@ -166,6 +168,7 @@ def preview_catalog(effect, name="balanced", connection=None, preferences=None, 
         "fragment_presets": fragment_documents(),
         "fragment_controls": {name: asdict(control) for name, control in FRAGMENT_CONTROLS.items()},
         "collections": collection_documents(),
+        "quick_tuning": quick_tuning_documents(),
         "profile_descriptions": {name: recipe[2] for name, recipe in PROFILE_RECIPES.items()},
         "templates": shader_templates(),
         "resize_templates": RESIZE_TEMPLATES,
@@ -259,6 +262,10 @@ def preview_document(effect, name="balanced", connection=None, preferences=None,
         )
         .replace(
             "<!--@STUDIO_JS@-->", "<script>" + root.joinpath("studio.js").read_text() + "</script>"
+        )
+        .replace(
+            "<!--@QUICK_TUNING_JS@-->",
+            "<script>" + root.joinpath("quick-tuning.js").read_text() + "</script>",
         )
         .replace(
             "<!--@LIBRARY_JS@-->",

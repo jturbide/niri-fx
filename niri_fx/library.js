@@ -778,6 +778,92 @@ function createFxLibrary({
       element("error").textContent = error.message;
     }
   };
+  const quick = createQuickTuning(catalog),
+    quickLimits = catalog.quick_tuning.speed_limits,
+    // Equal slider steps feel equal when each one scales the time by a share.
+    speedToTime = (value) =>
+      quickLimits[1] * Math.pow(quickLimits[0] / quickLimits[1], Number(value) / 100),
+    timeToSpeed = (duration) =>
+      (100 * Math.log(duration / quickLimits[1])) / Math.log(quickLimits[0] / quickLimits[1]),
+    hueNames = [
+      [15, "Red"],
+      [42, "Orange"],
+      [68, "Yellow"],
+      [160, "Green"],
+      [200, "Cyan"],
+      [252, "Blue"],
+      [290, "Violet"],
+      [345, "Pink"],
+      [361, "Red"],
+    ],
+    quickLabels = {
+      intensity: (value) => Math.round(value) + "%",
+      speed: (value) => (speedToTime(value) / 1000).toFixed(2) + " s",
+      color: (value) => hueNames.find(([end]) => value < end)[1],
+    },
+    quickEdits = {
+      intensity: (actions, value) => quick.setIntensity(actions, value / 100),
+      speed: (actions, value) => quick.setDuration(actions, speedToTime(value)),
+      color: (actions, value) => quick.setHue(actions, value),
+    };
+  function quickValue(control, text) {
+    element("quick-" + control + "-value").textContent = text;
+    element("quick-" + control).setAttribute("aria-valuetext", text);
+  }
+  for (const [control, change] of Object.entries(quickEdits)) {
+    const input = element("quick-" + control);
+    input.oninput = () => {
+      input.style.setProperty("--hue", input.value);
+      quickValue(control, quickLabels[control](Number(input.value)));
+    };
+    input.onchange = () => {
+      const doc = profile();
+      doc.actions = change(doc.actions, Number(input.value));
+      select(doc, "combo", true);
+    };
+  }
+  function syncQuick(actions) {
+    const state = quick.read(actions),
+      only = (names) =>
+        names.length === 2 ? "" : names[0] === "open" ? " · opening" : " · closing";
+    element("quick-intensity").disabled = !state.intensity;
+    element("quick-intensity").value = state.intensity ? state.intensity.value * 100 : 0;
+    quickValue(
+      "intensity",
+      state.intensity
+        ? quickLabels.intensity(state.intensity.value * 100) + only(state.intensity.actions)
+        : "Not used here",
+    );
+    element("quick-speed").disabled = !state.speed;
+    element("quick-speed").value = state.speed ? timeToSpeed(state.speed.duration) : 0;
+    quickValue(
+      "speed",
+      state.speed
+        ? (state.speed.duration / 1000).toFixed(2) + " s" + only(state.speed.actions)
+        : "Not used here",
+    );
+    element("quick-color-control").hidden = !state.color;
+    if (state.color) {
+      element("quick-color").value = state.color.hue;
+      element("quick-color").style.setProperty("--hue", state.color.hue);
+      quickValue(
+        "color",
+        (state.color.neutral ? "Neutral" : quickLabels.color(state.color.hue)) +
+          only(state.color.actions),
+      );
+    }
+  }
+  let surpriseStatus = null;
+  element("surprise-look").onclick = () => {
+    const doc = profile(),
+      result = quick.surprise(doc.actions);
+    doc.actions = result.actions;
+    doc.name = title(result.mood) + " surprise";
+    select(core.normalizePreset(doc), "combo", true);
+    element("status").textContent = surpriseStatus =
+      `${title(result.open)} opening, ${title(result.close)} closing. ` +
+      "Your other choices stay the same. Use Undo to go back.";
+  };
   function invalidate({ schedule = true } = {}) {
     revision++;
     reviewRequest++;
@@ -844,6 +930,11 @@ function createFxLibrary({
       doc.name + (original && !sameDocument(original, doc) ? " (edited)" : "");
     syncPointer(doc);
     syncFragments(doc);
+    syncQuick(actions);
+    // The pairing note describes one result; any later change makes it stale.
+    if (surpriseStatus && element("status").textContent === surpriseStatus)
+      element("status").textContent = "";
+    surpriseStatus = null;
     const selectedActions =
       isStyle(actions.open) && isStyle(actions.close)
         ? ["Opening + closing"]
