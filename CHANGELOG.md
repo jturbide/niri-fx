@@ -18,6 +18,11 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Changed
 
+- The NiriFX session is now built from Niri 26.12 (previously 26.04), so its
+  new bindings, window rules and default configuration are accepted. Rebuild the
+  session to use it; previously installed sessions stay available for rollback.
+  Building from source needs Rust 1.88 or newer.
+- Movement effects also apply to columns moved vertically between workspaces.
 - Native Studio shows whether desktop settings are shared or saved as a copy,
   with a visible **Share normal Niri settings** review using the configuration
   selected when Studio opens. No extra launch flag is needed.

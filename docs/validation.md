@@ -15,6 +15,19 @@ test terminal. Use `NIRIFX_MOVEMENT_MANIFEST`, `NIRIFX_POINTER_MANIFEST` or
 `NIRIFX_BASELINE_MANIFEST` for unmodified comparisons. Historical baseline
 manifests remain explicit inputs to comparison recorders.
 
+## Niri 26.12 base
+
+The four patches were ported from Niri 26.04 to 26.12
+(`916ab0abcf2f5cb1021fd9c8e10689c01908aa54`). On Ubuntu 24.04 with Rust 1.99.0,
+all four [matrix cases](native-compatibility.md#declared-ci-targets) compiled as
+debug builds and passed their focused tests. The complete stack also passed the
+whole Niri library suite (421 tests, four ignored) plus the configuration and IPC
+suites, and its binary accepts the upstream 26.12 default configuration.
+
+No live or nested compositor session, GPU rendering, optimized build or Arch
+package was tested on this base. Results below that name revision `8ed0da44`,
+and all native recordings and benchmarks, were captured on Niri 26.04.
+
 ## Arch packages
 
 Development Studio's package setup uses the installed system tools even when
@@ -449,7 +462,7 @@ they do not certify the movement shader contract or rendering.
 
 ## Native movement and continuity
 
-The experimental patch applies to Niri revision
+Before the move to Niri 26.12, the experimental patch applied to Niri revision
 `8ed0da44d974c32c6877d2f4630c314da0717ecb`. A release build passed 21 config tests,
 one config integration test, 34 layout-animation tests, seven shader-continuity tests,
 seven position-continuity tests, 11 size-animation tests and two retained-material
