@@ -453,7 +453,7 @@ need observation on an actual hosted rendering failure.
 
 ## Movement diagnostics
 
-Development `doctor` selects a verified running retained bundle automatically.
+From 0.23, `doctor` selects a verified running retained bundle automatically.
 Regression checks cover stock defaults, a different next-login selection,
 explicit binary/config overrides, unavailable retained metadata and rejected
 unverified IPC paths. Swap has its own parser and renderer-contract report.

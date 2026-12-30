@@ -7,6 +7,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.23.0 - 2026-12-30
+
 ### Added
 
 - `niri-fx native cleanup` reviews and removes retained compositor bundles that no

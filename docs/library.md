@@ -132,7 +132,7 @@ behavior or display latency. With **Reduced motion**, interactive dragging moves
 the sample directly without deformation or settling, and combo playback skips
 the pointer phase. Previewing is available without a patched compositor.
 
-In development Studio, selecting **Gentle**, **Tear** or **Cascade** under
+From 0.23, selecting **Gentle**, **Tear** or **Cascade** under
 continuous fragments starts a sample drag. Choose **Try fragment dragging** to
 grab the sample yourself, pause, reverse direction and release it. Distant pieces
 wait near their previous positions before catching up; regrabbing during settling
