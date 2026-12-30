@@ -37,6 +37,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 - Incompatible iNiR serializer APIs return an actionable error instead of breaking
   the Studio request. Reviews use one helper source snapshot; changes after review
   require a fresh review, and existing Restore does not need the updated helper.
+- The complete NiriFX session builds against libdisplay-info 0.4, now shipped by
+  Arch Linux, while keeping support for earlier versions and the pinned Niri revision.
 
 ## 0.22.2 - 2026-10-12
 

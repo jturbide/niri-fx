@@ -323,6 +323,12 @@ continuous-fragment support. This is part of the complete session, not a separat
 consumer build. Older retained three-patch bundles remain readable and keep their
 shared movement behavior.
 
+As the last patch in the full session stack, it also carries a Cargo override that
+lets the pinned Niri revision build with libdisplay-info 0.4. It uses the same fork
+commit as upstream Niri's `0cc53dd7`. Remove it when the pin includes native 0.4
+support. The movement-only, pointer-only and unmodified variants still need
+libdisplay-info below 0.4.
+
 `animations { window-swap { ... } }` selects a timed movement shader for explicit
 `swap-window-left` and `swap-window-right` commands. Omission uses the movement
 configuration; `off` disables these swaps independently. Pointer dragging and
