@@ -15,6 +15,9 @@ prototype's interfaces. Migration notes accompany compatibility changes.
   saved effects and keep the current desktop running.
 - Interactive continuous-fragment previews for grab, hold, movement, reversal,
   release and regrab, including a keyboard-playable demo and reduced-motion controls.
+- `scripts/run-nested.py` runs the nested compositor checks without a Niri desktop,
+  on an isolated headless output or in a window on another Wayland desktop. CI uses
+  it for the swap, fallback, texture and capture-privacy checks.
 
 ### Changed
 
@@ -32,9 +35,13 @@ prototype's interfaces. Migration notes accompany compatibility changes.
   changing particle trajectories or preset defaults. Paired CPU measurements show
   roughly 41–48% lower dense-history recovery costs after 2–4 second gaps;
   compositor presentation and physical suspend/resume remain separate checks.
+- Full compositor builds run Niri's complete library test suite, not only selected
+  modules. Three existing regressions were previously skipped by name filters.
 
 ### Fixed
 
+- Continuous-fragment checks detect colored compositor `ERROR` records, which were
+  previously missed, and no longer fail on warnings that mention `os error`.
 - `doctor` checks the verified running NiriFX bundle automatically instead of
   inspecting stock Niri on `PATH`. It distinguishes the running session from the
   next-login selection, respects explicit config/binary choices and reports Swap

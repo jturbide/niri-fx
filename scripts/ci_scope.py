@@ -61,6 +61,7 @@ NON_RENDERING_FILES = {
     "tests/test_native_selection.py",
     "tests/test_native_timing.py",
     "tests/test_nested.py",
+    "tests/test_run_nested.py",
     "tests/test_pointer_hardening.py",
     "tests/test_pointer_ownership.py",
     "tests/test_pointer_wobble.py",
