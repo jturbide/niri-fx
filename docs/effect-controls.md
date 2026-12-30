@@ -305,3 +305,25 @@ and Soft Phase supply three new starting points for the patched compositor.
 
 Resize time and strength are shared by all four supported resize families.
 See [Resize effects](resize.md) for the parameters used by each renderer.
+
+## Quick sliders and Surprise me
+
+The sliders under Studio's live preview change the opening and closing of the current
+look. Each change is one Undo step, and the detailed editor shows the same values.
+
+- **Intensity** adjusts the setting that makes each style stronger, such as spread for
+  fragments, travel for slices or light for the material effects. Iris reveals do not
+  use it.
+- **Speed** scales both times together, between 100 and 1500 ms.
+- **Glow color** sets one hue for the styles that have a glow: Dissolve, Wisps and the
+  light and material families. It is hidden for other looks.
+
+**Surprise me** chooses both actions from one curated mood. It does not add resize,
+movement or pointer effects, and nothing changes on your desktop until you apply it.
+
+## Light and material effects
+
+Burn, Glass, Liquid, Hologram and Curl support opening and closing in normal Niri.
+They share light intensity, detail size and glow color; Burn and Curl also have an
+angle, and Glass has an impact point. Glass is the most demanding of the five. On an
+older integrated GPU or a high-resolution display, choose another style if it stutters.

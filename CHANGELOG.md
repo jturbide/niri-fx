@@ -9,6 +9,16 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Added
 
+- Five light and material effect families for normal Niri open and close: Burn,
+  Glass, Liquid, Hologram and Curl. Presets are Burn Away, Blue Flame, Shattered
+  Glass, Molten Pour, Liquid Gold, Hologram Scan, Emerald Scan and Page Roll.
+- Seven complete looks built from them: Breaking Glass, Holodeck, Paper To Ash,
+  Inferno, Spirit Fire, Molten Gold and Scan And Shatter, with a **Light and
+  materials** collection.
+- **Intensity**, **Speed** and **Glow color** sliders under Studio's live preview.
+  They edit the look's opening and closing settings directly.
+- **Surprise me** pairs an opening and a closing from the same curated mood, with
+  matching colors. Resize, movement and other choices stay the same.
 - **Soft landing** and **Depth and shadow** controls for opening and closing. Pieces
   slow down as they meet the window, tilt toward the light and cast soft shadows;
   springs settle instead of stopping. Both default to zero, so saved recipes keep
