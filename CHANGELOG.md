@@ -7,6 +7,16 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.25.1 - 2026-12-30
+
+Use this version instead of 0.25.0, which was tagged but never published as a download.
+
+### Fixed
+
+- Customized or shared NiriFX session settings saved by 0.24.0 or earlier work again
+  after updating. 0.25.0 refused them because they lack its new settings. The saved
+  files were never changed, so installing this version is enough.
+
 ## 0.25.0 - 2026-12-30
 
 ### Added

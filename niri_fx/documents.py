@@ -15,6 +15,19 @@ from .profiles import Profile, parse_profile
 # Five independent styles plus explicit response controls fit when pretty-printed.
 MAX_DOCUMENT_BYTES = 32 * 1024
 
+# Effect settings added after documents were already retained by native sessions.
+# Append every new Effect field here so an update keeps accepting older recipes.
+LATER_SETTINGS = {
+    # 0.25
+    "landing",
+    "depth",
+    "light_intensity",
+    "material_scale",
+    "material_angle",
+    "material_x",
+    "material_y",
+}
+
 
 def parse_document(data):
     """Validate a style/profile and derive its stable registry slug. No I/O."""
@@ -59,3 +72,20 @@ def effect_document(name, effect):
     if isinstance(effect, Profile):
         return effect.document(name)
     return {"schema": PRESET_SCHEMA, "name": name, "effect": asdict(effect)}
+
+
+def retained_document_matches(saved, current):
+    """Whether a retained document is canonical, allowing settings newer than it.
+
+    A missing setting is accepted only when it was added later and still has the
+    default that keeps the older appearance. Everything else must match exactly.
+    """
+    if not isinstance(saved, dict) or not isinstance(current, dict):
+        return saved == current
+    defaults = asdict(Effect())
+    return not set(saved) - set(current) and all(
+        retained_document_matches(saved[key], value)
+        if key in saved
+        else key in LATER_SETTINGS and value == defaults[key]
+        for key, value in current.items()
+    )

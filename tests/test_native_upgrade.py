@@ -2,16 +2,26 @@
 
 import json
 import unittest
+from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 
 import test_native_install
 
 from niri_fx import native_customization, native_session, native_shared, setup
-from niri_fx.documents import effect_document
+from niri_fx.documents import (
+    LATER_SETTINGS,
+    effect_document,
+    parse_document,
+    retained_document_matches,
+)
 from niri_fx.model import Effect
 from niri_fx.native_upgrade import upgrade_plan
 from niri_fx.profiles import Profile
 from niri_fx.storage import digest
+
+# Written by NiriFX 0.24.0, before Soft landing and the material settings existed.
+OLDER_RECIPE = json.loads((Path(__file__).parent / "fixtures/session-recipe-0.24.json").read_text())
 
 
 class NativeUpgradeTests(unittest.TestCase):
@@ -109,6 +119,88 @@ class NativeUpgradeTests(unittest.TestCase):
         )
         self.assertEqual(rollback["binary_sha256"], old["binary_sha256"])
         self.assertEqual(config.read_bytes(), source_bytes)
+
+    def older_release(self):
+        """Retain documents exactly as the release that wrote the fixture did."""
+
+        def older(document):
+            name, _, effect = parse_document(document)
+            result = effect_document(name, effect)
+            for action in result["actions"].values():
+                if isinstance(action, dict):
+                    for key in LATER_SETTINGS:
+                        action.pop(key)
+            return result, effect
+
+        return patch("niri_fx.native_customization._document", older)
+
+    def test_session_settings_saved_by_an_older_release_survive_the_update(self):
+        with self.older_release():
+            plan = native_customization.configure_plan(self.root, self.original, OLDER_RECIPE)
+            self.apply(plan)
+        old = native_session.inspect_bundle(self.root, plan["selection"]["bundle_id"])
+        # The stored text stays readable by the older tools after a rollback.
+        self.assertEqual(old["customization"]["document"], OLDER_RECIPE)
+        original_files = native_customization._owned_files(old)
+        self.newer_candidate()
+        upgrade = upgrade_plan(self.root, self.candidate)
+        self.apply(upgrade)
+        new = native_session.inspect_bundle(self.root, upgrade["selection"]["bundle_id"])
+        self.assertEqual(new["customization"], old["customization"])
+        files = native_customization._owned_files(new)
+        for name in json.loads(original_files["bundle.json"])["config_files"]:
+            self.assertEqual(files[name], original_files[name])
+        # Studio and the CLI edit the same recipe with every current setting present.
+        recipe = native_customization.portable_recipe(self.root, new["bundle_id"])
+        self.assertEqual(recipe["document"]["actions"]["open"]["landing"], 0)
+        edit = native_customization.configure_plan(self.root, new["bundle_id"], recipe["document"])
+        self.apply(edit)
+        native_session.inspect_bundle(self.root, edit["selection"]["bundle_id"])
+        self.apply(native_session.rollback_plan(self.root))
+
+    def test_shared_settings_saved_by_an_older_release_survive_the_update(self):
+        config = self.fixture.fixture.config
+        stock = config.parent / "stock-niri"
+        stock.write_bytes(b"synthetic stock validator, never run")
+        stock.chmod(0o755)
+        with self.older_release():
+            plan = native_customization.configure_plan(self.root, self.original, OLDER_RECIPE)
+            self.apply(plan)
+            shared = native_shared.share_plan(
+                self.root, plan["selection"]["bundle_id"], config, stock_binary=stock
+            )
+            self.apply(shared)
+        old = native_session.inspect_bundle(self.root, shared["selection"]["bundle_id"])
+        self.assertEqual(old["shared"]["document"], OLDER_RECIPE)
+        assets, source_bytes = native_shared._assets(old), config.read_bytes()
+        self.newer_candidate()
+        upgrade = upgrade_plan(self.root, self.candidate)
+        self.apply(upgrade)
+        new = native_session.inspect_bundle(self.root, upgrade["selection"]["bundle_id"])
+        self.assertEqual(new["shared"]["document"], OLDER_RECIPE)
+        self.assertEqual(new["customization"], old["customization"])
+        self.assertEqual(native_shared._assets(new)["native"], assets["native"])
+        self.assertEqual(native_shared._assets(new)["stock"], assets["stock"])
+        self.assertEqual(config.read_bytes(), source_bytes)
+
+    def test_only_later_settings_at_their_defaults_may_be_missing(self):
+        # A new Effect setting must be listed in LATER_SETTINGS, or this fails.
+        name, _, effect = parse_document(OLDER_RECIPE)
+        current = effect_document(name, effect)
+        self.assertTrue(retained_document_matches(OLDER_RECIPE, current))
+        self.assertEqual(
+            set(current["actions"]["open"]) - set(OLDER_RECIPE["actions"]["open"]), LATER_SETTINGS
+        )
+        self.assertTrue(retained_document_matches(current, current))
+        changed = deepcopy(current)
+        changed["actions"]["open"]["landing"] = 0.5
+        self.assertFalse(retained_document_matches(OLDER_RECIPE, changed))
+        missing = deepcopy(OLDER_RECIPE)
+        del missing["actions"]["open"]["slice_count"]
+        self.assertFalse(retained_document_matches(missing, current))
+        extra = deepcopy(OLDER_RECIPE)
+        extra["actions"]["open"]["unknown"] = 1
+        self.assertFalse(retained_document_matches(extra, current))
 
     def test_candidate_drift_after_review_refuses_without_selecting(self):
         self.newer_candidate()

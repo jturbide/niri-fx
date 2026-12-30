@@ -13,6 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from . import native_config, native_session, setup
+from .documents import retained_document_matches
 from .effects import render_kdl
 from .profiles import Profile
 from .storage import digest
@@ -187,13 +188,13 @@ def validate_shared(root, descriptor, binary_sha256, assets, *, variant):
     ):
         raise ValueError("Shared projection ownership is invalid")
     document, effect = _document(descriptor["document"])
-    if document != descriptor["document"]:
+    if not retained_document_matches(descriptor["document"], document):
         raise ValueError("Shared recipe is not canonical")
     _validate_choices(effect, descriptor["fragment_preset"], variant, retained=True)
     return {
         "schema": 1,
         "baseline_bundle": descriptor["baseline_bundle"],
-        "document": document,
+        "document": descriptor["document"],
         "fragment_preset": descriptor["fragment_preset"],
     }
 
