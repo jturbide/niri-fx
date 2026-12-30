@@ -4,6 +4,8 @@ The gallery has **233 GIFs**, including all **80 built-in presets**. Use this
 index to find a look or answer a tuning question. The [setup scenario guide](scenarios.md)
 separately covers installation on standalone Niri, iNiR/iRiS, DMS and Noctalia.
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 [Search and play one example at a time](https://jturbide.github.io/niri-fx/gallery/) or browse the [full catalog](catalog.md).
 
 [Quickshell picker: search, review, apply and restore](gifs/workflow-quickshell-picker.gif)

@@ -135,6 +135,8 @@ These examples require NiriFX 0.13 or newer. The resize profiles deliberately
 enable resize; the movement profile leaves resize unset and needs the pinned
 experimental compositor. None is enabled by importing or previewing it.
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 | Profile | Action | Showcase |
 | --- | --- | --- |
 | [Triangle Edge Rebuild](triangle-edge-rebuild.json) | Resize | [GIF](../../docs/gifs/triangle-edge-rebuild.gif) |

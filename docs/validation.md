@@ -15,6 +15,8 @@ test terminal. Use `NIRIFX_MOVEMENT_MANIFEST`, `NIRIFX_POINTER_MANIFEST` or
 `NIRIFX_BASELINE_MANIFEST` for unmodified comparisons. Historical baseline
 manifests remain explicit inputs to comparison recorders.
 
+The native clips on this page were recorded on Niri 26.04, before the session moved to 26.12.
+
 ## Niri 26.12 base
 
 The four patches were ported from Niri 26.04 to 26.12
