@@ -1,6 +1,7 @@
 """Drawing detail: an opt-in that existing recipes and exports never notice."""
 
 import json
+import shutil
 import subprocess
 import unittest
 from dataclasses import asdict, replace
@@ -49,6 +50,7 @@ class LighterDrawingTests(unittest.TestCase):
             self.assertTrue(2 <= strips <= count, count)
         self.assertEqual(drawn_strips(Effect(family="slices", slice_count=22)), 22)
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node")
     def test_browser_generates_the_same_lighter_shaders(self):
         effects = [asdict(replace(style, drawing="lighter")) for style in STYLES.values()]
         effects += [
