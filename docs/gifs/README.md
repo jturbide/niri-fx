@@ -313,10 +313,10 @@ python3 scripts/test-shell-workflows.py dms --source /path/to/DankMaterialShell 
   --version 'DMS 1.6.2 / Quickshell 0.3.1' --record
 python3 scripts/test-shell-workflows.py noctalia --binary /path/to/noctalia \
   --assets /path/to/noctalia/assets --plugin /path/to/niri-animations \
-  --version 'Noctalia 5.2.1 / Niri Animations 0.2.0' --record
+  --version 'Noctalia 5.8.0 / Niri Animations 0.2.0' --record
 python3 scripts/test-shell-workflows.py iris --source /path/to/inir \
   --pointer-protocol /path/to/wlr-virtual-pointer-unstable-v1.xml \
-  --version 'iNiR/iRiS c08bb92 / Quickshell 0.3.1' --record
+  --version 'iNiR/iRiS c08bb92 / Quickshell 0.3.2' --record
 ```
 
 DMS requires Chromium for its actual Studio launch. iRiS additionally needs a C

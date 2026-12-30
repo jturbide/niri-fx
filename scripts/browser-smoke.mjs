@@ -975,7 +975,12 @@ async function checkStudio() {
         await sleep(100);
       }
       assert.equal(await evaluate("byId('save').disabled"), false, "save completed");
-      assert.equal(await evaluate("byId('error').textContent"), "");
+      // The automatic review of this temporary iRiS config is always refused, and its
+      // message can arrive during a save. Any other error is a failed save.
+      assert.match(
+        await evaluate("byId('error').textContent"),
+        /^(iRiS Apply requires its own config and registry; use XDG_CONFIG_HOME for an isolated session)?$/,
+      );
       assert.match(await evaluate("byId('status').textContent"), /^Saved NiriFX/);
     }
   }

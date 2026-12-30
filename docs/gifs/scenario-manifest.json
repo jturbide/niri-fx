@@ -1,28 +1,6 @@
 {
   "clips": [
     {
-      "name": "workflow-noctalia",
-      "backend": "actual noctalia picker UI in stock nested Niri",
-      "version": "Noctalia 5.2.1 / Niri Animations 0.2.0",
-      "checks": [
-        "55 presets plus custom profile",
-        "keyboard dropdown selection",
-        "independent profile applied",
-        "base restored",
-        "resize preserved",
-        "Niri validation"
-      ],
-      "tested_sources": {
-        "noctalia": "7f797c8eeb9c7ddd1dbc9588562cfaa702e842e1b56bd2adeeb5b2689874b325",
-        "panel.luau": "0dfec49110eb1613b963fea1189eb3b96ec111ceca6fd2c1671097bc55d8636d"
-      },
-      "sources": {
-        "examples/profiles/burst-and-drift.json": "530ebb52e2c004aaaf459e3e15789c9bceaedb94c30520ed65dfd1326d6a2ba9"
-      },
-      "file": "docs/gifs/workflow-noctalia.gif",
-      "bytes": 936887
-    },
-    {
       "name": "workflow-dms",
       "backend": "actual dms picker UI in stock nested Niri",
       "version": "DMS 1.6.2 / Quickshell 0.3.1",
@@ -3423,6 +3401,28 @@
       },
       "file": "docs/gifs/workflow-iris.gif",
       "bytes": 352786
+    },
+    {
+      "name": "workflow-noctalia",
+      "backend": "actual noctalia picker UI in stock nested Niri",
+      "version": "Noctalia 5.8.0 / Niri Animations 0.2.0",
+      "checks": [
+        "124 built-in styles and profiles plus custom profile",
+        "keyboard dropdown selection",
+        "independent profile applied",
+        "base restored",
+        "resize preserved",
+        "Niri validation"
+      ],
+      "tested_sources": {
+        "noctalia": "5561a3ebc198a129c878bc417c71911d1d94747cf77ce0a54db3b663d5a6b522",
+        "panel.luau": "0dfec49110eb1613b963fea1189eb3b96ec111ceca6fd2c1671097bc55d8636d"
+      },
+      "sources": {
+        "examples/profiles/burst-and-drift.json": "21ca3c47021ff280e04e63fa72f182da4235636f2756e66c7521a6f2cbbffd16"
+      },
+      "file": "docs/gifs/workflow-noctalia.gif",
+      "bytes": 920987
     }
   ]
 }
