@@ -23,7 +23,7 @@ declarations. A custom placement in a settings page needs a supported extension
 point or an accepted upstream change. Quickshell itself does not provide one
 common settings API for every shell.
 
-The development version checks iNiR's serializer API and reports unsupported
+From 0.23, NiriFX checks iNiR's serializer API and reports unsupported
 functions, arguments or replacement output during review. A helper change after
 review requires a fresh review. Existing Library Restore uses its saved transaction
 and remains available even when the updated serializer is incompatible; it still
@@ -35,8 +35,8 @@ failed update with a blanket reset, overwrite or stash deletion. The installed
 iNiR helper remains trusted shell code; API checks are not an execution sandbox.
 
 Run `niri-fx doctor` after an update and check an ordinary open/close cycle.
-Development versions automatically inspect the verified running NiriFX bundle
-and distinguish it from a newer next-login selection. On released tools through
+Versions from 0.23 automatically inspect the verified running NiriFX bundle
+and distinguish it from a newer next-login selection. On tools through
 0.22.2, pass that bundle's `--niri-binary` and `--config` paths explicitly. A passing
 report checks the current files and capabilities; it does not replace the
 [physical session checks](native-session.md#updates-and-acceptance).
