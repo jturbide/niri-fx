@@ -998,9 +998,53 @@ PRESETS.update(
 
 PRESETS.update(
     {
-        "sandfall": Effect(family="sand", edge_hue=38, edge_saturation=0.5, open_ms=1300, close_ms=1400),
-        "deep-freeze": Effect(family="ice", edge_hue=205, edge_saturation=0.55, open_ms=1300, close_ms=1350),
-        "torn-fabric": Effect(family="fabric", edge_hue=35, edge_saturation=0.2, open_ms=1050, close_ms=1150),
-        "smoke-form": Effect(family="smoke", edge_hue=220, edge_saturation=0.2, open_ms=1250, close_ms=1300),
+        "sandfall": Effect(
+            family="sand", edge_hue=36, edge_saturation=0.25, open_ms=1300, close_ms=1400
+        ),
+        "deep-freeze": Effect(
+            family="ice", edge_hue=205, edge_saturation=0.55, open_ms=1300, close_ms=1350
+        ),
+        "torn-fabric": Effect(
+            family="fabric", edge_hue=35, edge_saturation=0.2, open_ms=1050, close_ms=1150
+        ),
+        "smoke-form": Effect(
+            family="smoke", edge_hue=220, edge_saturation=0.2, open_ms=1250, close_ms=1300
+        ),
+        "golden-sand": Effect(
+            family="sand",
+            material_scale=1.25,
+            edge_hue=42,
+            edge_saturation=0.9,
+            light_intensity=1.3,
+            open_ms=1250,
+            close_ms=1350,
+        ),
+        "violet-frost": Effect(
+            family="ice",
+            material_scale=1.3,
+            edge_hue=276,
+            edge_saturation=0.6,
+            light_intensity=1.1,
+            open_ms=1250,
+            close_ms=1300,
+        ),
+        "side-rip": Effect(
+            family="fabric",
+            material_x=0.3,
+            material_scale=1.35,
+            edge_hue=350,
+            edge_saturation=0.3,
+            open_ms=1000,
+            close_ms=1100,
+        ),
+        "emerald-smoke": Effect(
+            family="smoke",
+            material_scale=1.25,
+            edge_hue=150,
+            edge_saturation=0.85,
+            light_intensity=1.3,
+            open_ms=1250,
+            close_ms=1300,
+        ),
     }
 )

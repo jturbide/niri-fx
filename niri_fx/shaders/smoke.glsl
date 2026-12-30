@@ -48,7 +48,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
         - (fx_field((toward + a * 70.0) / 37.0 + vec2(3.0, churn)) - 0.5) * 0.5;
     float lit = clamp(0.5 + shade * 1.5 + c.x * 0.35, 0.0, 1.0);
     float gray = dot(color.rgb, vec3(0.3, 0.59, 0.11));
-    vec3 body = mix(vec3(gray), color.rgb, 0.8) * 0.8 + mix(vec3(0.75), fx_edge_color(), 0.4) * color.a * (0.1 + 0.3 * lit * power);
+    vec3 body = mix(vec3(gray), color.rgb, 0.8) * mix(vec3(1.0), fx_edge_color(), 0.6 * @EDGE_SATURATION@ * @EDGE_SATURATION@) * 0.8 + mix(vec3(0.75), fx_edge_color(), 0.3 + 0.6 * @EDGE_SATURATION@) * color.a * (0.1 + 0.3 * lit * power);
     color.rgb = mix(color.rgb, min(body * mix(0.7, 1.3, lit), vec3(color.a)), soft);
     color *= mix(1.0, veil * mix(1.0, 0.82, soft), smoothstep(0.0, 0.35, loose));
     return color * (1.0 - smoothstep(0.74, 1.0, p));

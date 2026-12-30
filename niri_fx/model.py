@@ -44,7 +44,17 @@ ELASTIC_ANCHORS = {
 }
 PRESET_SCHEMA = 3
 # Light and material families share intensity, detail and glow color controls.
-MATERIALS = ("burn", "glass", "liquid", "hologram", "curl", "sand", "ice", "fabric", "smoke")
+MATERIALS = (
+    "burn",
+    "glass",
+    "liquid",
+    "hologram",
+    "curl",
+    "sand",
+    "ice",
+    "fabric",
+    "smoke",
+)
 # Capabilities describe renderer support, never activation. Resize requires an
 # explicit flag or profile slot even when a family has a resize renderer.
 FAMILIES = {
@@ -1107,8 +1117,8 @@ class Effect:
     )
     material_x: float = parameter(
         0.5,
-        label="Impact X",
-        families=("glass",),
+        label="Impact or tear X",
+        families=("glass", "fabric"),
         group="material",
         limits=(0, 1),
         token="MATERIAL_X",

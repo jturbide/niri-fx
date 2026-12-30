@@ -168,7 +168,9 @@ async function checkStudio() {
     );
     await setProgress(0);
     const start = await sample();
-    const intactHash = distortion ? await pixelHash() : null;
+    // Ice sets over the whole window before it starts to thin.
+    const freezes = await evaluate("parameters.family==='ice'");
+    const intactHash = distortion || freezes ? await pixelHash() : null;
     assert.equal(start.occupied, 600 * 380, name + " reconstructs all pixels");
     await setProgress(0.45);
     const middle = await sample();
@@ -186,6 +188,12 @@ async function checkStudio() {
         assert.equal(fading.error, 0);
         await setProgress(0.45);
       }
+    } else if (freezes) {
+      assert.notEqual(await pixelHash(), intactHash, name + " visibly freezes the window");
+      await setProgress(0.75);
+      const thinning = await sample();
+      assert(thinning.alpha > 0 && thinning.alpha < start.alpha, name + " thins after freezing");
+      await setProgress(0.45);
     } else
       assert(middle.alpha > 0 && middle.alpha < start.alpha, name + " visible partial transition");
     assert.equal(middle.error, 0);

@@ -2201,6 +2201,61 @@
           "source": "examples/profiles/paper-to-ash.json"
         }
       ]
+    },
+    {
+      "name": "profile-torn-away",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "TORN AWAY",
+          "source": "examples/profiles/torn-away.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-first-frost",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "FIRST FROST",
+          "source": "examples/profiles/first-frost.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-hourglass",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "HOURGLASS",
+          "source": "examples/profiles/hourglass.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-up-in-smoke",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "UP IN SMOKE",
+          "source": "examples/profiles/up-in-smoke.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-ice-and-smoke",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "ICE AND SMOKE",
+          "source": "examples/profiles/ice-and-smoke.json"
+        }
+      ]
     }
   ]
 }

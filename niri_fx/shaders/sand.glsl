@@ -2,6 +2,12 @@
 // Original sandfall: the surface erodes from the top and pours into a dune of its own colors.
 @MATERIAL@
 @FAST_NOISE@
+// Tint grains without hiding the colors they came from.
+vec4 sand_tint(vec4 color, vec3 tint) {
+    float gray = dot(color.rgb, vec3(0.3, 0.59, 0.11));
+    vec3 grain = tint * (gray * 0.9 + 0.22 * color.a);
+    return vec4(min(mix(color.rgb, grain, 0.72 * @EDGE_SATURATION@), vec3(color.a)), color.a);
+}
 vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
     float p = @PROGRESS@;
     vec2 size = max(size_geo.xy, vec2(1.0)), px = coords_geo.xy * size;
@@ -19,6 +25,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
         if (px.y < level - 105.0 * u) return vec4(0.0);
         if (px.y > level + 135.0 * u + max(pour * 1.8, 110.0 * u) && !fx_outside(px, size)) return fx_capture(px, size);
     }
+    vec3 tint = fx_edge_color();
     float grain = max(2.3 * u, 1.5);
     vec2 id = floor(px / grain), at = (id + 0.5) * grain, r = fx_rand2(id);
     float across = (at.x - middle) / (size.x * 0.5);
@@ -33,6 +40,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
         vec2 look = mix(px, at + (r - 0.5) * 7.0 * u * crumble, step(0.12, crumble));
         vec4 color = fx_capture(look, size);
         if (fx_outside(px, size)) color *= 1.0 - smoothstep(0.0, 0.2, p);
+        color.rgb = mix(color.rgb, sand_tint(color, tint).rgb, crumble);
         color.rgb *= 1.0 + (r.x - 0.62) * 0.75 * crumble;
         color *= step(r.y * 34.0 * u - 14.0 * u, below);
         result = color;
@@ -65,6 +73,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
     air *= step(spark.y * 0.55, curtain) * step(dune, height);
     if (air > 0.0) {
         vec4 color = fx_capture(vec2(at.x + (spark.x - 0.5) * 26.0 * u, clamp(front - spark.y * 34.0 * u, 2.0, size.y - 2.0)), size);
+        color = sand_tint(color, tint);
         color.rgb = min(color.rgb * (0.95 + 0.6 * spark.y) + (0.05 + 0.09 * spark.y) * color.a, vec3(color.a));
         result = mix(result, color, air);
     }
@@ -72,6 +81,7 @@ vec4 @ENTRY@(vec3 coords_geo, vec3 size_geo) {
         float layer = clamp((height + (bump - 0.5) * 30.0 * u + (1.0 - flank) * 14.0 * u) / max(peak * 1.15, 1.0), 0.0, 1.0);
         vec2 look = vec2(middle + (at.x - middle) * size.x / (2.0 * base) + (r.x - 0.5) * 34.0 * u, clamp(min(front, size.y) * layer + (r.y - 0.5) * 22.0 * u, 2.0, size.y - 2.0));
         vec4 color = fx_capture(look, size);
+        color = sand_tint(color, tint);
         float slope = clamp((middle - px.x) / (0.16 * base), -1.0, 1.0) * 0.26 + (bump - 0.5) * 0.8;
         float crest = exp(-(dune - height) / (9.0 * u));
         color.rgb *= 0.7 + 0.3 * slope + 0.34 * r.y + 0.3 * crest;
