@@ -15,6 +15,9 @@ prototype's interfaces. Migration notes accompany compatibility changes.
   saved effects and keep the current desktop running.
 - Interactive continuous-fragment previews for grab, hold, movement, reversal,
   release and regrab, including a keyboard-playable demo and reduced-motion controls.
+- Local Studio shows when the build selected for the next NiriFX login is missing or
+  damaged. It offers a reviewed return to the previous version, or clears the
+  selection when none can be used. See [session recovery](docs/native-session.md#recover-a-missing-or-damaged-build).
 
 ### Changed
 
@@ -35,6 +38,10 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ### Fixed
 
+- Studio opens when the selected NiriFX build cannot be verified. Applying effects
+  stays locked until recovery instead of failing to start or editing another
+  configuration. `studio --status` and `studio --restore` now stop with an
+  explanation in that case; pass an explicit `--target` to choose another setup.
 - `doctor` checks the verified running NiriFX bundle automatically instead of
   inspecting stock Niri on `PATH`. It distinguishes the running session from the
   next-login selection, respects explicit config/binary choices and reports Swap

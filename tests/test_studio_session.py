@@ -1,5 +1,6 @@
 """Session setup uses launch-owned paths, installed tools and a single reviewed transaction."""
 
+import contextlib
 import json
 import os
 import shutil
@@ -17,8 +18,9 @@ from urllib.request import Request, urlopen
 
 import test_native_package
 
-from niri_fx import native_package, native_session, setup, studio_session
+from niri_fx import native_package, native_session, native_shared, setup, studio_session
 from niri_fx.effects import PRESETS
+from niri_fx.library import SessionRecoveryRequired, studio_target
 from niri_fx.storage import digest
 from niri_fx.studio import make_server
 from niri_fx.studio_session import StudioSession
@@ -294,6 +296,247 @@ class StudioSessionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "default XDG"):
             foreign.review({})
         self.assertFalse(self.root.exists())
+
+    def break_selected(self, condition):
+        """Remove or edit only the selected retained build."""
+        selected = native_session.load_selection(self.root)["selected"]
+        folder = self.root / "bundles" / selected
+        if condition == "missing":
+            shutil.rmtree(folder)
+        else:
+            with (folder / "config.kdl").open("ab") as stream:
+                stream.write(b"// edited outside NiriFX\n")
+        return selected, folder
+
+    def recover(self):
+        review = self.session.review({})
+        self.assertEqual(review["intent"], "recover")
+        return review, self.session.apply({"expected": review["plan_sha256"]})
+
+    def tree(self, folder):
+        return {path: path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+    def test_missing_and_damaged_builds_return_to_the_previous_version(self):
+        self.adopt()
+        original = native_session.load_selection(self.root)["selected"]
+        for condition in ("missing", "damaged"):
+            with self.subTest(condition=condition):
+                self.fixture.configure_recipe(original)
+                broken, folder = self.break_selected(condition)
+                contents = self.tree(folder)
+                pointer = (self.root / "selection.json").read_bytes()
+                commands = len(self.commands)
+                status = self.session.status({})
+                self.assertEqual(status["state"], "recover")
+                self.assertEqual(status["recovery"]["condition"], condition)
+                self.assertEqual(status["recovery"]["target"], "previous")
+                self.assertIn(condition, status["detail"])
+                review = self.session.review({})
+                self.assertEqual(review["intent"], "recover")
+                self.assertEqual(review["selection"]["selected"], original)
+                self.assertEqual((self.root / "selection.json").read_bytes(), pointer)
+                result = self.session.apply({"expected": review["plan_sha256"]})
+                self.assertEqual(result["activation"], "next-login")
+                self.assertTrue(result["session"]["reopen_required"])
+                self.assertFalse(result["session"]["selection_cleared"])
+                self.assertEqual(result["session"]["next_login"]["bundle_id"], original)
+                # The unusable build must leave rollback history, not the disk.
+                self.assertEqual(
+                    native_session.load_selection(self.root), {"schema": 1, "selected": original}
+                )
+                self.assertEqual(self.tree(folder), contents)
+                self.assertEqual(len(self.commands), commands, "recovery ran package tools")
+                shutil.rmtree(folder, ignore_errors=True)
+        self.fixture.upgrade_candidate()
+        self.assertEqual(self.session.snapshot()["state"], "update")
+        self.assertEqual(self.adopt()["session"]["state"], "current")
+
+    def test_without_an_earlier_version_recovery_clears_the_selection(self):
+        self.adopt()
+        self.break_selected("missing")
+        self.assertEqual(self.session.snapshot()["recovery"]["target"], "none")
+        _, result = self.recover()
+        self.assertTrue(result["session"]["selection_cleared"])
+        self.assertIsNone(native_session.load_selection(self.root)["selected"])
+        self.assertEqual(result["session"]["state"], "ready")
+        self.assertEqual(self.adopt()["session"]["state"], "current")
+
+    def test_setup_after_clearing_names_a_damaged_copy_it_will_not_overwrite(self):
+        self.adopt()
+        _, folder = self.break_selected("damaged")
+        self.recover()
+        with self.assertRaisesRegex(ValueError, "Move that folder aside") as error:
+            self.session.review({})
+        self.assertIn(str(folder), str(error.exception))
+        folder.rename(folder.with_name("moved-aside"))
+        self.assertEqual(self.adopt()["session"]["state"], "current")
+
+    def test_unusable_previous_version_is_never_selected(self):
+        self.adopt()
+        original = native_session.load_selection(self.root)["selected"]
+        self.fixture.configure_recipe(original)
+        self.break_selected("missing")
+        (self.root / "bundles" / original / "config.kdl").unlink()
+        self.assertEqual(self.session.snapshot()["recovery"]["target"], "none")
+        self.recover()
+        self.assertEqual(native_session.load_selection(self.root), {"schema": 1, "selected": None})
+
+    def test_recovery_discloses_leaving_shared_settings(self):
+        _, old, _ = self.fixture.prepare_second_adoption(shared=True)
+        files = [
+            Path(old["shared"][key]) for key in ("source_config", "native_include", "stock_include")
+        ]
+        before = {path: path.read_bytes() for path in files}
+        self.break_selected("damaged")
+        review, _ = self.recover()
+        self.assertEqual(review["selection"]["recovery"]["settings_before"], "shared")
+        self.assertEqual(review["selection"]["recovery"]["settings_after"], "saved")
+        self.assertIn("Settings change", " ".join(review["notes"]))
+        self.assertEqual({path: path.read_bytes() for path in files}, before)
+
+    def shared_files(self, bundle):
+        return {
+            path: path.read_bytes()
+            for path in (
+                Path(bundle["shared"][key])
+                for key in ("source_config", "native_include", "stock_include")
+            )
+        }
+
+    def test_shared_files_owned_by_the_unusable_build_are_not_overwritten(self):
+        _, old, _ = self.fixture.prepare_second_adoption(shared=True)
+        self.adopt()
+        for condition in ("damaged", "missing"):
+            with self.subTest(condition=condition):
+                pointer = (self.root / "selection.json").read_bytes()
+                self.break_selected(condition)
+                before = self.shared_files(old)
+                review, result = self.recover()
+                # The previous shared recipe survives as its own closed copy.
+                self.assertEqual(review["selection"]["recovery"]["settings_after"], "saved")
+                self.assertIn("Settings change", " ".join(review["notes"]))
+                self.assertFalse(result["session"]["next_login"]["shared"])
+                self.assertEqual(self.shared_files(old), before)
+                (self.root / "selection.json").write_bytes(pointer)
+
+    def test_recovery_keeps_sharing_when_the_previous_version_owns_the_shared_files(self):
+        _, old, _ = self.fixture.prepare_second_adoption(shared=True)
+        source = Path(old["shared"]["source_config"])
+        before = source.read_bytes()
+        plan = native_shared.recovery_plan(self.root, old["bundle_id"])
+        setup.apply_plan(plan, self.root / "state/selection", setup.plan_fingerprint(plan))
+        self.break_selected("damaged")
+        review, result = self.recover()
+        self.assertEqual(review["selection"]["recovery"]["settings_after"], "shared")
+        self.assertIn("follows your normal Niri settings", " ".join(review["notes"]))
+        self.assertTrue(result["session"]["next_login"]["shared"])
+        selection = native_session.load_selection(self.root)
+        self.assertNotIn("previous", selection)
+        restored = native_session.inspect_bundle(self.root, selection["selected"])
+        self.assertEqual(restored["shared"]["document"], old["shared"]["document"])
+        self.assertEqual(source.read_bytes(), before)
+
+    def test_stale_or_unneeded_recovery_is_refused(self):
+        self.adopt()
+        with self.assertRaisesRegex(ValueError, "does not need recovery"):
+            native_session.repair_plan(self.root)
+        original = native_session.load_selection(self.root)["selected"]
+        self.fixture.configure_recipe(original)
+        self.break_selected("missing")
+        self.session = StudioSession(self.root, self.config)
+        review = self.session.review({})
+        (self.root / "bundles" / original / "config.kdl").unlink()
+        pointer = (self.root / "selection.json").read_bytes()
+        with self.assertRaises(ValueError):
+            self.session.apply({"expected": review["plan_sha256"]})
+        self.assertFalse(self.session.reopen_required)
+        self.assertEqual((self.root / "selection.json").read_bytes(), pointer)
+
+    def test_unreadable_selection_is_reported_without_a_recovery_guess(self):
+        self.adopt()
+        (self.root / "selection.json").write_text("{")
+        self.assertEqual(self.session.snapshot()["state"], "blocked")
+        with self.assertRaisesRegex(ValueError, "cannot be read"):
+            native_session.repair_plan(self.root)
+
+    def arguments(self, **values):
+        return Namespace(
+            **{
+                "target": "auto",
+                "port": 0,
+                "preset": "earth",
+                "base": "auto",
+                "config": self.config,
+                "registry": self.root.parent / "registry.json",
+                "inir_root": self.root.parent / "no-shell",
+            }
+            | values
+        )
+
+    def test_studio_opens_locked_instead_of_switching_configuration_owner(self):
+        _, old, _ = self.fixture.prepare_second_adoption(shared=True)
+        config = Path(old["shared"]["source_config"])
+        auto = self.arguments(config=config)
+        self.assertEqual(studio_target(auto), "native")
+        self.break_selected("missing")
+        # The adopted launcher and a plain launch must both reach recovery.
+        launches = (auto, self.arguments(target="native", native_root=self.root, config=config))
+        for arguments in launches:
+            with self.subTest(target=arguments.target):
+                with self.assertRaisesRegex(SessionRecoveryRequired, "build is missing"):
+                    studio_target(arguments)
+        explicit = self.arguments(target="standalone")
+        self.assertEqual(studio_target(explicit), "standalone")
+        before = config.read_bytes()
+        for arguments in launches:
+            with self.subTest(target=arguments.target), self.serve(arguments) as post:
+                self.assertTrue(post("/session-status", {})["activation_locked"])
+                for route in ("/save", "/review", "/apply", "/restore", "/recovery-apply"):
+                    with self.assertRaises(HTTPError) as error:
+                        post(route, {})
+                    self.assertIn("Recover the NiriFX session", error.exception.read().decode())
+                    error.exception.close()
+        self.assertEqual(config.read_bytes(), before)
+        with self.serve(launches[1]) as post:
+            review = post("/session-review", {})
+            self.assertEqual(review["intent"], "recover")
+            result = post("/session-apply", {"expected": review["plan_sha256"]})
+            self.assertTrue(result["reopen_required"])
+            with self.assertRaises(HTTPError) as error:
+                post("/apply", {})
+            self.assertIn("reopen Studio", error.exception.read().decode())
+            error.exception.close()
+        self.assertEqual(studio_target(launches[1]), "native")
+
+    @contextlib.contextmanager
+    def serve(self, arguments):
+        server = make_server(arguments, PRESETS["earth"])
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        token = parse_qs(urlsplit(server.session_url).query)["token"][0]
+
+        def post(route, data):
+            request = Request(
+                server.origin + route,
+                json.dumps(data).encode(),
+                {
+                    "Content-Type": "application/json",
+                    "Origin": server.origin,
+                    "X-NiriFX-Token": token,
+                },
+                method="POST",
+            )
+            with urlopen(request, timeout=5) as response:
+                return json.load(response)
+
+        try:
+            with urlopen(server.session_url, timeout=5) as page:
+                self.assertEqual(page.status, 200)
+            yield post
+        finally:
+            server.shutdown()
+            thread.join(2)
+            server.server_close()
 
 
 class SessionServerTests(unittest.TestCase):

@@ -38,7 +38,28 @@ def registry_document(preset):
     return effect_document(name, effect)
 
 
+class SessionRecoveryRequired(ValueError):
+    """The next-login selection is unusable, so its configuration owner is unknown."""
+
+
+def _require_selection(root):
+    from . import native_session
+
+    problem = native_session.selection_problem(root)
+    if problem:
+        subject = (
+            "selection cannot be read"
+            if problem["condition"] == "unreadable"
+            else f"build is {problem['condition']}"
+        )
+        raise SessionRecoveryRequired(
+            f"The next-login NiriFX {subject}: {problem['reason']}. Open Studio to review "
+            "recovery, or pass an explicit --target to work on another configuration"
+        )
+
+
 def studio_target(arguments):
+    """Choose one configuration owner; never replace an unusable one silently."""
     target = getattr(arguments, "target", "auto")
     native_options = any(
         getattr(arguments, key, None) is not None
@@ -47,7 +68,13 @@ def studio_target(arguments):
     # Older retained app dispatchers pass --native-root without --target.
     # An explicit native scope chooses that editor; automatic desktop detection
     # remains unchanged when the caller supplied no native options.
-    if target == "auto" and native_options:
+    if target == "native" or (target == "auto" and native_options):
+        # An explicit retained base does not depend on the selection.
+        if getattr(arguments, "native_base", None) is None:
+            from .native_session import default_root
+
+            root = getattr(arguments, "native_root", None)
+            _require_selection(default_root() if root is None else root)
         return "native"
     if target != "native" and native_options:
         raise ValueError("--native-root, --native-base and --shared-config require --target native")
@@ -57,6 +84,7 @@ def studio_target(arguments):
         # Sharing was explicitly adopted for this source. Both sessions must
         # edit that same recipe, rather than choosing a separate shell writer.
         root = native_session.default_root()
+        _require_selection(root)
         try:
             selected = native_session.load_selection(root)["selected"]
             bundle = native_session.inspect_bundle(root, selected) if selected else {}

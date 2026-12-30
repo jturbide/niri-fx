@@ -443,7 +443,13 @@ def stage_plan(
         "Apply validates the copied config with this trusted candidate executable.",
     ]
     if (folder / "bundle.json").exists():
-        existing = inspect_bundle(root, bundle_id)
+        try:
+            existing = inspect_bundle(root, bundle_id)
+        except (OSError, ValueError) as error:
+            raise ValueError(
+                f"A damaged copy of this session already exists at {folder}: {error}. "
+                "Move that folder aside, then review again"
+            ) from error
         return _plan(
             "native-session-stage",
             selection,
@@ -563,6 +569,134 @@ def rollback_plan(root):
     return _selection_plan(root, None, rollback=True)
 
 
+def _condition(root, bundle_id):
+    """Name why a bundle that failed inspection cannot be used."""
+    try:
+        return "damaged" if _bundle_path(root, bundle_id).exists() else "missing"
+    except (OSError, ValueError):
+        return "damaged"
+
+
+def selection_problem(root):
+    """Describe an unusable next-login selection; None also covers no selection."""
+    try:
+        selected = load_selection(root)["selected"]
+    except (OSError, ValueError) as error:
+        return {"condition": "unreadable", "bundle_id": None, "reason": str(error)}
+    if selected is None:
+        return None
+    try:
+        inspect_bundle(root, selected)
+    except (OSError, ValueError) as error:
+        return {
+            "condition": _condition(root, selected),
+            "bundle_id": selected,
+            "reason": str(error),
+        }
+    return None
+
+
+def _settings_mode(root, bundle_id):
+    """Read a broken bundle's settings owner for display only; None is unknown."""
+    try:
+        path = _bundle_path(root, bundle_id) / "bundle.json"
+        receipt = _object(_read(path, MAX_METADATA_BYTES), "native session bundle")
+    except (OSError, ValueError):
+        return None
+    return "shared" if receipt.get("shared") else "saved"
+
+
+def repair_plan(root):
+    """Leave an unusable selection for the verified previous bundle, or for none.
+
+    Unlike rollback, the unusable bundle does not become the new rollback entry:
+    adoption and tool updates inspect both entries and would refuse it. Its files
+    are never changed. Nothing here chooses a bundle the user had not selected.
+    """
+    root = _path(root)
+    problem = selection_problem(root)
+    if problem is None:
+        raise ValueError("The next-login selection does not need recovery")
+    if problem["condition"] == "unreadable":
+        raise ValueError(f"The next-login selection cannot be read: {problem['reason']}")
+    path = _path(root / "selection.json")
+    raw = _read(path, MAX_METADATA_BYTES, mode=0o600)
+    selection = _parse_selection(raw)
+    if selection["selected"] != problem["bundle_id"]:
+        raise ValueError("The next-login selection changed during recovery review")
+    target = selection.get("previous")
+    try:
+        previous = inspect_bundle(root, target) if target else None
+    except (OSError, ValueError):
+        previous = None
+    before = _settings_mode(root, problem["bundle_id"])
+    after = None if previous is None else "shared" if previous.get("shared") else "saved"
+    if previous is None:
+        plan = _plan("native-session-repair", {}, [], [])
+        identifier = None
+    elif after == "shared":
+        from .native_shared import recovery_plan, selection_plan
+
+        # Shared files record the bundle that last wrote them. When that is the
+        # unusable build, their ownership cannot be proven: leave them alone and
+        # select the previous version's closed copy instead of overwriting them.
+        try:
+            plan = selection_plan(root, target)
+        except (OSError, ValueError):
+            plan = recovery_plan(root, target)
+            after = "saved"
+        identifier = plan["selection"]["bundle_id"]
+    else:
+        plan = _plan(
+            "native-session-repair",
+            {},
+            [],
+            [*previous["observed"]],
+            config=previous["config"],
+            binary=previous["binary"],
+        )
+        identifier = target
+    repaired = {"schema": SCHEMA, "selected": identifier}
+    item = change(path, _json_bytes(repaired), expected_before=raw)
+    item.update(mode=0o600, expected_mode=0o600, regular_only=True)
+    for key in ("changes", "observed"):
+        plan[key] = [entry for entry in plan[key] if entry["logical"] != str(path)] + [item]
+    notes = [
+        f"The selected build is {problem['condition']}. Its remaining files are not changed.",
+        "Selects your previous NiriFX version for the next login."
+        if previous
+        else "No earlier version can be used. Clears the selection; choose stock Niri at the next "
+        "login, or set up the installed package again after reopening Studio.",
+        "Removes the unusable build from rollback history so later updates are not blocked.",
+    ]
+    if after == "saved" and before != "saved":
+        notes.append(
+            "Settings change: the previous version uses its own saved copy of your Niri settings. "
+            "Later edits to your normal Niri settings will not reach it. NiriFX's shared effect "
+            "files stay unchanged, and sharing again can be refused while they belong to the "
+            "unusable build."
+        )
+    elif after == "shared" and before != "shared":
+        notes.append(
+            "Settings change: the previous version follows your normal Niri settings and updates "
+            "NiriFX's generated effect files."
+        )
+    elif previous is None:
+        notes.append("Saved profiles stay available. Your normal Niri settings are not changed.")
+    plan["target"] = "native-session-repair"
+    plan["selection"] = plan["selection"] | repaired
+    plan["selection"].pop("previous", None)
+    plan["selection"]["recovery"] = {
+        "condition": problem["condition"],
+        "from": problem["bundle_id"],
+        "settings_before": before,
+        "settings_after": after,
+    }
+    plan["notes"] = notes + plan["notes"]
+    plan["activation"] = "next-login"
+    return plan
+
+
 def status(root, *, socket_path=None):
     """Inspect retained files and the explicitly advertised session without activation."""
     from .native_runtime import inspect_running
@@ -581,7 +715,12 @@ def status(root, *, socket_path=None):
             report.pop("observed")
             report["status"] = "metadata-match"
         except (OSError, ValueError, UnicodeError) as error:
-            report = {"bundle_id": bundle_id, "status": "unavailable", "reason": str(error)}
+            report = {
+                "bundle_id": bundle_id,
+                "status": "unavailable",
+                "condition": _condition(root, bundle_id),
+                "reason": str(error),
+            }
         report["storage"] = inspect_storage(parent / bundle_id)
         bundles.append(report)
     running = inspect_running(

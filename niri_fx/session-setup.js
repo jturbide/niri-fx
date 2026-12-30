@@ -4,7 +4,15 @@ function createSessionSetup({ catalog, onApplied }) {
   if (!catalog.connection?.session || catalog.hosted) return null;
   const element = (id) => document.getElementById(id);
   const panel = element("session-setup");
-  const states = new Set(["missing", "ready", "update", "current", "blocked", "unavailable"]);
+  const states = new Set([
+    "missing",
+    "ready",
+    "update",
+    "current",
+    "recover",
+    "blocked",
+    "unavailable",
+  ]);
   let snapshot = catalog.connection.session,
     review = null,
     busy = false,
@@ -19,36 +27,46 @@ function createSessionSetup({ catalog, onApplied }) {
     element("session-setup-title").textContent = applied
       ? uncertain
         ? "Session setup needs checking"
-        : "Ready for your next NiriFX login"
+        : !snapshot.selection_cleared
+          ? "Ready for your next NiriFX login"
+          : "No NiriFX session is selected"
       : {
           missing: "Add the NiriFX session",
           ready: "Set up your NiriFX session",
           update: "Update your NiriFX session",
           current: "Your selected session is up to date",
+          recover:
+            snapshot?.recovery?.condition === "missing"
+              ? "Your next NiriFX login is missing its build"
+              : "Your next NiriFX login has a damaged build",
           blocked: "Session setup needs attention",
           unavailable: "Session status is unavailable",
         }[state];
     element("session-setup-detail").textContent = applied
       ? uncertain
         ? "The setup response could not be confirmed. Save or export any edits, then close Studio and reopen it from the NiriFX launcher to check your selection before making more changes. Your current desktop was not restarted."
-        : "Your current desktop is still running. Save or export any edits, then close Studio and reopen it from the NiriFX launcher. Log in to NiriFX when you are ready to use the selected compositor."
+        : snapshot.selection_cleared
+          ? "Your current desktop was not restarted. Save or export any edits, then close Studio and reopen it to continue. Choose stock Niri at the login screen until a NiriFX session is set up."
+          : "Your current desktop is still running. Save or export any edits, then close Studio and reopen it from the NiriFX launcher. Log in to NiriFX when you are ready to use the selected compositor."
       : snapshot.detail || "Check again to inspect the installed package and your selection.";
     element("session-installed").textContent = snapshot.installed
       ? `NiriFX ${snapshot.installed.version} · build ${short(snapshot.installed.build_id)}`
       : "Complete package not installed";
-    element("session-next-login").textContent = snapshot.next_login
-      ? `NiriFX ${snapshot.next_login.tools_version || "tools"} · build ${short(snapshot.next_login.build_id)}`
-      : "Not selected";
+    element("session-next-login").textContent = snapshot.recovery
+      ? `Selected build is ${snapshot.recovery.condition}: ${snapshot.recovery.reason}`
+      : snapshot.next_login
+        ? `NiriFX ${snapshot.next_login.tools_version || "tools"} · build ${short(snapshot.next_login.build_id)}`
+        : "Not selected";
     element("session-running").textContent =
       snapshot.running?.detail || snapshot.running?.version || "Not verified";
     element("session-config").textContent =
       snapshot.config?.mode === "copy"
         ? `${snapshot.config.detail || "First setup keeps a saved copy; later changes to normal Niri settings are not automatically shared."} Configuration: ${snapshot.config.path || "the configuration selected when Studio opened"}. This Studio draft is not applied.`
         : "Your selected session keeps its saved settings and effects.";
-    element("session-config").hidden = !snapshot.can_review || applied;
+    element("session-config").hidden = !snapshot.can_review || applied || state === "recover";
     element("session-review").hidden = !snapshot.can_review || applied;
     element("session-review").textContent =
-      snapshot.action === "update" ? "Review update" : "Review setup";
+      { update: "Review update", recover: "Review recovery" }[snapshot.action] || "Review setup";
     for (const id of ["session-review", "session-refresh", "session-apply", "session-cancel"])
       element(id).disabled = busy;
     element("session-apply").disabled ||= !review;
@@ -139,11 +157,17 @@ function createSessionSetup({ catalog, onApplied }) {
         throw new Error("The session review could not be read. Check status and try again.");
       review = plan;
       element("session-plan-title").textContent =
-        plan.intent === "update"
-          ? "Select this package update for your next login?"
-          : "Set up this package for your next NiriFX login?";
+        plan.intent === "recover"
+          ? plan.selection?.selected
+            ? "Return to your previous NiriFX version at the next login?"
+            : "Clear the unusable next-login selection?"
+          : plan.intent === "update"
+            ? "Select this package update for your next login?"
+            : "Set up this package for your next NiriFX login?";
       element("session-plan-summary").textContent =
-        `${plan.changes.length} file changes. Your current desktop keeps running. Review the details before applying.`;
+        `${plan.changes.length} file change${plan.changes.length === 1 ? "" : "s"}. Your current desktop keeps running. Review the details before applying.`;
+      // Recovery can change which settings are used; keep that consequence visible.
+      element("session-plan-details").open = plan.intent === "recover";
       element("session-plan-notes").textContent = (plan.notes || []).join(" ");
       element("session-plan-files").replaceChildren();
       for (const change of plan.changes) {
@@ -185,8 +209,9 @@ function createSessionSetup({ catalog, onApplied }) {
       snapshot = result.session;
       applied = true;
       uncertain = false;
-      element("session-result").textContent =
-        "Session selected for next login. Your current desktop was not restarted.";
+      element("session-result").textContent = snapshot.selection_cleared
+        ? "Selection cleared. Your current desktop was not restarted."
+        : "Session selected for next login. Your current desktop was not restarted.";
       onApplied({ uncertain: false });
     });
   render();

@@ -1902,6 +1902,8 @@ try {
   });
   if (catalog.connection?.session?.reopen_required)
     workspace.sessionChanged({ uncertain: catalog.connection.session.apply_uncertain });
+  else if (catalog.connection?.session?.activation_locked)
+    workspace.sessionChanged({ recovery: true });
 } catch (error) {
   byId("error").textContent = error.message;
   document.documentElement.dataset.shaderStatus = "error";

@@ -432,6 +432,29 @@ not restore old desktop settings. Use [frozen recovery](shared-settings.md#rollb
 to select a retained closed snapshot without changing the shared source or its
 generated effects files.
 
+### Recover a missing or damaged build
+
+If files of the selected build were deleted or edited, NiriFX cannot use it for
+the next login. Open **NiriFX Studio** from stock Niri. The session card says
+whether the build is missing or damaged, and **Review recovery** proposes one step:
+
+- **A previous version can be used:** select it for the next login.
+- **No earlier version can be used:** clear the selection. Choose stock Niri at the
+  login screen, then reopen Studio to set up the installed package again.
+
+You can edit, save and export effects meanwhile, but applying them is locked until
+you recover and reopen Studio. Recovery never repairs or deletes the damaged
+files. It removes that build from rollback history so later updates can continue.
+
+The review says when recovery changes which settings are used. If the shared effect
+files belong to the damaged build, Studio leaves them unchanged and uses the
+previous version's saved copy. Sharing normal settings again can then be refused.
+
+If setup later reports a damaged copy of the same session, move the folder it names
+aside and review again. If `selection.json` itself cannot be read, Studio reports it
+without guessing a version. `niri-fx native status --offline` lists every retained
+build; unavailable entries include a `condition` of `missing` or `damaged`.
+
 Generic `niri-fx restore` does not remove native bundles or bypass this selection
 validation. Automatic cleanup is not available yet. Retain running, selected and
 previous bundles, along with their transaction records.
