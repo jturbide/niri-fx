@@ -245,6 +245,9 @@ Standalone restoration removes the managed include and restores the original
 root config. Files created by setup are removed only if they still match the
 recorded setup. Existing symlinks are preserved.
 
+If Apply or Restore was killed or the computer lost power, run Restore again. The
+review says that a change was interrupted and lists the files still to undo.
+
 Restore verifies all targets and snapshot hashes before writing. If you changed
 a target afterward or retargeted a symlink, it refuses the entire operation.
 Keep your later edits and reconcile the snapshot manually; there is no force

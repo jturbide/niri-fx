@@ -264,6 +264,8 @@ A setup plan captures logical paths, resolved targets and before/after bytes.
 Apply checks that both the symlink target and current contents still match.
 Restore verifies stored hashes and current contents before undoing an applied
 snapshot. Failure rollback touches only bytes that still match NiriFX's writes.
+A killed Apply or Restore leaves its snapshot `preparing` or `restoring`; Restore
+then undoes only the files that still hold the applied bytes.
 Never reinterpret a conflict as permission to overwrite later user edits.
 
 `staged_write()` writes and fsyncs a sibling temporary file; `atomic_write()`

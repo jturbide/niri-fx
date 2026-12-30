@@ -503,6 +503,89 @@ animations {
             setup.restore(self.state, apply=True)
         self.assertIn(setup.BEGIN, self.config.read_text())
 
+    def kill_during(self, write, operation):
+        """Run in a child that dies immediately before the numbered file write."""
+        original, count = setup._write_change, 0
+
+        def killed(*args):
+            nonlocal count
+            count += 1
+            if count == write:
+                os._exit(9)
+            original(*args)
+
+        child = os.fork()
+        if child == 0:
+            try:
+                with patch("niri_fx.setup._write_change", killed):
+                    operation()
+            finally:
+                os._exit(1)
+        self.assertEqual(os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]), 9)
+
+    def kill_before_result(self, operation):
+        original = setup.atomic_write
+
+        def killed(path, data, *args):
+            if path.name == "manifest.json" and b'"status": "applied"' in data:
+                os._exit(9)
+            original(path, data, *args)
+
+        child = os.fork()
+        if child == 0:
+            try:
+                with patch("niri_fx.setup.atomic_write", killed):
+                    operation()
+            finally:
+                os._exit(1)
+        self.assertEqual(os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]), 9)
+
+    def test_interrupted_apply_is_restored_exactly(self):
+        include = self.config.parent / "nirifx/animations.kdl"
+        interruptions = (
+            lambda: self.kill_during(2, lambda: setup.apply_plan(self.plan(), self.state)),
+            lambda: self.kill_before_result(lambda: setup.apply_plan(self.plan(), self.state)),
+        )
+        for interrupt in interruptions:
+            with self.subTest(interrupt=interrupt):
+                interrupt()
+                self.assertTrue(include.exists())
+                review = setup.restore(self.state)
+                self.assertTrue(review["interrupted"])
+                self.assertIn(str(include), review["paths"])
+                setup.restore(self.state, review["transaction"], True)
+                self.assertEqual(self.config.read_bytes(), self.original)
+                self.assertFalse(include.exists())
+                with self.assertRaisesRegex(ValueError, "No applied setup snapshot"):
+                    setup.restore(self.state)
+
+    def test_apply_interrupted_before_writing_does_not_hide_older_snapshots(self):
+        applied = setup.apply_plan(self.plan(), self.state)
+        changed = setup.plan_setup(self.args, PRESETS["subtle"])
+        self.kill_during(1, lambda: setup.apply_plan(changed, self.state))
+        review = setup.restore(self.state)
+        self.assertEqual(review["transaction"], applied["transaction"])
+        self.assertFalse(review["interrupted"])
+
+    def test_interrupted_apply_keeps_later_edits(self):
+        self.kill_before_result(lambda: setup.apply_plan(self.plan(), self.state))
+        edited = self.config.read_bytes() + b"// Later edit\n"
+        self.config.write_bytes(edited)
+        with self.assertRaisesRegex(ValueError, "File changed"):
+            setup.restore(self.state, apply=True)
+        self.assertEqual(self.config.read_bytes(), edited)
+        self.assertTrue((self.config.parent / "nirifx/animations.kdl").exists())
+
+    def test_interrupted_restore_can_be_finished(self):
+        applied = setup.apply_plan(self.plan(), self.state)
+        self.kill_during(2, lambda: setup.restore(self.state, apply=True))
+        self.assertEqual(self.config.read_bytes(), self.original)
+        review = setup.restore(self.state)
+        self.assertEqual(review["transaction"], applied["transaction"])
+        self.assertTrue(review["interrupted"])
+        setup.restore(self.state, apply=True)
+        self.assertFalse((self.config.parent / "nirifx/animations.kdl").exists())
+
     def test_multiple_setups_restore_newest_first(self):
         from dataclasses import replace
         from types import SimpleNamespace
