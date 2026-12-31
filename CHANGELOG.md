@@ -7,6 +7,18 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+### Changed
+
+- Links in Studio and the lite package open the current guides directly.
+- The README shows its status badges and star history again.
+
+### Removed
+
+- Seven documentation pages that only pointed to another guide: `arch-linux.md`, `dms.md`,
+  `noctalia.md`, `pointer-wobble.md`, `standalone.md`, `tool-updates.md` and `web-studio.md`.
+  Three help links in Studio 0.26.0 and older open removed pages; use the
+  [documentation index](docs/README.md) instead.
+
 ## 0.26.0 - 2026-12-30
 
 ### Added

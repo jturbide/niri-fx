@@ -37,5 +37,11 @@
       "recorded": "64e20b441f74be762d5ba100b27ca80e40eff73e7d49a4968bf6f98ec62af286",
       "current": "17917c2518c913c4647e6136fe11c6100ab7dd62515997a340e52b8447dc37a0"
     }
+  },
+  "link_targets": {
+    "niri_fx/preview.html": {
+      "recorded": "7134c18ec23e6a68cec036bc77318e4a16f11c72b00087f8191cb1e86ae77073",
+      "current": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108"
+    }
   }
 }

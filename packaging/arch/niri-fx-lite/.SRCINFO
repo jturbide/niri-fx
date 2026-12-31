@@ -27,7 +27,7 @@ pkgbase = niri-fx-lite
 	source = LICENSE
 	sha256sums = SKIP
 	sha256sums = 7a3f838400c76a9b4e50749c77b8e8b285d34a19c8f716a5f916af04a12ebb34
-	sha256sums = b5e2b6640674378861a54e023eccfcd72f9a2cddb67faead478cd60cbef552a6
+	sha256sums = bd85c9753c891e077618f4d09e1b74d952cdfb3fa4488e4817023055e93d021f
 	sha256sums = 336feffd8a99323d56058efe2b2deb3480dcf935dbb6813324c95a7e61bbbca3
 
 pkgname = niri-fx-lite

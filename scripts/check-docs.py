@@ -68,17 +68,23 @@ def same_recorded_shader(clip):
 # scripts/prove-identical-output.mjs draws every catalog effect with an earlier and
 # the current shader source. Clips recorded from exactly that earlier source stay
 # valid until either side changes again. Workflow clips show the Studio interface,
-# which that comparison does not cover.
+# which that comparison does not cover. The script also lists pages where only the
+# address of an outside link changed; no clip can show that, so all of them stay valid.
 IDENTICAL_OUTPUT = "docs/gifs/identical-output.json"
 INTERFACE_RECORDINGS = "docs/gifs/workflow-"
 
 
 def same_drawn_output(clip, source, recorded, current):
     """Whether a pixel comparison covers this exact change to a drawing source."""
-    if clip["file"].startswith(INTERFACE_RECORDINGS) or not (ROOT / IDENTICAL_OUTPUT).is_file():
+    if not (ROOT / IDENTICAL_OUTPUT).is_file():
         return False
-    proven = json.loads((ROOT / IDENTICAL_OUTPUT).read_text())["sources"].get(source)
-    return proven == {"recorded": recorded, "current": current}
+    proof = json.loads((ROOT / IDENTICAL_OUTPUT).read_text())
+    change = {"recorded": recorded, "current": current}
+    if proof.get("link_targets", {}).get(source) == change:
+        return True
+    return (
+        not clip["file"].startswith(INTERFACE_RECORDINGS) and proof["sources"].get(source) == change
+    )
 
 
 def without_fences(text):
