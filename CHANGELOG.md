@@ -10,6 +10,7 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 ### Changed
 
 - Links in Studio and the lite package open the current guides directly.
+- The README shows its status badges and star history again.
 
 ### Removed
 

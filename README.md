@@ -2,6 +2,12 @@
 
 ![NiriFX: window effects for niri](docs/assets/nirifx-banner.svg)
 
+[![Checks](https://github.com/jturbide/niri-fx/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/jturbide/niri-fx/actions/workflows/checks.yml)
+[![Latest release](https://img.shields.io/github/v/release/jturbide/niri-fx?include_prereleases&label=release)](https://github.com/jturbide/niri-fx/releases)
+[![License: MIT and GPL-3.0-or-later](https://img.shields.io/badge/license-MIT%20%2B%20GPL--3.0--or--later-blue)](THIRD_PARTY.md)
+[![Discussions](https://img.shields.io/github/discussions/jturbide/niri-fx)](https://github.com/jturbide/niri-fx/discussions)
+[![Sponsor](https://img.shields.io/badge/Sponsor-jturbide-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/jturbide)
+
 Animated window effects for the [Niri](https://github.com/niri-wm/niri) compositor.
 Windows can shatter, burn, freeze, tear, melt or crumble to sand when they open, close and resize.
 Pick a look in a small app called Studio, preview it, apply it, and undo it with one
@@ -85,3 +91,7 @@ The [documentation index](docs/README.md) lists the rest. To help out, read
 NiriFX is [MIT](LICENSE). The Niri patches used by the NiriFX session are
 [GPL-3.0-or-later](experimental/COPYING-NIRI), like Niri itself. See
 [third-party notices](THIRD_PARTY.md).
+
+## Star history
+
+<a href="https://star-history.com/#jturbide/niri-fx&Date"><img src="https://api.star-history.com/svg?repos=jturbide/niri-fx&type=Date" alt="NiriFX GitHub star history" width="480"></a>
