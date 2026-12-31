@@ -46,6 +46,7 @@ const finishStage = (name) => {
   console.log(`TIMING: ${name} ${milliseconds} ms`);
   stageStarted = performance.now();
 };
+mkdirSync("artifacts", { recursive: true });
 const browser = await launchBrowser();
 const { rpc, evaluate, callFunction } = browser;
 const sample = () =>
@@ -151,7 +152,6 @@ async function checkStudio() {
     ),
   );
   const results = {};
-  mkdirSync("artifacts", { recursive: true });
   for (const name of Object.keys(expected)) {
     await evaluate(
       `byId('preset').value=${JSON.stringify(name)};byId('preset').dispatchEvent(new Event('change'))`,
