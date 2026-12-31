@@ -54,6 +54,10 @@ MATERIALS = (
     "ice",
     "fabric",
     "smoke",
+    "butterflies",
+    "portal",
+    "lightning",
+    "origami",
 )
 # Capabilities describe renderer support, never activation. Resize requires an
 # explicit flag or profile slot even when a family has a resize renderer.
@@ -1109,7 +1113,7 @@ class Effect:
     material_angle: float = parameter(
         0,
         label="Travel angle",
-        families=("burn", "curl"),
+        families=("burn", "curl", "butterflies", "origami"),
         group="material",
         limits=(-60, 60),
         token="MATERIAL_ANGLE",
@@ -1117,16 +1121,16 @@ class Effect:
     )
     material_x: float = parameter(
         0.5,
-        label="Impact or tear X",
-        families=("glass", "fabric"),
+        label="Center, impact or tear X",
+        families=("glass", "fabric", "portal", "lightning"),
         group="material",
         limits=(0, 1),
         token="MATERIAL_X",
     )
     material_y: float = parameter(
         0.5,
-        label="Impact Y",
-        families=("glass",),
+        label="Center or impact Y",
+        families=("glass", "portal"),
         group="material",
         limits=(0, 1),
         token="MATERIAL_Y",

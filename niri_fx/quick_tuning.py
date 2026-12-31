@@ -74,8 +74,8 @@ MOODS = {
         "duration": (700, 1000),
     },
     "paper": {
-        "open": ("page-roll", "ribbon-fold", "venetian-shutter"),
-        "close": ("page-roll", "torn-fabric", "burn-away"),
+        "open": ("page-roll", "paper-plane", "ribbon-fold", "venetian-shutter"),
+        "close": ("page-roll", "paper-plane", "torn-fabric", "burn-away"),
         "hues": ((22, 42),),
         "duration": (700, 950),
     },
@@ -86,10 +86,22 @@ MOODS = {
         "duration": (850, 1150),
     },
     "deep-space": {
-        "open": ("vortex-fold", "soft-swirl", "ghost-wisps"),
-        "close": ("black-hole", "vortex-fold", "implosion"),
+        "open": ("arcane-portal", "vortex-fold", "soft-swirl", "ghost-wisps"),
+        "close": ("arcane-portal", "black-hole", "vortex-fold", "implosion"),
         "hues": ((225, 285),),
         "duration": (650, 900),
+    },
+    "storm": {
+        "open": ("thunderstrike", "ghost-wisps", "smoke-form"),
+        "close": ("thunderstrike", "smoke-form", "ember-erosion"),
+        "hues": ((200, 230), (265, 290), (340, 355)),
+        "duration": (850, 1100),
+    },
+    "garden": {
+        "open": ("butterfly-flight", "iris-bloom", "ribbon-wave"),
+        "close": ("butterfly-flight", "dust-drift", "iris-bloom"),
+        "hues": ((20, 48), (200, 220), (300, 335)),
+        "duration": (900, 1150),
     },
     "playful": {
         "open": ("spring-wobble", "corner-spring", "bubble-burst"),

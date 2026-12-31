@@ -32,21 +32,17 @@ a {
     font-weight: 800;
     text-decoration: none;
 }
-.eyebrow {
-    color: #d6c5ef;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    margin-top: 18px;
-}
 h1 {
-    font-size: clamp(34px, 6vw, 64px);
+    font-size: clamp(30px, 4vw, 42px);
     letter-spacing: -0.04em;
-    margin: 8px 0 16px;
+    margin: 4px 0 8px;
 }
 .intro {
-    font-size: 20px;
+    font-size: 16px;
     line-height: 1.5;
-    max-width: 740px;
+    max-width: 850px;
+    margin: 0;
+    color: #c3d0d2;
 }
 .legend {
     color: #a2b3bb;
@@ -54,11 +50,13 @@ h1 {
     line-height: 1.6;
 }
 form {
-    margin-top: 24px;
-    max-width: 900px;
+    margin-top: 18px;
+}
+#search {
+    max-width: 520px;
 }
 .filters {
-    margin-top: 16px;
+    margin-top: 4px;
 }
 .filters summary {
     cursor: pointer;
@@ -67,7 +65,7 @@ form {
 }
 .filter-options {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 14px;
     margin-top: 12px;
 }
@@ -100,13 +98,13 @@ button[aria-pressed="true"] {
 }
 #count {
     display: inline-block;
-    margin: 26px 18px 26px 0;
+    margin: 14px 18px 18px 0;
     color: #a2b3bb;
 }
 #gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
 }
 article {
     border: 1px solid #2d3b44;
@@ -121,37 +119,60 @@ article[hidden],
 article img {
     display: block;
     width: 100%;
-    height: 230px;
+    height: auto;
+    aspect-ratio: 10 / 7;
     object-fit: contain;
+    cursor: pointer;
     background: #10151e;
 }
 .card-body {
-    padding: 18px;
+    padding: 14px 16px;
 }
 h2 {
-    font-size: 19px;
-    margin: 0 0 10px;
+    font-size: 17px;
+    margin: 0 0 6px;
 }
 .card-body p {
     color: #a2b3bb;
     font-size: 13px;
-    min-height: 32px;
+    margin: 6px 0 10px;
 }
 .card-body a {
-    margin-left: 10px;
     font-size: 14px;
 }
 .style-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    border-top: 1px solid #2d3b44;
-    padding-top: 14px;
-    margin-top: 14px;
+    gap: 8px 12px;
 }
-.style-links a {
-    margin: 0;
+.card-actions,
+.more[open] {
+    display: grid;
+    gap: 10px;
+}
+.card-actions {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+}
+.card-actions button {
+    padding: 7px 14px;
+    font-size: 14px;
+}
+.more {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #a2b3bb;
+}
+.more summary {
+    cursor: pointer;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 .style-links strong {
     width: 100%;
@@ -200,8 +221,13 @@ footer {
 .setup-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin: 24px 0;
+    gap: 8px;
+    margin: 16px 0;
+}
+.collections button {
+    font-size: 14px;
+    padding: 7px 12px;
+    border-radius: 99px;
 }
 .card-body .starter-note {
     color: #d4e7dd;
@@ -233,9 +259,6 @@ article {
     scroll-margin-top: 20px;
 }
 @media (max-width: 440px) {
-    .eyebrow {
-        display: none;
-    }
     header {
         align-items: flex-start;
         gap: 16px;

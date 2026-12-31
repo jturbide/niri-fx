@@ -78,6 +78,15 @@ int fragments_phase_index(vec2 geo) {
     return int(clamp(floor(axis * 3.0), 0.0, 2.0));
 }
 
+//@if DEPTH
+// Mix pieces across neighboring release groups, so a sweep has no straight seam.
+// The checkerboard keeps its crisp squares.
+vec2 fragments_place(vec2 geo, vec2 random) {
+    if (FRAGMENTS_RELEASE == 0 || FRAGMENTS_RELEASE == 8) return geo;
+    return clamp(geo + (vec2(random.y, fract(random.x * 7.0)) - 0.5) * 0.3, 0.0, 1.0);
+}
+//@end
+
 vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     if (breakup >= 1.0) return vec4(0.0);
     vec2 size = max(size_geo.xy, vec2(1.0));
@@ -166,6 +175,14 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
         vec2 first = max(max(ceil(grid - slack), candidate - FX_LOOKUP), vec2(0.0));
         vec2 last = min(min(floor(grid + slack), candidate + FX_LOOKUP), count - 1.0);
         float circle = reach + 0.283 * FX_SIZE;
+        // Each piece wanders to one spot, known from its hash alone. Judging that
+        // spot rejects most cells before their jittered boundaries are evaluated.
+        // The nominal cell center can misjudge a piece's local time by `clock`.
+        float wander_size = 0.72 * FRAGMENTS_DISPERSION;
+        float clock = 0.35 * FRAGMENTS_STAGGER * 0.283 * FX_SIZE * tile / min(size.x, size.y)
+                    / ((1.0 - late) * (1.0 - late));
+        float piece = reach - wander_size * smoothstep(0.0, 0.72, early_time)
+                    + 0.283 * FX_SIZE + wander_size * 5.3 * clock;
         for (int y = 0; y <= 2 * @VARIED_RADIUS@; y++) {
           if (last.y - float(y) < first.y || result.a > 0.999) break;
           for (int x = 0; x <= 2 * @VARIED_RADIUS@; x++) {
@@ -178,12 +195,24 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
             // Reject other bands before evaluating four jittered boundaries.
             vec2 random = fragments_hash(cell);
             if (int(floor(random.x * @BAND_COUNT@.0)) != band) continue;
+            float guess = dot((grid_origin + (cell + 0.5) * tile) / size - 0.5, direction) + 0.5;
+            guess = FRAGMENTS_STAGGER * (0.65 * random.x + 0.35 * guess);
+            guess = clamp((breakup - guess) / (1.0 - guess), 0.0, 1.0);
+            float bearing = random.y * 2.0 * FRAGMENTS_PI + (random.x - 0.5) * 2.0 * sin(guess * FRAGMENTS_PI);
+            miss = abs(grid - cell - vec2(cos(bearing), sin(bearing)) * sqrt(fract(random.x * 3.0))
+                                     * wander_size * smoothstep(0.0, 0.72, guess));
+            miss.x = max(miss.x - skew, 0.0);
+            if (dot(miss, miss) > piece * piece) continue;
             vec2 low = fragments_boundary(cell), high = fragments_boundary(cell + 1.0);
             low = mix(low, vec2(0.0), vec2(1.0) - step(vec2(0.5), cell));
             high = mix(high, count, step(count - 0.5, cell + 1.0));
             vec2 source_center = grid_origin + (low + high) * 0.5 * tile;
             vec2 half_size = (high - low) * 0.5 * tile;
+//@if DEPTH
+            if (fragments_phase_index(fragments_place(source_center / size, random)) != phase) continue;
+//@else
             if (fragments_phase_index(source_center / size) != phase) continue;
+//@end
             float wave = dot(source_center / size - 0.5, direction) + 0.5;
             float delay = FRAGMENTS_STAGGER * (0.65 * random.x + 0.35 * wave);
             float local_time = clamp((breakup - delay) / (1.0 - delay), 0.0, 1.0);

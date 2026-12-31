@@ -7,6 +7,32 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.27.0 - 2026-12-31
+
+### Added
+
+- Four effect families for normal Niri open and close: Butterflies, Portal, Lightning and
+  Paper folding, with the presets Butterfly Flight, Blue Morpho, Spark Portal, Arcane
+  Portal, Thunderstrike, Crimson Storm, Paper Plane and Indigo Glider.
+- Four looks: Metamorphosis, Portal Jump, Stormbreak and Paper Flight. **Surprise me**
+  has two new moods, Storm and Garden.
+- Point at a look's card in Studio, or reach it with the keyboard, to play it in place.
+  Cards stay still when reduced motion is on.
+- The gallery starts with at least one example of every kind of effect.
+
+### Changed
+
+- About 50 presets refined: smoother landings, contact shadows under pieces, clearer
+  shapes and lower cost for the heaviest ones. Saved recipes keep their values. On a
+  Radeon 610M at 1080p, all 104 presets now fit within a 60 Hz frame; three of 96
+  did not before.
+- Studio shows more looks at once, over a brighter background, with a more colorful sample
+  window. Gallery pictures show each effect in the middle of its motion.
+
+### Fixed
+
+- Two looks that share an effect could leave one Studio card without a picture.
+
 ## 0.26.1 - 2026-12-31
 
 ### Changed

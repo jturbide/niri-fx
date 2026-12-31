@@ -79,6 +79,7 @@ try {
     finishStage("motion");
   }
   if (hasStudio) await checkStudio();
+  if (["all", "motion"].includes(options.suite)) await checkTransitions();
   status = "passed";
 } finally {
   await browser.close();
@@ -194,6 +195,14 @@ async function checkStudio() {
       const thinning = await sample();
       assert(thinning.alpha > 0 && thinning.alpha < start.alpha, name + " thins after freezing");
       await setProgress(0.45);
+    } else if (await evaluate("parameters.depth > 0")) {
+      // Contact shadows add coverage while pieces are still near the window.
+      assert(middle.alpha > 0, name + " remains visible while breaking up");
+      assert.notEqual(await pixelHash(), intactHash, name + " visibly changes midpoint pixels");
+      await setProgress(0.85);
+      const leaving = await sample();
+      assert(leaving.alpha < start.alpha, name + " thins before it disappears");
+      await setProgress(0.45);
     } else
       assert(middle.alpha > 0 && middle.alpha < start.alpha, name + " visible partial transition");
     assert.equal(middle.error, 0);
@@ -233,7 +242,8 @@ async function checkStudio() {
     assert.equal(end.occupied, 0, name + " disappears completely");
     results[name] = { start, middle, end };
   }
-  assert(results.earth.middle.cy > results.balanced.middle.cy + 25, "Earth moves downward");
+  // Soft landing keeps pieces closer to the window at this moment.
+  assert(results.earth.middle.cy > results.balanced.middle.cy + 15, "Earth moves downward");
   assert(results.updraft.middle.cy < results.balanced.middle.cy - 20, "Updraft moves upward");
   assert(
     results["black-hole"].middle.occupied < results.balanced.middle.occupied / 2,
@@ -256,135 +266,9 @@ async function checkStudio() {
   assert.equal((await sample()).error, 0);
   assert.equal(await evaluate("document.documentElement?.dataset.shaderStatus"), "ready");
   finishStage("preset-parity-and-extremes");
-  // Exercise the real resize shader, two texture inputs and stable endpoints.
-  const resizeExpected = JSON.parse(
-    execFileSync(
-      "python3",
-      [
-        "-c",
-        'import hashlib,json;from niri_fx.effects import PRESETS,FAMILIES,resize_shader;print(json.dumps({k:hashlib.sha256(resize_shader(v).encode()).hexdigest() for k,v in PRESETS.items() if FAMILIES[v.family]["resize"]}))',
-      ],
-      { encoding: "utf8" },
-    ),
-  );
-  await evaluate(
-    "byId('preset').value='balanced';byId('preset').dispatchEvent(new Event('change'));document.querySelector('[data-mode=resize]').click()",
-  );
-  for (const name of Object.keys(resizeExpected)) {
-    await evaluate(
-      `byId('preset').value=${JSON.stringify(name)};byId('preset').dispatchEvent(new Event('change'))`,
-    );
-    assert.equal(
-      createHash("sha256")
-        .update(await evaluate("shaderFor(parameters,false,true)"))
-        .digest("hex"),
-      resizeExpected[name],
-      name + " resize export parity",
-    );
-    await setProgress(0);
-    assert.equal((await sample()).occupied, 600 * 380, name + " resize starts intact");
-    await setProgress(0.5);
-    const middle = await sample();
-    assert(
-      middle.occupied > 0 && middle.occupied <= 700 * 410,
-      name + " resize retains visible content",
-    );
-    assert.equal(middle.error, 0);
-    await setProgress(1);
-    assert.equal((await sample()).occupied, 800 * 440, name + " resize ends intact");
-  }
-  const pixel = () =>
-    evaluate(
-      `(()=>{const gl=byId('stage').getContext('webgl'),p=new Uint8Array(4);gl.readPixels(500,200,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return Array.from(p);})()`,
-    );
-  await setProgress(0);
-  const oldPixel = await pixel();
-  await setProgress(1);
-  assert.notDeepEqual(await pixel(), oldPixel, "resize switches to the new texture contents");
-  await setProgress(0.5);
-  const resizeCapture = await rpc("Page.captureScreenshot", { format: "png" });
-  writeFileSync("artifacts/resize.png", Buffer.from(resizeCapture.data, "base64"));
-  // Opt-in resize styles retain endpoints and preserve more content than full breakup.
   await evaluate(
     "byId('preset').value='balanced';byId('preset').dispatchEvent(new Event('change'))",
   );
-  const resizeModes = {};
-  for (const name of ["full", "edge", "soft"]) {
-    await evaluate(
-      `byId('resize_mode').value=${JSON.stringify(name)};byId('resize_mode').dispatchEvent(new Event('input'))`,
-    );
-    assert.equal(
-      await evaluate("parameters.resize"),
-      false,
-      "choosing a resize style is not opt-in",
-    );
-    await setProgress(0);
-    assert.equal((await sample()).occupied, 600 * 380);
-    await setProgress(0.5);
-    resizeModes[name] = await sample();
-    assert.equal(resizeModes[name].error, 0);
-    if (name === "edge")
-      assert(
-        await evaluate(
-          `(()=>{const gl=byId('stage').getContext('webgl'),data=new Uint8Array(40*40*4);gl.readPixels(480,360,40,40,gl.RGBA,gl.UNSIGNED_BYTE,data);for(let i=3;i<data.length;i+=4)if(data[i]!==255)return false;return true;})()`,
-        ),
-        "edge mode keeps central content intact",
-      );
-    await setProgress(1);
-    assert.equal((await sample()).occupied, 800 * 440);
-  }
-  assert(resizeModes.edge.alpha > resizeModes.full.alpha, "edge mode retains more content");
-  assert(resizeModes.soft.alpha > resizeModes.full.alpha, "soft mode retains more content");
-  await checkResize(evaluate, setProgress, sample, callFunction);
-  finishStage("resize");
-  // Both textured windows must exchange positions intact, with a visible
-  // intermediate stream. The movement prototype must remain labelled as such.
-  await evaluate(
-    "byId('preset').value='balanced';byId('preset').dispatchEvent(new Event('change'));document.querySelector('[data-mode=swap]').click()",
-  );
-  assert.equal(await evaluate("byId('concept-note').hidden"), false);
-  const sameImage = (a, b, message) => {
-    let delta = 0;
-    for (let i = 0; i < a.length; i++) delta = Math.max(delta, Math.abs(a[i] - b[i]));
-    assert(delta <= 2, message + " (Canvas resampling tolerance 2/255, got " + delta + ")");
-  };
-  const columns = () =>
-    evaluate(
-      `(()=>{const c=byId('motion-stage').getContext('2d');return [65,555].map(x=>Array.from(c.getImageData(x,250,380,240).data));})()`,
-    );
-  await setProgress(0);
-  const before = await columns();
-  await setProgress(0.5);
-  const during = await columns();
-  assert.notDeepEqual(during, before, "swap has intermediate fragments");
-  const swapCapture = await rpc("Page.captureScreenshot", { format: "png" });
-  writeFileSync("artifacts/swap.png", Buffer.from(swapCapture.data, "base64"));
-  await setProgress(1);
-  const after = await columns();
-  sameImage(after[0], before[1], "second window arrives intact");
-  sameImage(after[1], before[0], "first window arrives intact");
-  await evaluate("document.querySelector('[data-mode=move]').click()");
-  await setProgress(0);
-  const moveBefore = await columns();
-  await setProgress(1);
-  const moveAfter = await columns();
-  sameImage(moveAfter[1], moveBefore[0], "move arrives intact");
-  assert(
-    await evaluate(`(()=>{
-    const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=760;
-    const preview=new MotionPreview(canvas,canvas);
-    const p={...catalog.defaults,particles:4096,size_variation:1,fragment_roundness:1,fragment_shrink:1,release:'checkerboard'};
-    for(const seed of [0,0.37,0.99]) {
-      const parts=preview.particles(0.5,'swap',p,seed);
-      if(!parts.length || parts.some(part=>part.sw<=0 || part.sh<=0 || part.scale<=0)) return false;
-      preview.draw(0.5,'swap',p,seed);
-    }
-    return true;
-  })()`),
-    "unequal rounded concept pieces remain drawable at texture boundaries",
-  );
-  await evaluate("document.querySelector('[data-mode=effect]').click()");
-  finishStage("move-swap-concepts");
   // Import through the real file input; failed imports leave the editor untouched.
   const importFile = async (text) =>
     callFunction(
@@ -942,7 +826,7 @@ async function checkStudio() {
   }
   finishStage("editor-capabilities-and-vortex");
   // Edge highlights and piece shadows must never make a fully transparent source
-  // opaque. Fire, glass sparks and hologram beams add their own light by design.
+  // opaque. Fire, glass sparks, beams, portals and lightning add light by design.
   await evaluate(`(()=>{
   const context=byId('stage').getContext('webgl');context.activeTexture(context.TEXTURE0);
   window.alphaFixture={context,original:context.getParameter(context.TEXTURE_BINDING_2D),texture:context.createTexture()};
@@ -951,7 +835,7 @@ async function checkStudio() {
   for(const key of [context.TEXTURE_MIN_FILTER,context.TEXTURE_MAG_FILTER])context.texParameteri(context.TEXTURE_2D,key,context.LINEAR);
   for(const key of [context.TEXTURE_WRAP_S,context.TEXTURE_WRAP_T])context.texParameteri(context.TEXTURE_2D,key,context.CLAMP_TO_EDGE);
 })()`);
-  const luminous = new Set(["burn", "glass", "hologram"]);
+  const luminous = new Set(["burn", "glass", "hologram", "portal", "lightning"]);
   for (const [preset, { family }] of Object.entries(await evaluate("catalog.presets"))) {
     if (luminous.has(family)) continue;
     await evaluate(
@@ -998,4 +882,138 @@ async function checkStudio() {
     `PASS: ${Object.keys(expected).length} WebGL-rendered presets, exact endpoints, motion, shader parity, extreme controls, three resize styles, texture transitions, intact move/swap endpoints, valid/invalid JSON imports exact imported values, piece shapes, hinges, elastic transforms, spatial releases, visible/reproducible variation, capabilities and current schema validation` +
       (options["save-test"] ? ", and save to isolated registry." : "."),
   );
+}
+
+// Resizing and the move/swap concepts share no state with the editor checks.
+async function checkTransitions() {
+  // Exercise the real resize shader, two texture inputs and stable endpoints.
+  const resizeExpected = JSON.parse(
+    execFileSync(
+      "python3",
+      [
+        "-c",
+        'import hashlib,json;from niri_fx.effects import PRESETS,FAMILIES,resize_shader;print(json.dumps({k:hashlib.sha256(resize_shader(v).encode()).hexdigest() for k,v in PRESETS.items() if FAMILIES[v.family]["resize"]}))',
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  await evaluate(
+    "byId('preset').value='balanced';byId('preset').dispatchEvent(new Event('change'));document.querySelector('[data-mode=resize]').click()",
+  );
+  for (const name of Object.keys(resizeExpected)) {
+    await evaluate(
+      `byId('preset').value=${JSON.stringify(name)};byId('preset').dispatchEvent(new Event('change'))`,
+    );
+    assert.equal(
+      createHash("sha256")
+        .update(await evaluate("shaderFor(parameters,false,true)"))
+        .digest("hex"),
+      resizeExpected[name],
+      name + " resize export parity",
+    );
+    await setProgress(0);
+    assert.equal((await sample()).occupied, 600 * 380, name + " resize starts intact");
+    await setProgress(0.5);
+    const middle = await sample();
+    assert(
+      middle.occupied > 0 && middle.occupied <= 700 * 410,
+      name + " resize retains visible content",
+    );
+    assert.equal(middle.error, 0);
+    await setProgress(1);
+    assert.equal((await sample()).occupied, 800 * 440, name + " resize ends intact");
+  }
+  const pixel = () =>
+    evaluate(
+      `(()=>{const gl=byId('stage').getContext('webgl'),p=new Uint8Array(4);gl.readPixels(500,200,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return Array.from(p);})()`,
+    );
+  await setProgress(0);
+  const oldPixel = await pixel();
+  await setProgress(1);
+  assert.notDeepEqual(await pixel(), oldPixel, "resize switches to the new texture contents");
+  await setProgress(0.5);
+  const resizeCapture = await rpc("Page.captureScreenshot", { format: "png" });
+  writeFileSync("artifacts/resize.png", Buffer.from(resizeCapture.data, "base64"));
+  // Opt-in resize styles retain endpoints and preserve more content than full breakup.
+  await evaluate(
+    "byId('preset').value='balanced';byId('preset').dispatchEvent(new Event('change'))",
+  );
+  const resizeModes = {};
+  for (const name of ["full", "edge", "soft"]) {
+    await evaluate(
+      `byId('resize_mode').value=${JSON.stringify(name)};byId('resize_mode').dispatchEvent(new Event('input'))`,
+    );
+    assert.equal(
+      await evaluate("parameters.resize"),
+      false,
+      "choosing a resize style is not opt-in",
+    );
+    await setProgress(0);
+    assert.equal((await sample()).occupied, 600 * 380);
+    await setProgress(0.5);
+    resizeModes[name] = await sample();
+    assert.equal(resizeModes[name].error, 0);
+    if (name === "edge")
+      assert(
+        await evaluate(
+          `(()=>{const gl=byId('stage').getContext('webgl'),data=new Uint8Array(40*40*4);gl.readPixels(480,360,40,40,gl.RGBA,gl.UNSIGNED_BYTE,data);for(let i=3;i<data.length;i+=4)if(data[i]!==255)return false;return true;})()`,
+        ),
+        "edge mode keeps central content intact",
+      );
+    await setProgress(1);
+    assert.equal((await sample()).occupied, 800 * 440);
+  }
+  assert(resizeModes.edge.alpha > resizeModes.full.alpha, "edge mode retains more content");
+  assert(resizeModes.soft.alpha > resizeModes.full.alpha, "soft mode retains more content");
+  await checkResize(evaluate, setProgress, sample, callFunction);
+  finishStage("resize");
+  // Both textured windows must exchange positions intact, with a visible
+  // intermediate stream. The movement prototype must remain labelled as such.
+  await evaluate(
+    "byId('preset').value='balanced';byId('preset').dispatchEvent(new Event('change'));document.querySelector('[data-mode=swap]').click()",
+  );
+  assert.equal(await evaluate("byId('concept-note').hidden"), false);
+  const sameImage = (a, b, message) => {
+    let delta = 0;
+    for (let i = 0; i < a.length; i++) delta = Math.max(delta, Math.abs(a[i] - b[i]));
+    assert(delta <= 2, message + " (Canvas resampling tolerance 2/255, got " + delta + ")");
+  };
+  // Leave out the rows with rounded corners, where the backdrop shows through.
+  const columns = () =>
+    evaluate(
+      `(()=>{const c=byId('motion-stage').getContext('2d');return [65,555].map(x=>Array.from(c.getImageData(x,258,380,224).data));})()`,
+    );
+  await setProgress(0);
+  const before = await columns();
+  await setProgress(0.5);
+  const during = await columns();
+  assert.notDeepEqual(during, before, "swap has intermediate fragments");
+  const swapCapture = await rpc("Page.captureScreenshot", { format: "png" });
+  writeFileSync("artifacts/swap.png", Buffer.from(swapCapture.data, "base64"));
+  await setProgress(1);
+  const after = await columns();
+  sameImage(after[0], before[1], "second window arrives intact");
+  sameImage(after[1], before[0], "first window arrives intact");
+  await evaluate("document.querySelector('[data-mode=move]').click()");
+  await setProgress(0);
+  const moveBefore = await columns();
+  await setProgress(1);
+  const moveAfter = await columns();
+  sameImage(moveAfter[1], moveBefore[0], "move arrives intact");
+  assert(
+    await evaluate(`(()=>{
+    const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=760;
+    const preview=new MotionPreview(canvas,canvas);
+    const p={...catalog.defaults,particles:4096,size_variation:1,fragment_roundness:1,fragment_shrink:1,release:'checkerboard'};
+    for(const seed of [0,0.37,0.99]) {
+      const parts=preview.particles(0.5,'swap',p,seed);
+      if(!parts.length || parts.some(part=>part.sw<=0 || part.sh<=0 || part.scale<=0)) return false;
+      preview.draw(0.5,'swap',p,seed);
+    }
+    return true;
+  })()`),
+    "unequal rounded concept pieces remain drawable at texture boundaries",
+  );
+  await evaluate("document.querySelector('[data-mode=effect]').click()");
+  finishStage("move-swap-concepts");
 }

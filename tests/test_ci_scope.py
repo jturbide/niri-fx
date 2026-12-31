@@ -292,7 +292,14 @@ class ScopeTests(unittest.TestCase):
             'render_command=(python scripts/studio-e2e.py --suite "$RENDER_SUITE")', render
         )
         self.assertIn('render_command+=(--shape-aspect "$SHAPE_ASPECT")', render)
-        self.assertIn("npm run test:browser", workflow.split("  browser-tests:\n", 1)[1])
+        tests = workflow.split("  browser-tests:\n", 1)[1].split("  browser-render:\n", 1)[0]
+        self.assertIn("npm run test:browser", tests)
+        # Every shard of the total must run, or some files would be skipped unnoticed.
+        shards = re.findall(r'"(\d)/(\d)"', tests)
+        self.assertEqual(shards, [(str(i + 1), str(len(shards))) for i in range(len(shards))])
+        self.assertTrue(shards)
+        self.assertIn("fail-fast: false", tests)
+        self.assertIn("NIRIFX_TEST_SHARD: ${{ matrix.shard }}", tests)
 
     def test_invalid_revision_cannot_be_interpreted_as_a_git_option(self):
         with self.assertRaises(ValueError):

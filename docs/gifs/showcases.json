@@ -2256,6 +2256,50 @@
           "source": "examples/profiles/ice-and-smoke.json"
         }
       ]
+    },
+    {
+      "name": "profile-metamorphosis",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "METAMORPHOSIS",
+          "source": "examples/profiles/metamorphosis.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-portal-jump",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "PORTAL JUMP",
+          "source": "examples/profiles/portal-jump.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-stormbreak",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "STORMBREAK",
+          "source": "examples/profiles/stormbreak.json"
+        }
+      ]
+    },
+    {
+      "name": "profile-paper-flight",
+      "mode": "effect",
+      "direction": "round",
+      "panels": [
+        {
+          "label": "PAPER FLIGHT",
+          "source": "examples/profiles/paper-flight.json"
+        }
+      ]
     }
   ]
 }

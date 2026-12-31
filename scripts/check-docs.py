@@ -87,6 +87,13 @@ def same_drawn_output(clip, source, recorded, current):
     )
 
 
+def same_movement(recorded, current):
+    """Swap clips show only movement, so opening and closing settings may change."""
+    from niri_fx.effects import movement_shader
+
+    return movement_shader(recorded) == movement_shader(current)
+
+
 def without_fences(text):
     return re.sub(r"^```[^\n]*\n.*?^```\s*$", "", text, flags=re.M | re.S)
 
@@ -372,7 +379,7 @@ def main():
         dest = ROOT / clip["file"]
         if not dest.exists() or dest.stat().st_size != clip["bytes"]:
             errors.append(f"Native GIF manifest size differs: {clip['file']}")
-        if asdict(Effect(**clip["effect"])) != asdict(PRESETS[clip["preset"]]):
+        if not same_movement(Effect(**clip["effect"]), PRESETS[clip["preset"]]):
             errors.append(f"Native preset settings changed: {clip['preset']}")
         recording_sources(clip, errors)
     scenarios = json.loads((ROOT / "docs/gifs/scenario-manifest.json").read_text())["clips"]

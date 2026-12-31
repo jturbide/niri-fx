@@ -42,6 +42,10 @@ try {
     "hourglass",
     "up-in-smoke",
     "ice-and-smoke",
+    "metamorphosis",
+    "portal-jump",
+    "stormbreak",
+    "paper-flight",
   ];
   const args = process.argv.slice(2);
   assert(

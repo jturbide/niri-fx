@@ -135,6 +135,8 @@ class CuratedProfileTests(unittest.TestCase):
                 "paper-to-ash",
                 "torn-away",
                 "first-frost",
+                "portal-jump",
+                "stormbreak",
                 "soft-landing",
                 "slow-burn",
                 "ribbon-current",
@@ -213,8 +215,8 @@ class CuratedProfileTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(PRESETS), 96)
-        self.assertEqual(len(PROFILES), 41)
+        self.assertEqual(len(PRESETS), 104)
+        self.assertEqual(len(PROFILES), 45)
         for name, (opening, closing, _) in PROFILE_RECIPES.items():
             if name in PROFILE_TUNING:
                 continue

@@ -31,6 +31,10 @@ own values, so the default applies only when nothing else does.
 - [Ice](#ice)
 - [Fabric](#fabric)
 - [Smoke](#smoke)
+- [Butterflies](#butterflies)
+- [Portal](#portal)
+- [Lightning](#lightning)
+- [Origami](#origami)
 - [Continuous fragments](#continuous-fragments)
 - [Pointer wobble](#pointer-wobble)
 - [Workspace timing](#workspace-timing)
@@ -39,7 +43,7 @@ own values, so the default applies only when nothing else does.
 
 | Option | Label | Values | Default |
 | --- | --- | --- | --- |
-| `--family` | Effect family | `fragments`, `slices`, `elastic`, `dissolve`, `iris`, `pixels`, `wisps`, `distortion`, `hexagons`, `burn`, `glass`, `liquid`, `hologram`, `curl`, `sand`, `ice`, `fabric`, `smoke` | `fragments` |
+| `--family` | Effect family | `fragments`, `slices`, `elastic`, `dissolve`, `iris`, `pixels`, `wisps`, `distortion`, `hexagons`, `burn`, `glass`, `liquid`, `hologram`, `curl`, `sand`, `ice`, `fabric`, `smoke`, `butterflies`, `portal`, `lightning`, `origami` | `fragments` |
 | `--open-ms` | Opening time | 100 to 1500 ms | `520` |
 | `--close-ms` | Closing time | 100 to 1500 ms | `480` |
 | `--landing` | Soft landing | 0 to 1 | `0` |
@@ -254,8 +258,8 @@ own values, so the default applies only when nothing else does.
 | `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
 | `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
 | `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
-| `--material-x` | Impact or tear X | 0 to 1 | `0.5` |
-| `--material-y` | Impact Y | 0 to 1 | `0.5` |
+| `--material-x` | Center, impact or tear X | 0 to 1 | `0.5` |
+| `--material-y` | Center or impact Y | 0 to 1 | `0.5` |
 
 ## Liquid
 
@@ -317,7 +321,7 @@ own values, so the default applies only when nothing else does.
 | `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
 | `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
 | `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
-| `--material-x` | Impact or tear X | 0 to 1 | `0.5` |
+| `--material-x` | Center, impact or tear X | 0 to 1 | `0.5` |
 
 ## Smoke
 
@@ -328,6 +332,51 @@ own values, so the default applies only when nothing else does.
 | `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
 | `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
 | `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+
+## Butterflies
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+| `--material-angle` | Travel angle | -60 to 60° | `0` |
+
+## Portal
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+| `--material-x` | Center, impact or tear X | 0 to 1 | `0.5` |
+| `--material-y` | Center or impact Y | 0 to 1 | `0.5` |
+
+## Lightning
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+| `--material-x` | Center, impact or tear X | 0 to 1 | `0.5` |
+
+## Origami
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+| `--material-angle` | Travel angle | -60 to 60° | `0` |
 
 ## Continuous fragments
 

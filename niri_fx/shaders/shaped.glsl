@@ -84,6 +84,15 @@ int fragments_phase_index(vec2 geo) {
 const bool FX_HEX = FX_SHAPE == 5 && FX_MIX == 0.0;
 const float FX_LOOKUP = float(@SHAPED_RADIUS@);
 
+//@if DEPTH
+// Mix pieces across neighboring release groups, so a sweep has no straight seam.
+// The checkerboard keeps its crisp squares.
+vec2 fragments_place(vec2 geo, vec2 random) {
+    if (FRAGMENTS_RELEASE == 0 || FRAGMENTS_RELEASE == 8) return geo;
+    return clamp(geo + (vec2(random.y, fract(random.x * 7.0)) - 0.5) * 0.3, 0.0, 1.0);
+}
+//@end
+
 vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     if (breakup >= 1.0) return vec4(0.0);
     vec2 size = max(size_geo.xy, vec2(1.0));
@@ -194,7 +203,11 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
                 // Each triangle has its own stable identity, speed band and spin.
                 vec2 random = fragments_hash(cell + vec2(float(part) * 0.371, float(part) * 0.619));
                 if (int(floor(random.x * @BAND_COUNT@.0)) != band) continue;
+//@if DEPTH
+                if (fragments_phase_index(fragments_place(source_center / size, random)) != phase) continue;
+//@else
                 if (fragments_phase_index(source_center / size) != phase) continue;
+//@end
                 float wave = clamp(dot(source_center / size - 0.5, direction) + 0.5, 0.0, 1.0);
                 float delay = FRAGMENTS_STAGGER * (0.65 * random.x + 0.35 * wave);
                 float local_time = clamp((breakup - delay) / (1.0 - delay), 0.0, 1.0);

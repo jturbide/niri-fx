@@ -57,6 +57,15 @@ int fragments_phase_index(vec2 geo) {
     return int(clamp(floor(axis * 3.0), 0.0, 2.0));
 }
 
+//@if DEPTH
+// Mix pieces across neighboring release groups, so a sweep has no straight seam.
+// The checkerboard keeps its crisp squares.
+vec2 fragments_place(vec2 geo, vec2 random) {
+    if (FRAGMENTS_RELEASE == 0 || FRAGMENTS_RELEASE == 8) return geo;
+    return clamp(geo + (vec2(random.y, fract(random.x * 7.0)) - 0.5) * 0.3, 0.0, 1.0);
+}
+//@end
+
 vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     if (breakup >= 1.0) return vec4(0.0);
     vec2 size = max(size_geo.xy, vec2(1.0));
@@ -76,8 +85,16 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
     vec2 count = ceil(size / tile);
     vec2 grid_origin = (size - count * tile) * 0.5;
     if (breakup <= 0.0) {
+//@if DEPTH
+        // fx_ground alone fades the frame and shadow, or they would count twice.
+        if (any(lessThan(pixel, vec2(0.0))) || any(greaterThanEqual(pixel, size))) return vec4(0.0);
+        vec2 cell = floor((pixel - grid_origin) / tile);
+        vec2 place = fragments_place((grid_origin + (cell + 0.5) * tile) / size, fragments_hash(cell));
+        return fragments_phase_index(place) == phase ? fragments_sample(coords_geo.xy) : vec4(0.0);
+//@else
         vec2 source_center = grid_origin + (floor((pixel - grid_origin) / tile) + 0.5) * tile;
         return fragments_phase_index(source_center / size) == phase ? fragments_sample(coords_geo.xy) : vec4(0.0);
+//@end
     }
     vec4 result = vec4(0.0);
     // Three interleaved velocity bands break up the expanding-sheet look.
@@ -139,8 +156,13 @@ vec4 fragments_phase(vec3 coords_geo, vec3 size_geo, float breakup, int phase) {
             vec2 miss = grid - cell;
             if (dot(miss, miss) > reach * reach) continue;
             vec2 source_center = grid_origin + (cell + 0.5) * tile;
+//@if DEPTH
+            vec2 random = fragments_hash(cell);
+            if (fragments_phase_index(fragments_place(source_center / size, random)) != phase) continue;
+//@else
             if (fragments_phase_index(source_center / size) != phase) continue;
             vec2 random = fragments_hash(cell);
+//@end
             if (int(floor(random.x * @BAND_COUNT@.0)) != band) continue;
             float wave = dot(source_center / size - 0.5, direction) + 0.5;
             float delay = FRAGMENTS_STAGGER * (0.65 * random.x + 0.35 * wave);

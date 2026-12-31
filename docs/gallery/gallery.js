@@ -1,4 +1,5 @@
-// Playback is deliberately opt-in, including when reduced motion is requested.
+// Playback is deliberately opt-in: press Play, or point at a picture unless
+// reduced motion is requested.
 // Only one GIF loads/plays at a time; hidden results never keep animating.
 const cards = [...document.querySelectorAll("article")];
 const filters = Object.fromEntries(
@@ -29,6 +30,31 @@ for (const button of document.querySelectorAll("[data-play]"))
     button.textContent = "Pause";
     button.setAttribute("aria-pressed", "true");
   });
+const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+let pointed = null;
+for (const image of document.querySelectorAll("article > img")) {
+  const button = document.querySelector(`[data-play="${CSS.escape(image.id)}"]`);
+  let wait;
+  image.addEventListener("click", () => {
+    clearTimeout(wait);
+    // Clicking a picture that already plays keeps it going after the pointer leaves.
+    if (pointed === button) pointed = null;
+    else button.click();
+  });
+  image.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse" || quiet.matches || playing === button) return;
+    // Moving across the page should not download every animation on the way.
+    wait = setTimeout(() => {
+      button.click();
+      pointed = button;
+    }, 180);
+  });
+  image.addEventListener("pointerleave", () => {
+    clearTimeout(wait);
+    if (pointed === button && playing === button) pause();
+    pointed = null;
+  });
+}
 function filter() {
   pause();
   const query = filters.search.value.toLowerCase().trim();

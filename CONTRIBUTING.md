@@ -26,7 +26,7 @@ python3 -m niri_fx studio
 npm run lint
 npm run format:check
 npm test
-python3 -m unittest discover -s tests
+python3 scripts/run-tests.py
 python3 scripts/check-docs.py
 python3 scripts/validate.py --require-glsl --require-niri
 ```

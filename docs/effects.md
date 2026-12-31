@@ -1,6 +1,6 @@
 # Effects
 
-NiriFX has 18 families of effects. A preset is one ready-made setting of a family,
+NiriFX has 22 families of effects. A preset is one ready-made setting of a family,
 and a look pairs an opening with a closing. Browse them all in the
 [gallery](https://jturbide.github.io/niri-fx/gallery/) or the
 [preset list](presets.md).
@@ -25,6 +25,10 @@ and a look pairs an opening with a closing. Browse them all in the
 | Ice | Freezes under feathered frost, then thins to lace | No | No |
 | Fabric | Rips down its length; the two halves fall away | No | No |
 | Smoke | Softens into drifting smoke, or gathers from it | No | No |
+| Butterflies | Turns into a flock of butterflies that flies away | No | No |
+| Portal | Passes through a ring of sparks | No | No |
+| Lightning | Is struck by lightning and burns away along the cracks | No | No |
+| Origami | Folds into a paper plane and flies off | No | No |
 
 Every family supports opening and closing. Open, close and resize work in normal Niri.
 Move, swap and drag need the [NiriFX session](session.md).
@@ -83,9 +87,9 @@ in normal Niri. Other looks leave those timings alone.
 
 Most effects are light, but they all cost more on large windows and high-resolution
 displays. On a small integrated GPU (Radeon 610M) at 1080p, with a nearly full-screen
-window, 93 of the 96 presets fit within a 60 Hz frame (16.7 ms). Triangle Shatter, Mixed
-Confetti and Shuffled Slats peak at about 17 ms. At 1440p, Shattered Glass and more of the
-dense effects no longer fit in a large window.
+window, all 104 presets fit within a 60 Hz frame (16.7 ms). Core Detonation comes closest,
+at 16.5 ms. At 1440p, Shattered Glass and more of the dense effects no longer fit in a
+large window.
 
 If a Fragments or Slices effect stutters, set **Drawing detail** to **Lighter**: in
 **Customize**, open the **Detailed editor** and turn on **Advanced controls**. Pieces then

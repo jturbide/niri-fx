@@ -19,7 +19,7 @@ button.
 | **Molten Gold** | **Fragment Flow** | **Event Horizon** |
 | ![A window pours in as liquid gold, then melts](docs/gifs/profile-molten-gold.gif) | ![Fragments assemble into a window, then collapse inward](docs/gifs/profile-fragment-flow.gif) | ![A window unwinds from a swirl and is pulled back in](docs/gifs/profile-event-horizon.gif) |
 
-There are **96 presets** and **41 ready-made looks**. See them all in the
+There are **104 presets** and **45 ready-made looks**. See them all in the
 [gallery](https://jturbide.github.io/niri-fx/gallery/), or
 [try them in your browser](https://jturbide.github.io/niri-fx/studio/) without
 installing anything.

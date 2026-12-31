@@ -511,6 +511,26 @@ print(preview_document(PRESETS["balanced"], connection={"target":"standalone","t
       .slice(0,4).map(image => image.toDataURL())).size`),
     4,
   );
+  // Pointing at a card plays that look in place; leaving restores its picture.
+  const point = (selector) =>
+    evaluate(`document.querySelector(${JSON.stringify(selector)}).dispatchEvent(
+      new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }))`);
+  const picture = () =>
+    evaluate("document.querySelector('[data-style=breaking-glass] canvas').toDataURL()");
+  const resting = await picture();
+  await evaluate("byId('reduced-motion').checked=false");
+  await point("[data-style=breaking-glass]");
+  await wait(() => evaluate("window.niriFxThumbnails.playing()"));
+  await wait(async () => (await picture()) !== resting);
+  await point("h1");
+  assert.equal(await evaluate("window.niriFxThumbnails.playing()"), false);
+  assert.equal(await picture(), resting);
+  assert.equal(await evaluate("effectDocument().name"), "Soft Landing");
+  await evaluate("byId('reduced-motion').checked=true");
+  await point("[data-style=breaking-glass]");
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(await evaluate("window.niriFxThumbnails.playing()"), false);
+  await evaluate("window.transactionFrameRequests=0"); // Only this section plays.
   // Every built-in look must apply on stock Niri, which has no move or swap hooks.
   assert.deepEqual(
     await evaluate(`Object.entries(catalog.profiles).filter(([, look]) =>

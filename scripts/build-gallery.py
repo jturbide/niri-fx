@@ -7,6 +7,7 @@ import hashlib
 import html
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
@@ -35,6 +36,13 @@ OUT = ROOT / "docs/gallery"
 STUDIO = "https://jturbide.github.io/niri-fx/studio/"
 REFERENCE = ROOT / "docs/presets.md"
 SETTINGS = ROOT / "docs/settings.md"
+KINDS = {
+    "shader": "Studio preview",
+    "stock": "Normal Niri",
+    "experimental": "NiriFX session",
+    "workflow": "Screen recording",
+    "concept": "Simulation",
+}
 
 
 def settings(clip, stem):
@@ -129,7 +137,7 @@ def entries():
     for manifest in ("manifest", "native-manifest", "scenario-manifest"):
         for clip in json.loads((ROOT / f"docs/gifs/{manifest}.json").read_text())["clips"]:
             stem = Path(clip["file"]).stem
-            title = stem.removeprefix("preset-").replace("-", " ").title()
+            title = stem.removeprefix("preset-").removeprefix("profile-").replace("-", " ").title()
             families = {clip["effect"].get("family", "fragments")} if "effect" in clip else set()
             for panel in clip.get("panels", []):
                 families.add(panel["effect"].get("family", "fragments"))
@@ -406,14 +414,65 @@ def settings_reference():
     return "\n".join(lines) + "\n"
 
 
+def difference(first, second):
+    from PIL import ImageChops, ImageStat
+
+    return sum(ImageStat.Stat(ImageChops.difference(first, second)).mean)
+
+
+def telling_frame(animation):
+    """Find the frame that shows an effect: well under way, with the window still readable.
+
+    Among the frames where nothing moves, the most detailed one shows the whole
+    window and the plainest one shows the desktop after it closed.
+    """
+    from PIL import ImageStat
+
+    frames = []
+    for index in range(animation.n_frames):
+        animation.seek(index)
+        frames.append(animation.convert("RGB").resize((100, 70)))
+    steps = [difference(*pair) for pair in zip(frames, frames[1:], strict=False)]
+    if not steps:
+        return 0
+    still = [index for index, step in enumerate(steps) if step < 0.35] or [0]
+    detail = {index: sum(ImageStat.Stat(frames[index]).stddev) for index in still}
+    window, desktop = (frames[choose(detail, key=detail.get)] for choose in (max, min))
+    span = difference(window, desktop)
+    if span < 2:  # The window never leaves, as in a resize: show the fastest moment.
+        return max(range(len(steps)), key=steps.__getitem__)
+
+    def distance(index):
+        changed, remaining = (difference(frames[index], end) for end in (window, desktop))
+        clear = min(changed, remaining) > 0.12 * span
+        return (not clear, abs(changed / (changed + remaining + 0.01) - 0.42))
+
+    return min(range(len(frames)), key=distance)
+
+
+def save_poster(source, poster):
+    from PIL import Image
+
+    with Image.open(source) as animation:
+        animation.seek(telling_frame(animation))
+        frame = animation.convert("RGB")
+        frame.thumbnail((400, 280))
+        frame.save(poster, quality=78, method=6)
+
+
 def document(clips):
     collection_options = "".join(
         f'<option value="{key}">{html.escape(value["label"])}</option>'
         for key, value in COLLECTIONS.items()
     )
+    collection_buttons = "".join(
+        f'<button type="button" data-collection="{key}">{html.escape(value["label"])}</button>'
+        for key, value in COLLECTIONS.items()
+    )
     options = "".join(
         f'<option value="{name}">{spec["label"]}</option>' for name, spec in FAMILIES.items()
     )
+    kinds = "".join(f'<option value="{key}">{label}</option>' for key, label in KINDS.items())
     cards = []
     for clip in clips:
         name, title = clip["id"], html.escape(clip["title"])
@@ -424,7 +483,7 @@ def document(clips):
         animation_url = f"../gifs/{name}.gif?v={version}"
         families = " ".join(clip["families"])
         labels = " · ".join(FAMILIES[f]["label"] for f in clip["families"]) or "Workflow"
-        controls = []
+        controls, extras = [], []
         for variant in clip["settings"]:
             label = (
                 f"<strong>{html.escape(variant['name'])}</strong>"
@@ -437,10 +496,13 @@ def document(clips):
                 else "Try in Studio"
             )
             controls.append(
-                f'''<div class="style-links">{label}<a href="{variant["url"]}" data-studio>{try_label}</a><a href="presets/{variant["filename"]}" download="{variant["filename"]}">Download JSON</a><button type="button" data-command="{html.escape(variant["command"], quote=True)}">Copy local command</button></div>'''
+                f'''<div class="style-links">{label}<a href="{variant["url"]}" data-studio>{try_label}</a></div>'''
+            )
+            extras.append(
+                f'''<div class="style-links">{label}<a href="presets/{variant["filename"]}" download="{variant["filename"]}">Download JSON</a><button type="button" data-command="{html.escape(variant["command"], quote=True)}">Copy local command</button></div>'''
             )
         if pointer := clip.get("pointer"):
-            controls.append(
+            extras.append(
                 f'''<div class="style-links"><a href="https://github.com/jturbide/niri-fx/blob/main/docs/effects.md#drag">Try the pointer prototype</a><a href="presets/{pointer["filename"]}" download="{pointer["filename"]}">Download experimental KDL</a><button type="button" data-command="{html.escape(pointer["command"], quote=True)}">Copy demo command</button></div>'''
             )
         collections = "starter" if clip["starter"] else "profiles" if clip["pairing"] else ""
@@ -450,21 +512,21 @@ def document(clips):
         groups = " ".join(clip["groups"])
         cards.append(f'''<article data-collection="{collections}" data-groups="{groups}" data-families="{families}" data-kind="{clip["kind"]}" data-action="{clip["action"]}" data-search="{title.lower()} {families} {groups}">
 <img id="{name}" src="{poster_url}" data-poster="{poster_url}" data-animation="{animation_url}" alt="{title}" loading="lazy" width="400" height="280">
-<div class="card-body"><h2>{title}</h2>{recommendation}<p>{html.escape(labels)} · {clip["kind"]}</p>
-<button type="button" data-play="{name}" aria-controls="{name}" aria-pressed="false">Play</button> <a href="{animation_url}">Open GIF</a> <a href="#{name}" aria-label="Link to {title}">Link</a>{"".join(controls)}</div></article>''')
+<div class="card-body"><h2>{title}</h2>{recommendation}<p>{html.escape(labels)} · {KINDS[clip["kind"]]}</p>
+<div class="card-actions"><button type="button" data-play="{name}" aria-controls="{name}" aria-pressed="false">Play</button>{"".join(controls)}</div>
+<details class="more"><summary>More<span class="visually-hidden"> for {title}</span></summary><div class="style-links"><a href="{animation_url}">Open GIF</a><a href="#{name}" aria-label="Link to {title}">Link</a></div>{"".join(extras)}</details></div></article>''')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Explore NiriFX window animations: fragments, slices, wobble, hexagons, ink, pixels and more. Search the gallery and play one example at a time.">
 <title>NiriFX · Effect gallery</title><link rel="stylesheet" href="gallery.css"><script src="gallery.js" defer></script></head>
 <body><header><a class="brand" href="https://github.com/jturbide/niri-fx">NiriFX</a><nav><a href="{STUDIO}">Open Studio</a> · <a href="#use-on-niri">Use on Niri</a></nav></header>
-<main><p class="eyebrow">WINDOWS IN MOTION</p><h1>Find your next effect.</h1><p class="intro">Preview a finished look, then use it on Niri.</p>
-<p class="legend">Opening, closing and resize use stock Niri. Movement needs the NiriFX session.</p>
-<div class="collections" role="group" aria-label="Browse collections"><button type="button" data-collection="starter">Start here ({len(RECOMMENDED)})</button><button type="button" data-collection="profiles">Open/close pairings ({len(PROFILES)})</button><button type="button" data-collection="all">All {len(clips)} examples</button></div>
+<main><h1>Find your next effect.</h1><p class="intro">Point at a card to see it move. Opening, closing and resize work in normal Niri; movement needs the NiriFX session.</p>
 <form role="search" onsubmit="return false"><label>Search<input type="search" id="search" placeholder="Try explosion, resize, ink…"></label>
-<label>Collection<select id="collection"><option value="starter">Start here</option><option value="profiles">Open/close pairings</option><option value="all">All examples</option>{collection_options}</select></label>
-<details class="filters"><summary>Filter by family, scenario or renderer</summary><div class="filter-options"><label>Family<select id="family"><option value="">All families</option>{options}</select></label>
+<div class="collections" role="group" aria-label="Browse collections"><button type="button" data-collection="starter">Start here ({len(RECOMMENDED)})</button><button type="button" data-collection="profiles">Ready-made looks ({len(PROFILES)})</button>{collection_buttons}<button type="button" data-collection="all">All {len(clips)} examples</button></div>
+<details class="filters"><summary>More filters</summary><div class="filter-options"><label>Collection<select id="collection"><option value="starter">Start here</option><option value="profiles">Ready-made looks</option><option value="all">All examples</option>{collection_options}</select></label>
+<label>Family<select id="family"><option value="">All families</option>{options}</select></label>
 <label>Scenario<select id="action"><option value="">All scenarios</option><option value="effect">Open / close</option><option value="desktop">Workspace / camera / overview</option><option value="resize">Resize</option><option value="swap">Swap</option><option value="movement">Movement</option><option value="pointer">Pointer drag</option><option value="interruption">Interruption</option><option value="workflow">Workflow</option><option value="move">Move concept</option></select></label>
-<label>Renderer<select id="kind"><option value="">All renderers</option><option value="shader">Studio shader</option><option value="stock">Stock Niri</option><option value="experimental">Experimental Niri</option><option value="workflow">Workflow</option><option value="concept">Concept</option></select></label></div></details></form>
+<label>Recorded in<select id="kind"><option value="">Anywhere</option>{kinds}</select></label></div></details></form>
 <p id="count" role="status" aria-live="polite">{len(clips)} examples</p><button id="pause-all" type="button" hidden>Pause playback</button> <button id="share-view" type="button">Share this view</button>
 <div id="copy-result" hidden><label id="copy-label" for="copy-text">Copy</label><input id="copy-text" readonly><p id="copy-note" role="status"></p></div>
 <section id="gallery" aria-label="Animation examples">{"".join(cards)}</section><p id="empty" hidden>No examples match. <button type="button" data-collection="all">Show all examples</button></p>
@@ -529,20 +591,24 @@ def main():
                 f"Stale gallery native configuration: {filename}"
             )
     else:
-        from PIL import Image
-
         (OUT / "posters").mkdir(parents=True, exist_ok=True)
-        current = {}
-        for clip in clips:
-            source, poster = ROOT / clip["file"], OUT / "posters" / (clip["id"] + ".webp")
-            checksum = digest(source)
-            if previous.get(clip["id"], {}).get("source") != checksum or not poster.exists():
-                with Image.open(source) as animation:
-                    animation.seek(int(animation.n_frames * 0.18))
-                    frame = animation.convert("RGB")
-                    frame.thumbnail((400, 280))
-                    frame.save(poster, quality=78, method=6)
-            current[clip["id"]] = {"source": checksum, "poster": digest(poster)}
+        files = {
+            clip["id"]: (ROOT / clip["file"], OUT / "posters" / (clip["id"] + ".webp"))
+            for clip in clips
+        }
+        checksums = {name: digest(source) for name, (source, _) in files.items()}
+        stale = [
+            pair
+            for name, pair in files.items()
+            if previous.get(name, {}).get("source") != checksums[name] or not pair[1].exists()
+        ]
+        with ProcessPoolExecutor() as workers:
+            for _ in workers.map(save_poster, *zip(*stale, strict=True)) if stale else ():
+                pass  # Reading each result reports a failed poster.
+        current = {
+            name: {"source": checksums[name], "poster": digest(poster)}
+            for name, (_, poster) in files.items()
+        }
         index.write_text(expected)
         for path, text in references.items():
             path.write_text(text)
