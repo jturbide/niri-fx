@@ -40,7 +40,7 @@
     "scatter": 125,
     "open_ms": 1150,
     "close_ms": 1200,
-    "landing": 0,
+    "landing": 0.6,
     "depth": 0,
     "drawing": "full",
     "gravity": "space",

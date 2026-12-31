@@ -1,12 +1,13 @@
 // Still frames for look cards, drawn with the same shaders as the live preview.
+// Pointing at a card, or reaching it with the keyboard, plays its opening and closing.
 // A separate small context leaves the main preview's program and clock alone.
 // Cards keep their drawn placeholder when WebGL is missing or interrupted.
-function createLookThumbnails({ shaderFor, sample }) {
+function createLookThumbnails({ shaderFor, sample, still = () => false }) {
   const surface = [860, 470],
     windowSize = [600, 380],
     // Moments that show each family's movement while the window stays readable.
     moments = {
-      fragments: 0.24,
+      fragments: 0.28,
       slices: 0.4,
       elastic: 0.3,
       dissolve: 0.5,
@@ -24,6 +25,10 @@ function createLookThumbnails({ shaderFor, sample }) {
       ice: 0.42,
       fabric: 0.42,
       smoke: 0.45,
+      butterflies: 0.42,
+      portal: 0.45,
+      lightning: 0.4,
+      origami: 0.5,
     },
     finished = new Map(),
     queue = new Map();
@@ -55,7 +60,15 @@ function createLookThumbnails({ shaderFor, sample }) {
       gl.texParameteri(gl.TEXTURE_2D, name, value);
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
-  function render(effect, progress = moments[effect.family] ?? 0.4) {
+  // One canvas can only sit in one card, so cards never share a picture.
+  function copy(source) {
+    const image = document.createElement("canvas");
+    image.width = source.width;
+    image.height = source.height;
+    image.getContext("2d").drawImage(source, 0, 0);
+    return image;
+  }
+  function compile(effect, opening) {
     const program = gl.createProgram();
     for (const [type, source] of [
       [
@@ -64,8 +77,8 @@ function createLookThumbnails({ shaderFor, sample }) {
       ],
       [
         gl.FRAGMENT_SHADER,
-        `precision highp float;varying vec2 uv;uniform float niri_clamped_progress;uniform vec2 fx_surface;uniform vec2 fx_window;uniform sampler2D niri_tex;uniform mat3 niri_geo_to_tex;uniform float niri_random_seed;${shaderFor(effect, false)}
-void main(){vec2 pixel=vec2(uv.x,1.0-uv.y)*fx_surface;gl_FragColor=close_color(vec3((pixel-(fx_surface-fx_window)*0.5)/fx_window,1.0),vec3(fx_window,1.0));}`,
+        `precision highp float;varying vec2 uv;uniform float niri_clamped_progress;uniform vec2 fx_surface;uniform vec2 fx_window;uniform sampler2D niri_tex;uniform mat3 niri_geo_to_tex;uniform float niri_random_seed;${shaderFor(effect, opening)}
+void main(){vec2 pixel=vec2(uv.x,1.0-uv.y)*fx_surface;gl_FragColor=${opening ? "open" : "close"}_color(vec3((pixel-(fx_surface-fx_window)*0.5)/fx_window,1.0),vec3(fx_window,1.0));}`,
       ],
     ]) {
       const shader = gl.createShader(type);
@@ -79,6 +92,9 @@ void main(){vec2 pixel=vec2(uv.x,1.0-uv.y)*fx_surface;gl_FragColor=close_color(v
       gl.deleteProgram(program);
       return null;
     }
+    return program;
+  }
+  function draw(program, progress) {
     gl.useProgram(program);
     const position = gl.getAttribLocation(program, "position");
     gl.enableVertexAttribArray(position);
@@ -93,22 +109,24 @@ void main(){vec2 pixel=vec2(uv.x,1.0-uv.y)*fx_surface;gl_FragColor=close_color(v
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  function render(effect, progress = moments[effect.family] ?? 0.4) {
+    const program = compile(effect, false);
+    if (!program) return null;
+    draw(program, progress);
     gl.deleteProgram(program);
-    const image = document.createElement("canvas");
-    image.width = canvas.width;
-    image.height = canvas.height;
-    image.getContext("2d").drawImage(canvas, 0, 0);
-    return image;
+    return copy(canvas);
   }
   function next() {
     timer = null;
-    for (const [key, { effect, art }] of queue) {
+    for (const [key, { effect, arts }] of queue) {
       queue.delete(key);
-      if (!art.isConnected || gl.isContextLost()) continue;
+      const shown = arts.filter((art) => art.isConnected);
+      if (!shown.length || gl.isContextLost()) continue;
       const image = render(effect);
       if (image) {
         finished.set(key, image);
-        art.replaceChildren(image);
+        for (const art of shown) art.replaceChildren(copy(image));
       }
       break; // One shader per task keeps typing, scrolling and playback smooth.
     }
@@ -124,22 +142,98 @@ void main(){vec2 pixel=vec2(uv.x,1.0-uv.y)*fx_surface;gl_FragColor=close_color(v
         if (!isIntersecting) continue;
         visible.unobserve(target);
         const effect = effects.get(target);
-        if (effect) queue.set(JSON.stringify(effect), { effect, art: target });
+        if (!effect) continue;
+        // Several looks can share one effect; each of their cards gets a picture.
+        const key = JSON.stringify(effect),
+          waiting = queue.get(key);
+        if (waiting) waiting.arts.push(target);
+        else queue.set(key, { effect, arts: [target] });
       }
       schedule();
     },
     { rootMargin: "160px" },
   );
-  const effects = new WeakMap();
+  const effects = new WeakMap(),
+    actions = new WeakMap();
+  let playing = null;
+  function stop() {
+    if (!playing) return;
+    clearTimeout(playing.wait);
+    cancelAnimationFrame(playing.frame);
+    for (const { program } of playing.steps ?? []) gl.deleteProgram(program);
+    if (playing.screen) playing.screen.replaceWith(playing.rest);
+    playing = null;
+  }
+  function start(state) {
+    const rest = state.art.querySelector("canvas");
+    if (!rest || gl.isContextLost()) return stop();
+    const { open, close } = actions.get(state.art);
+    state.steps = [];
+    for (const [effect, opening] of [
+      [open, true],
+      [close, false],
+    ]) {
+      const program = effect && compile(effect, opening);
+      if (program)
+        state.steps.push({
+          program,
+          duration: opening ? effect.open_ms : effect.close_ms,
+          opening,
+        });
+    }
+    if (!state.steps.length) return stop();
+    const screen = copy(canvas);
+    const context = screen.getContext("2d");
+    Object.assign(state, { rest, screen });
+    rest.replaceWith(screen);
+    // The window stays open for a moment, and away for a shorter one.
+    const holds = state.steps.map(({ opening }) => (opening ? 550 : 300));
+    const total = state.steps.reduce((sum, step, i) => sum + step.duration + holds[i], 0);
+    const began = performance.now();
+    const paint = (now) => {
+      if (!screen.isConnected || gl.isContextLost()) return stop();
+      let elapsed = Math.max(0, now - began) % total,
+        index = 0;
+      while (elapsed >= state.steps[index].duration + holds[index])
+        elapsed -= state.steps[index].duration + holds[index++];
+      const { program, duration } = state.steps[index];
+      draw(program, Math.min(1, elapsed / duration));
+      context.clearRect(0, 0, screen.width, screen.height);
+      context.drawImage(canvas, 0, 0);
+      state.frame = requestAnimationFrame(paint);
+    };
+    paint(began);
+  }
+  function play(card) {
+    const art = card?.querySelector(".look-art");
+    if (art && playing?.art === art) return;
+    stop();
+    if (!gl || !art || !actions.has(art) || still()) return;
+    const state = { art };
+    playing = state;
+    // Sweeping the pointer across the list should not compile every card.
+    state.wait = setTimeout(() => start(state), 120);
+  }
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "touch") play(event.target.closest?.(".library-look"));
+  });
+  document.documentElement.addEventListener("pointerleave", stop);
+  document.addEventListener("focusin", (event) => {
+    if (event.target.matches?.(".library-look:focus-visible")) play(event.target);
+  });
+  document.addEventListener("focusout", stop);
+  document.addEventListener("visibilitychange", () => document.hidden && stop());
   return {
     clear() {
+      stop();
       visible.disconnect();
       queue.clear();
     },
-    show(art, effect) {
+    show(art, effect, { open = effect, close = effect } = {}) {
       if (!gl || !effect) return;
+      actions.set(art, { open, close });
       const image = finished.get(JSON.stringify(effect));
-      if (image) art.replaceChildren(image);
+      if (image) art.replaceChildren(copy(image));
       else {
         effects.set(art, effect);
         visible.observe(art);
@@ -147,5 +241,6 @@ void main(){vec2 pixel=vec2(uv.x,1.0-uv.y)*fx_surface;gl_FragColor=close_color(v
     },
     render,
     pending: () => queue.size,
+    playing: () => !!playing?.screen,
   };
 }

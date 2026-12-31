@@ -10,8 +10,9 @@ cannot change your desktop.
 ## Choose a look
 
 A **look** is an effect for opening windows plus an effect for closing them.
-**Looks** shows the recommended ones, and **See all 41 looks** shows the rest.
-Selecting a look only previews it. **Surprise me** picks one for you.
+**Looks** shows the recommended ones, and **See all 45 looks** shows the rest.
+Point at a card to play it there. Selecting a look only previews it. **Surprise me** picks
+one for you.
 
 **Apply look** activates it. The summary beside the button says what will change and
 whether it takes effect now or at the next login. **Undo last apply** goes back.

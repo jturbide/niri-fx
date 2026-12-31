@@ -38,9 +38,9 @@ test("gallery starts paused, filters examples and plays only one animation", asy
     );
     assert.deepEqual(
       await browser.evaluate(
-        "[...document.querySelectorAll('article:not([hidden]) img')].map(image=>image.id.replace('preset-',''))",
+        "[...document.querySelectorAll('article:not([hidden]) img')].map(image=>image.id.replace('preset-','')).sort()",
       ),
-      catalog.recommended,
+      catalog.recommended.sort(),
     );
     assert.equal(
       await browser.evaluate(

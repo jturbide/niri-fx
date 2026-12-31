@@ -646,9 +646,6 @@ if (catalog.connection && !catalog.hosted) {
   renderInstallation();
   setInterval(() => checkInstallation(), 45000);
 }
-if (!catalog.connection)
-  byId("status").textContent =
-    "Preview only: download a Niri preset or export editable JSON. Previewing does not activate effects.";
 byId("studio-kind").textContent = catalog.hosted ? "WEB STUDIO" : "LOCAL STUDIO";
 const sessionSetup = createSessionSetup({
   catalog,
@@ -724,34 +721,77 @@ try {
   sample.width = 600;
   sample.height = 380;
   const ctx = sample.getContext("2d");
-  ctx.fillStyle = "#202c3b";
-  ctx.fillRect(0, 0, 600, 380);
-  ctx.fillStyle = "#2d3d50";
-  ctx.fillRect(0, 0, 600, 44);
-  ["#f09494", "#ead089", "#98d4b1"].forEach((color, i) => {
+  // Different colors in every corner and one large title make it easy to see
+  // where each piece goes. Rounded corners match a window clipped by Niri.
+  const block = (color, x, y, width, height, radius = 0) => {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(22 + i * 23, 22, 5, 0, Math.PI * 2);
+    ctx.roundRect(x, y, width, height, radius);
     ctx.fill();
+  };
+  const blend = (x0, y0, x1, y1, ...colors) => {
+    const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+    colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color));
+    return gradient;
+  };
+  // The corners stay invisible but not empty: checks count every window pixel.
+  block("#1d203303", 0, 0, 600, 380);
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 600, 380, 12);
+  ctx.clip();
+  block("#1d2033", 0, 0, 600, 380);
+  block("#252a42", 0, 0, 132, 380);
+  block("#2d3350", 0, 0, 600, 38);
+  ["#ff7b7b", "#ffd166", "#5fd6a2"].forEach((color, i) => block(color, 16 + i * 20, 13, 12, 12, 6));
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#dfe4fb";
+  ctx.font = "600 13px system-ui, sans-serif";
+  ctx.fillText("Travel journal", 300, 24);
+  ctx.textAlign = "left";
+  block("#4a4391", 12, 54, 108, 28, 8);
+  ["#c9beff", "#ff9f7a", "#5fd6a2", "#ffd166", "#6cc4ff"].forEach((color, i) => {
+    block(color, 22, 62 + i * 36, 12, 12, 4);
+    block(i ? "#59618a" : "#f1eeff", 44, 65 + i * 36, [60, 52, 64, 40, 56][i], 6, 3);
   });
-  ctx.fillStyle = "#d7e6f5";
-  ctx.font = "14px sans-serif";
-  ctx.fillText("Fragments / workspace", 210, 27);
-  ctx.fillStyle = "#a5e8dd";
-  ctx.font = "bold 30px sans-serif";
-  ctx.fillText("Everything in its place.", 32, 104);
-  ctx.fillStyle = "#9eb0c7";
-  ctx.font = "16px sans-serif";
-  ctx.fillText("A window, taken apart. A window, put together.", 32, 138);
-  for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = ["#345b70", "#4c4f75", "#416755"][i];
-    ctx.fillRect(32 + i * 182, 175, 170, 112);
-    ctx.fillStyle = "#d8e8f5";
-    ctx.font = "20px sans-serif";
-    ctx.fillText(["Create", "Arrange", "Explore"][i], 48 + i * 182, 212);
+  block("#59618a", 22, 344, 70, 6, 3);
+  // A small landscape at dusk, with the title over the sky.
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(148, 54, 436, 168, 10);
+  ctx.clip();
+  block(blend(148, 54, 420, 222, "#5b48c9", "#d35fb0", "#ff9a5c"), 148, 54, 436, 168);
+  block("#ffe3a3", 478, 88, 54, 54, 27);
+  for (const [color, points] of [
+    ["#7b3f9e", [148, 182, 224, 138, 300, 178, 384, 126, 470, 176, 530, 146, 584, 170]],
+    ["#43307c", [148, 204, 210, 176, 290, 206, 366, 170, 452, 208, 520, 180, 584, 200]],
+  ]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(148, 222);
+    for (let i = 0; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+    ctx.lineTo(584, 222);
+    ctx.fill();
   }
-  ctx.fillStyle = "#627991";
-  for (let i = 0; i < 3; i++) ctx.fillRect(32, 315 + i * 14, 400 - i * 60, 5);
+  ctx.restore();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 27px system-ui, sans-serif";
+  ctx.fillText("Golden hour", 166, 96);
+  ctx.fillStyle = "#ffe9f4";
+  ctx.font = "14px system-ui, sans-serif";
+  ctx.fillText("Three days in the hills", 167, 119);
+  ["#1f8a8c", "#3d6fd6", "#c2588f"].forEach((color, i) => {
+    block(color, 148 + i * 148, 238, 140, 72, 10);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 15px system-ui, sans-serif";
+    ctx.fillText(["Trails", "Lakes", "Photos"][i], 162 + i * 148, 263);
+    block("#ffffff80", 162 + i * 148, 278, [88, 70, 96][i], 6, 3);
+    block("#ffffff50", 162 + i * 148, 291, [56, 84, 62][i], 6, 3);
+  });
+  [
+    ["#8f9ad0", 300],
+    ["#5fd6a2", 212],
+    ["#ff9f7a", 356],
+  ].forEach(([color, width], i) => block(color, 148, 328 + i * 15, width, 6, 3));
   const motionPreview = new MotionPreview(byId("motion-stage"), sample);
   const fragmentPreview = createFragmentPreviewControls({
     getDocument: effectDocument,
@@ -772,7 +812,11 @@ try {
     },
   });
   cancelFragmentPreview = fragmentPreview.stop;
-  const thumbnails = createLookThumbnails({ shaderFor, sample });
+  const thumbnails = createLookThumbnails({
+    shaderFor,
+    sample,
+    still: () => byId("reduced-motion").checked,
+  });
   window.niriFxThumbnails = thumbnails;
   window.niriFxFragmentPreview = fragmentPreview;
   const nextSample = document.createElement("canvas");
@@ -781,10 +825,12 @@ try {
   const nextCtx = nextSample.getContext("2d");
   nextCtx.drawImage(sample, 0, 0, 800, 440);
   nextCtx.fillStyle = "#264d50";
-  nextCtx.fillRect(25, 340, 750, 75);
-  nextCtx.fillStyle = "#a5e8dd";
-  nextCtx.font = "22px sans-serif";
-  nextCtx.fillText("More room for what comes next.", 44, 386);
+  nextCtx.beginPath();
+  nextCtx.roundRect(197, 372, 582, 52, 10);
+  nextCtx.fill();
+  nextCtx.fillStyle = "#c8f4e4";
+  nextCtx.font = "20px system-ui, sans-serif";
+  nextCtx.fillText("More room for what comes next.", 218, 405);
   function uploadTexture(image, unit) {
     gl.activeTexture(gl.TEXTURE0 + unit);
     const texture = gl.createTexture();

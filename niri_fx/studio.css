@@ -4,6 +4,7 @@
     --surface: #ffffff;
     --surface-raised: #f4f1f8;
     --well: #eeebf3;
+    --wallpaper: linear-gradient(150deg, #dbe6fb, #eadff5 55%, #fbe6dd);
     --border: #e3dfea;
     --ink: #2d2838;
     --muted: #726b7e;
@@ -27,6 +28,7 @@
         --surface: #211e29;
         --surface-raised: #2b2635;
         --well: #292432;
+        --wallpaper: linear-gradient(150deg, #223a66, #46407c 55%, #7a4a76);
         --border: #3a3347;
         --ink: #ede8f6;
         --muted: #b5aabd;
@@ -271,7 +273,7 @@ html[data-studio-section="desktop"] .session-attention {
 }
 .layout {
     display: grid;
-    grid-template-columns: minmax(340px, 0.88fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(340px, 1fr) minmax(0, 1.2fr);
     gap: 28px;
     align-items: start;
 }
@@ -289,7 +291,7 @@ html[data-studio-section="desktop"] .session-attention {
     text-transform: uppercase;
 }
 .look-gallery > h2 {
-    margin-bottom: 20px;
+    margin-bottom: 14px;
 }
 .library-filters {
     display: grid;
@@ -311,9 +313,9 @@ html[data-studio-section="desktop"] .session-attention {
 }
 #library-results {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    max-height: clamp(330px, calc(100vh - 510px), 680px);
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+    gap: 10px;
+    max-height: clamp(330px, calc(100vh - 480px), 760px);
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
@@ -333,8 +335,8 @@ html[data-studio-section="desktop"] .session-attention {
 }
 #library-results [data-favorite] {
     position: absolute;
-    right: 16px;
-    top: 15px;
+    right: 11px;
+    top: 11px;
     display: grid;
     place-items: center;
     width: 27px;
@@ -353,9 +355,9 @@ html[data-studio-section="desktop"] .session-attention {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
-    padding: 10px;
+    padding: 6px 6px 10px;
     border-radius: 12px;
     background: var(--surface);
     text-align: left;
@@ -387,7 +389,7 @@ html[data-studio-section="desktop"] .session-attention {
     margin-bottom: 2px;
     overflow: hidden;
     border-radius: 7px;
-    background: var(--well);
+    background: var(--wallpaper);
 }
 .look-art > canvas {
     width: 100%;
@@ -498,7 +500,7 @@ canvas {
     object-fit: contain;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: radial-gradient(ellipse at 60% 20%, var(--accent-soft), var(--well) 80%);
+    background: var(--wallpaper);
 }
 .quick-tuning {
     display: flex;
@@ -885,7 +887,6 @@ canvas {
 .parameter-group {
     clear: both;
 }
-.divider,
 .profile-controls {
     border-bottom: 1px solid var(--border);
     margin-bottom: 14px;

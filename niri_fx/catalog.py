@@ -18,6 +18,7 @@ from .profiles import Profile
 
 # Editorial starting points, not another preset registry or parameter source.
 # All IDs refer to the same immutable styles used by Studio and shell pickers.
+# Every family has at least one entry, so this list shows each kind of effect.
 RECOMMENDED = {
     "balanced": "Everyday textured fragments",
     "explosion": "A dense outward burst",
@@ -28,6 +29,21 @@ RECOMMENDED = {
     "pixel-wipe": "A progressive pixel reveal",
     "ghost-wisps": "Soft drifting wisps",
     "shockwave": "An expanding distortion wave",
+    "burn-away": "Fire eats the window like paper",
+    "shattered-glass": "Cracks spread, then shards fall",
+    "spark-portal": "A ring of sparks swallows the window",
+    "thunderstrike": "Lightning strikes and burns it away",
+    "butterfly-flight": "The window becomes a flock of butterflies",
+    "paper-plane": "A sheet folds up and flies off",
+    "hologram-scan": "A projector beams the window out",
+    "molten-pour": "The window melts and pours away",
+    "page-roll": "The window rolls up like a page",
+    "golden-sand": "Sand pours into a dune",
+    "deep-freeze": "Frost grows over the window",
+    "torn-fabric": "Cloth rips down the middle",
+    "smoke-form": "The window drifts off as smoke",
+    "hexagon-burst": "Honeycomb cells fly apart",
+    "iris-bloom": "A round shutter closes",
 }
 
 
@@ -167,6 +183,26 @@ PROFILE_RECIPES = {
         "smoke-form",
         "Frost clears from the window, which leaves as smoke",
     ),
+    "metamorphosis": (
+        "butterfly-flight",
+        "butterfly-flight",
+        "Butterflies settle into a window, then take flight",
+    ),
+    "portal-jump": (
+        "spark-portal",
+        "spark-portal",
+        "A ring of sparks lets the window in, then takes it away",
+    ),
+    "stormbreak": (
+        "thunderstrike",
+        "thunderstrike",
+        "Lightning strikes the window into place, then burns it away",
+    ),
+    "paper-flight": (
+        "paper-plane",
+        "paper-plane",
+        "A paper plane lands and unfolds, then folds up and flies off",
+    ),
 }
 PROFILE_MOTIONS = {f"{key}-motion": value for key, value in MOTION_PACKS.items()}
 PROFILE_RECIPES.update(
@@ -188,6 +224,8 @@ RECOMMENDED_PROFILES = {
         "paper-to-ash",
         "torn-away",
         "first-frost",
+        "portal-jump",
+        "stormbreak",
         "soft-landing",
         "slow-burn",
         "ribbon-current",
@@ -379,6 +417,10 @@ PROFILE_TUNING = {
     "hourglass": {"open": {"open_ms": 950}, "close": {"close_ms": 1050}},
     "up-in-smoke": {"open": {"open_ms": 900}, "close": {"close_ms": 950}},
     "ice-and-smoke": {"open": {"open_ms": 900}, "close": {"close_ms": 950}},
+    "metamorphosis": {"open": {"open_ms": 1050}, "close": {"close_ms": 1150}},
+    "portal-jump": {"open": {"open_ms": 800}, "close": {"close_ms": 800}},
+    "stormbreak": {"open": {"open_ms": 800}, "close": {"close_ms": 800}},
+    "paper-flight": {"open": {"open_ms": 1000}, "close": {"close_ms": 1050}},
 }
 
 
@@ -414,7 +456,7 @@ COLLECTIONS = {
     },
     "materials": {
         "label": "Light and materials",
-        "description": "Fire, glass, ice, liquid, sand, smoke, cloth, paper and holograms with real light",
+        "description": "Fire, glass, ice, lightning, portals, butterflies, paper and more with real light",
         "styles": (
             "breaking-glass",
             "holodeck",
@@ -428,6 +470,10 @@ COLLECTIONS = {
             "hourglass",
             "up-in-smoke",
             "ice-and-smoke",
+            "metamorphosis",
+            "portal-jump",
+            "stormbreak",
+            "paper-flight",
             "burn-away",
             "blue-flame",
             "shattered-glass",
@@ -444,6 +490,14 @@ COLLECTIONS = {
             "golden-sand",
             "smoke-form",
             "emerald-smoke",
+            "butterfly-flight",
+            "blue-morpho",
+            "spark-portal",
+            "arcane-portal",
+            "thunderstrike",
+            "crimson-storm",
+            "paper-plane",
+            "indigo-glider",
         ),
     },
     "desktop": {

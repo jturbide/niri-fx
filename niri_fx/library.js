@@ -658,7 +658,14 @@ function createFxLibrary({
       art.className = "look-art";
       art.dataset.family = button.dataset.family = a.open?.family || doc.effect?.family || "custom";
       art.setAttribute("aria-hidden", "true");
-      thumbnails?.show(art, [a.open, a.close, a.resize, a.movement, a.swap].find(isStyle));
+      thumbnails?.show(
+        art,
+        // Pictures show a closing window, so a look is pictured by its closing.
+        [a.close, a.open, a.resize, a.movement, a.swap].find(isStyle),
+        doc.actions && (isStyle(a.open) || isStyle(a.close))
+          ? { open: isStyle(a.open) && a.open, close: isStyle(a.close) && a.close }
+          : undefined,
+      );
       button.append(art, name, detail);
       button.onclick = () => {
         if (browseAction === "combo") select(core.normalizePreset(doc), "combo", true);
@@ -880,7 +887,7 @@ function createFxLibrary({
     element("review-file-details").hidden = true;
     element("apply-review").hidden = false;
     element("review-summary").textContent = !catalog.connection
-      ? "Preview and save looks here. Open the installed Studio to apply them to your desktop."
+      ? "This page previews looks without changing your desktop. Download one, or apply it from the installed Studio."
       : schedule
         ? "Getting this look ready…"
         : "Choose or customize a look to prepare your next change.";

@@ -12,6 +12,8 @@ PRESETS = {
         spin=55,
         dispersion=0.3,
         stagger=0.1,
+        landing=0.6,
+        depth=0.5,
     ),
     "balanced": Effect(landing=0.7, depth=0.75),
     "fragment-wake": Effect(
@@ -28,6 +30,8 @@ PRESETS = {
         movement_ms=850,
         open_ms=700,
         close_ms=650,
+        landing=0.6,
+        depth=0.8,
     ),
     "ribbon-transfer": Effect(
         family="slices",
@@ -77,6 +81,8 @@ PRESETS = {
         movement_ms=680,
         open_ms=680,
         close_ms=620,
+        landing=0.4,
+        depth=0.7,
     ),
     "spring-rebound": Effect(
         family="elastic",
@@ -90,6 +96,8 @@ PRESETS = {
         movement_ms=640,
         open_ms=620,
         close_ms=560,
+        landing=0.9,
+        depth=0.6,
     ),
     "pixel-relay": Effect(
         family="pixels",
@@ -110,12 +118,14 @@ PRESETS = {
         distortion_wavelength=110,
         distortion_cycles=1.15,
         distortion_falloff=0.6,
-        distortion_fade=0.85,
+        distortion_fade=0.5,
         movement_strength=0.62,
         movement_focus=0.25,
         movement_ms=680,
         open_ms=700,
         close_ms=640,
+        landing=0.6,
+        depth=0.6,
     ),
     "vortex-transit": Effect(
         family="distortion",
@@ -123,11 +133,13 @@ PRESETS = {
         distortion_twist=145,
         distortion_contract=0.38,
         distortion_falloff=1.4,
-        distortion_fade=0.85,
+        distortion_fade=0.6,
         movement_strength=0.58,
         movement_ms=720,
         open_ms=740,
         close_ms=680,
+        landing=0.6,
+        depth=0.6,
     ),
     "triangle-shatter": Effect(
         fragment_shape="triangle",
@@ -136,7 +148,7 @@ PRESETS = {
         gravity="space",
         gravity_strength=0.7,
         spin=190,
-        dispersion=0.75,
+        dispersion=0.65,
         stagger=0.08,
         fragment_orientation=12,
         open_ms=820,
@@ -157,6 +169,8 @@ PRESETS = {
         stagger=0.08,
         open_ms=800,
         close_ms=750,
+        landing=0.6,
+        depth=0.8,
     ),
     "rectangle-confetti": Effect(
         fragment_shape="rectangle",
@@ -172,6 +186,8 @@ PRESETS = {
         stagger=0.12,
         open_ms=850,
         close_ms=800,
+        landing=0.6,
+        depth=0.8,
     ),
     "hex-swarm": Effect(
         fragment_shape="hexagon",
@@ -198,6 +214,8 @@ PRESETS = {
         spin=260,
         dispersion=1,
         stagger=0.26,
+        landing=0.65,
+        depth=0.8,
     ),
     "explosion": Effect(
         scatter=240,
@@ -235,6 +253,8 @@ PRESETS = {
         spin=190,
         dispersion=0.85,
         stagger=0.24,
+        landing=0.6,
+        depth=0.8,
     ),
     "black-hole": Effect(
         scatter=12,
@@ -261,6 +281,8 @@ PRESETS = {
         spin=210,
         dispersion=0.95,
         stagger=0.28,
+        landing=0.6,
+        depth=0.8,
     ),
     "vortex": Effect(
         scatter=25,
@@ -274,6 +296,8 @@ PRESETS = {
         swirl=160,
         dispersion=0.65,
         stagger=0.25,
+        landing=0.6,
+        depth=0.8,
     ),
     "confetti": Effect(
         scatter=115,
@@ -285,6 +309,8 @@ PRESETS = {
         spin=480,
         dispersion=1,
         stagger=0.3,
+        landing=0.6,
+        depth=0.8,
     ),
     "updraft": Effect(
         scatter=60,
@@ -298,6 +324,8 @@ PRESETS = {
         swirl=-25,
         dispersion=0.8,
         stagger=0.24,
+        landing=0.6,
+        depth=0.8,
     ),
     "directional-wave": Effect(
         scatter=90,
@@ -309,6 +337,8 @@ PRESETS = {
         spin=180,
         release="left",
         wave_span=0.6,
+        landing=0.6,
+        depth=0.8,
     ),
     "corner-burst": Effect(
         scatter=180,
@@ -321,6 +351,8 @@ PRESETS = {
         origin_x=0.15,
         origin_y=0.8,
         dispersion=0.8,
+        landing=0.65,
+        depth=0.8,
     ),
     "orbital-collapse": Effect(
         scatter=15,
@@ -334,6 +366,8 @@ PRESETS = {
         swirl=300,
         dispersion=0.8,
         stagger=0.25,
+        landing=0.6,
+        depth=0.8,
     ),
     "slide-apart": Effect(
         family="slices",
@@ -343,6 +377,8 @@ PRESETS = {
         slice_stagger=0.22,
         open_ms=680,
         close_ms=640,
+        landing=0.4,
+        depth=0.7,
     ),
     "alternating-blinds": Effect(
         family="slices",
@@ -354,6 +390,8 @@ PRESETS = {
         slice_stagger=0.35,
         open_ms=820,
         close_ms=760,
+        landing=0.4,
+        depth=0.7,
     ),
     "diagonal-shear": Effect(
         family="slices",
@@ -365,6 +403,8 @@ PRESETS = {
         slice_stagger=0.3,
         open_ms=760,
         close_ms=720,
+        landing=0.4,
+        depth=0.7,
     ),
     "split-curtain": Effect(
         family="slices",
@@ -373,6 +413,8 @@ PRESETS = {
         slice_stagger=0.22,
         open_ms=680,
         close_ms=640,
+        landing=0.4,
+        depth=0.7,
     ),
     "ribbon-wave": Effect(
         family="slices",
@@ -391,7 +433,7 @@ PRESETS = {
     ),
     "shuffled-slats": Effect(
         family="slices",
-        slice_count=22,
+        slice_count=20,
         slice_direction="random",
         slice_order="random",
         slice_distance=260,
@@ -418,6 +460,8 @@ PRESETS = {
         wave_speed=1,
         open_ms=1050,
         close_ms=1000,
+        landing=0.4,
+        depth=0.7,
     ),
     "tidal-fragments": Effect(
         scatter=100,
@@ -431,6 +475,8 @@ PRESETS = {
         spin=100,
         open_ms=1050,
         close_ms=1000,
+        landing=0.6,
+        depth=0.8,
     ),
     "mosaic-burst": Effect(
         scatter=200,
@@ -442,21 +488,25 @@ PRESETS = {
         spin=220,
         open_ms=820,
         close_ms=780,
+        landing=0.65,
+        depth=0.8,
     ),
     "chaotic-confetti": Effect(
         scatter=100,
         particles=1100,
         gravity="down",
         gravity_strength=1.1,
-        size_variation=0.9,
+        size_variation=0.75,
         direction_variation=0.85,
-        wave_strength=0.5,
+        wave_strength=0.35,
         wave_frequency=1.5,
         wave_speed=2,
         spin=540,
-        dispersion=1,
+        dispersion=0.8,
         open_ms=1000,
         close_ms=1050,
+        landing=0.65,
+        depth=0.8,
     ),
     "crosswind": Effect(
         scatter=145,
@@ -470,6 +520,8 @@ PRESETS = {
         spin=240,
         open_ms=900,
         close_ms=850,
+        landing=0.6,
+        depth=0.8,
     ),
     "orbital-ribbons": Effect(
         scatter=90,
@@ -485,6 +537,8 @@ PRESETS = {
         spin=220,
         open_ms=1050,
         close_ms=1000,
+        landing=0.6,
+        depth=0.8,
     ),
     "spring-wobble": Effect(
         family="elastic",
@@ -504,6 +558,8 @@ PRESETS = {
         elastic_axis="horizontal",
         open_ms=850,
         close_ms=800,
+        landing=0.9,
+        depth=0.6,
     ),
     "jelly": Effect(
         family="elastic",
@@ -512,6 +568,8 @@ PRESETS = {
         elastic_damping=0.6,
         open_ms=1200,
         close_ms=1100,
+        landing=0.9,
+        depth=0.6,
     ),
     "pixel-dust": Effect(
         particles=1800,
@@ -523,6 +581,8 @@ PRESETS = {
         spin=150,
         open_ms=850,
         close_ms=800,
+        landing=0.6,
+        depth=0.8,
     ),
     "bubble-burst": Effect(
         particles=180,
@@ -533,6 +593,8 @@ PRESETS = {
         spin=80,
         open_ms=950,
         close_ms=900,
+        landing=0.65,
+        depth=0.8,
     ),
     "core-detonation": Effect(
         particles=1150,
@@ -540,12 +602,15 @@ PRESETS = {
         gravity_strength=1.4,
         release="center",
         wave_span=0.5,
-        size_variation=0.35,
+        size_variation=0.2,
         fragment_roundness=0.15,
         fragment_shrink=0.4,
         spin=260,
         open_ms=1000,
         close_ms=950,
+        dispersion=0.5,
+        landing=0.65,
+        depth=0.8,
     ),
     "checker-scatter": Effect(
         particles=500,
@@ -554,11 +619,13 @@ PRESETS = {
         gravity_strength=0,
         release="checkerboard",
         wave_span=0.55,
-        size_variation=0.3,
+        size_variation=0.2,
         fragment_shrink=0.35,
         spin=90,
         open_ms=1050,
         close_ms=1000,
+        landing=0.6,
+        depth=0.8,
     ),
     "hinged-fan": Effect(
         family="slices",
@@ -595,6 +662,8 @@ PRESETS = {
         size_variation=0.3,
         open_ms=1050,
         close_ms=1000,
+        landing=0.4,
+        depth=0.7,
     ),
     "zipper": Effect(
         family="slices",
@@ -615,6 +684,8 @@ PRESETS = {
         elastic_stretch=0.25,
         open_ms=1000,
         close_ms=900,
+        landing=0.9,
+        depth=0.6,
     ),
     "flag-wave": Effect(
         family="elastic",
@@ -626,6 +697,8 @@ PRESETS = {
         elastic_anchor="left",
         open_ms=1200,
         close_ms=1100,
+        landing=0.9,
+        depth=0.6,
     ),
     "corner-spring": Effect(
         family="elastic",
@@ -636,6 +709,8 @@ PRESETS = {
         elastic_damping=1,
         open_ms=1050,
         close_ms=1000,
+        landing=0.9,
+        depth=0.6,
     ),
     "accordion": Effect(
         family="elastic",
@@ -647,6 +722,8 @@ PRESETS = {
         elastic_damping=1.2,
         open_ms=1150,
         close_ms=1100,
+        landing=0.9,
+        depth=0.6,
     ),
 }
 
@@ -747,6 +824,8 @@ PRESETS.update(
             distortion_falloff=0.7,
             open_ms=1150,
             close_ms=1100,
+            landing=0.6,
+            depth=0.6,
         ),
         "wave-fold": Effect(
             family="distortion",
@@ -758,6 +837,8 @@ PRESETS.update(
             distortion_falloff=0.4,
             open_ms=1150,
             close_ms=1100,
+            landing=0.6,
+            depth=0.6,
         ),
         "vortex-fold": Effect(
             family="distortion",
@@ -780,6 +861,8 @@ PRESETS.update(
             movement_strength=0.3,
             open_ms=650,
             close_ms=600,
+            landing=0.6,
+            depth=0.6,
         ),
     }
 )
@@ -867,6 +950,8 @@ PRESETS.update(
             movement_strength=0.48,
             open_ms=900,
             close_ms=850,
+            landing=0.4,
+            depth=0.7,
         ),
         "pixel-transfer": Effect(
             family="pixels",
@@ -885,10 +970,12 @@ PRESETS.update(
             distortion_strength=16,
             distortion_wavelength=150,
             distortion_cycles=1,
-            distortion_fade=0.85,
+            distortion_fade=0.45,
             movement_strength=0.55,
             open_ms=850,
             close_ms=800,
+            landing=0.6,
+            depth=0.6,
         ),
     }
 )
@@ -905,13 +992,14 @@ PRESETS.update(
             gravity_strength=1.1,
             rotation="random",
             spin=260,
-            dispersion=0.65,
+            dispersion=0.58,
             stagger=0.12,
             fragment_shrink=0.15,
-            wave_strength=0.18,
             open_ms=950,
             close_ms=1000,
             movement_strength=0.45,
+            landing=0.65,
+            depth=0.8,
         ),
         "orbiting-shapes": Effect(
             fragment_shape="circle",
@@ -928,6 +1016,8 @@ PRESETS.update(
             open_ms=1000,
             close_ms=950,
             movement_strength=0.48,
+            landing=0.6,
+            depth=0.8,
         ),
     }
 )
@@ -952,7 +1042,12 @@ PRESETS.update(
             close_ms=1250,
         ),
         "molten-pour": Effect(
-            family="liquid", edge_hue=210, edge_saturation=0.3, open_ms=1100, close_ms=1150
+            family="liquid",
+            edge_hue=210,
+            edge_saturation=0.3,
+            open_ms=1100,
+            close_ms=1150,
+            landing=0.6,
         ),
         "hologram-scan": Effect(
             family="hologram", edge_hue=188, edge_saturation=0.85, open_ms=1150, close_ms=1100
@@ -983,6 +1078,7 @@ PRESETS.update(
             light_intensity=1.25,
             open_ms=1150,
             close_ms=1200,
+            landing=0.6,
         ),
         "emerald-scan": Effect(
             family="hologram",
@@ -1044,6 +1140,78 @@ PRESETS.update(
             edge_saturation=0.85,
             light_intensity=1.3,
             open_ms=1250,
+            close_ms=1300,
+        ),
+    }
+)
+
+
+PRESETS.update(
+    {
+        "butterfly-flight": Effect(
+            family="butterflies",
+            edge_hue=28,
+            edge_saturation=0.85,
+            material_angle=24,
+            open_ms=1350,
+            close_ms=1450,
+        ),
+        "spark-portal": Effect(
+            family="portal", edge_hue=28, edge_saturation=0.95, open_ms=1100, close_ms=1150
+        ),
+        "thunderstrike": Effect(
+            family="lightning",
+            edge_hue=215,
+            edge_saturation=0.7,
+            material_x=0.62,
+            open_ms=1100,
+            close_ms=1150,
+        ),
+        "paper-plane": Effect(
+            family="origami",
+            edge_hue=6,
+            edge_saturation=0.85,
+            landing=0.3,
+            open_ms=1250,
+            close_ms=1350,
+        ),
+        "blue-morpho": Effect(
+            family="butterflies",
+            edge_hue=212,
+            edge_saturation=0.85,
+            light_intensity=1.15,
+            material_scale=1.35,
+            material_angle=-28,
+            open_ms=1300,
+            close_ms=1400,
+        ),
+        "arcane-portal": Effect(
+            family="portal",
+            edge_hue=275,
+            edge_saturation=0.8,
+            light_intensity=1.2,
+            material_scale=1.25,
+            open_ms=1000,
+            close_ms=1050,
+        ),
+        "crimson-storm": Effect(
+            family="lightning",
+            edge_hue=348,
+            edge_saturation=0.85,
+            light_intensity=1.15,
+            material_scale=1.25,
+            material_x=0.3,
+            open_ms=1050,
+            close_ms=1100,
+        ),
+        "indigo-glider": Effect(
+            family="origami",
+            edge_hue=228,
+            edge_saturation=0.72,
+            landing=0.3,
+            material_angle=-50,
+            material_scale=1.3,
+            open_ms=1200,
             close_ms=1300,
         ),
     }

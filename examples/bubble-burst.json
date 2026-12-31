@@ -33,6 +33,8 @@
     "scatter": 160,
     "open_ms": 950,
     "close_ms": 900,
+    "landing": 0.65,
+    "depth": 0.8,
     "gravity": "space",
     "gravity_strength": 0.8,
     "particles": 180,

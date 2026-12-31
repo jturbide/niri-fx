@@ -49,7 +49,7 @@
     "rotation": "random",
     "spin": 190,
     "swirl": 0,
-    "dispersion": 0.75,
+    "dispersion": 0.65,
     "stagger": 0.08,
     "resize": false,
     "resize_ms": 450,
