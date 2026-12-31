@@ -7,6 +7,8 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.26.1 - 2026-12-31
+
 ### Changed
 
 - Links in Studio and the lite package open the current guides directly.
