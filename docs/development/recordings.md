@@ -7,8 +7,13 @@ desktop or application is recorded. The gallery page, its posters and downloads,
 ```sh
 python3 scripts/build-gallery.py          # needs Pillow
 python3 scripts/build-gallery.py --check
+python3 scripts/build-readme-previews.py  # needs FFmpeg
 python3 scripts/check-docs.py
 ```
+
+The last grid in the README uses small copies in `docs/gifs/small`. The preview script makes
+them for every small GIF the README names; run it after changing that grid or recording one
+of its clips again.
 
 ## Which script makes what
 
