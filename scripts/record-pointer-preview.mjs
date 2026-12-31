@@ -16,7 +16,7 @@ try {
   browser = await launchBrowser();
   const fps = 25;
 
-  for (const id of ["gentle", "rubber-sheet", "release-settle"]) {
+  for (const id of ["gentle", "rubber-sheet", "release-settle", "wobbly-windows"]) {
     const name = "pointer-preview-" + id,
       source = "examples/profiles/" + name + ".json",
       document = JSON.parse(readFileSync(source)),

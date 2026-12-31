@@ -25,6 +25,7 @@ NON_RENDERING_FILES = {
     "scripts/inspect-native-build.py",
     "scripts/nested-demo.py",
     "scripts/measure-native-movement.py",
+    "scripts/record-classic-looks.py",
     "scripts/record-desktop-motion.py",
     "scripts/record-movement-scenarios.py",
     "scripts/record-native-gif.py",

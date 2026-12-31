@@ -4,7 +4,6 @@ import importlib.util
 import re
 import unittest
 from copy import deepcopy
-from dataclasses import asdict
 from pathlib import Path
 
 from niri_fx.catalog import PROFILES, STYLES
@@ -57,7 +56,7 @@ class PublicCatalogTests(unittest.TestCase):
 
     def test_pointer_cards_offer_native_config_without_a_studio_import_claim(self):
         preset = gallery.POINTER_PRESETS["gentle"]
-        recorded = {"pointer_preset": "gentle", "pointer_wobble": asdict(preset.wobble)}
+        recorded = {"pointer_preset": "gentle", "pointer_wobble": preset.wobble.settings()}
         native = gallery.pointer_settings(recorded)
         card = deepcopy(self.clips[0])
         card.update(settings=[], pointer=native, kind="experimental", action="pointer")

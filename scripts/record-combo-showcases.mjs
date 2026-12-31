@@ -46,6 +46,12 @@ try {
     "portal-jump",
     "stormbreak",
     "paper-flight",
+    "compiz-classic",
+    "compiz-fire",
+    "compiz-lamp",
+    "compiz-beam",
+    "compiz-show",
+    "compiz-dream",
   ];
   const args = process.argv.slice(2);
   assert(

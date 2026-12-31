@@ -20,6 +20,8 @@ class PointerWobble:
     strength: float = 0.7
     damping: int = 65
     frequency: int = 8
+    # Bend like a cloth held at one point instead of leaning as one piece.
+    sheet: bool = False
 
     def __post_init__(self):
         # Reject bool explicitly: Python otherwise treats it as a valid number.
@@ -34,6 +36,16 @@ class PointerWobble:
             raise ValueError("damping must be an integer between 10 and 100 percent")
         if type(self.frequency) is not int or not 2 <= self.frequency <= 16:
             raise ValueError("frequency must be an integer between 2 and 16 Hz")
+        if type(self.sheet) is not bool:
+            raise ValueError("sheet must be true or false")
+
+    def settings(self):
+        """Saved form. The sheet choice appears only when chosen, so documents
+        and configuration written before it existed stay byte-identical."""
+        data = asdict(self)
+        if not self.sheet:
+            del data["sheet"]
+        return data
 
 
 @dataclass(frozen=True)
@@ -62,6 +74,11 @@ PRESETS = MappingProxyType(
             "A springy drag with a visible, damped settle after release.",
             PointerWobble(strength=0.7, damping=42, frequency=8),
         ),
+        "wobbly-windows": PointerPreset(
+            "Wobbly Windows",
+            "Ripples like cloth held where you grab it. The harder you move, the more it wobbles.",
+            PointerWobble(strength=1.3, damping=22, frequency=5, sheet=True),
+        ),
     }
 )
 
@@ -73,7 +90,8 @@ def render_node(wobble: PointerWobble, indent: str = "        ") -> str:
         f"{indent}    strength {glsl_number(wobble.strength)}\n"
         f"{indent}    damping {wobble.damping}\n"
         f"{indent}    frequency {wobble.frequency}\n"
-        f"{indent}}}\n"
+        + (f"{indent}    sheet\n" if wobble.sheet else "")
+        + f"{indent}}}\n"
     )
 
 
@@ -100,13 +118,15 @@ def render_example(name: str) -> str:
 def parse_pointer(data):
     """Read one explicit override; omission or null inherits existing behavior.
 
-    All three fields are required for an explicit override, including strength
+    All three numbers are required for an explicit override, including strength
     zero. This prevents partial, ambiguous settings in shared profile documents.
     """
     if data is None:
         return None
-    if not isinstance(data, dict) or set(data) != set(POINTER_LIMITS):
-        raise ValueError("Pointer settings require strength, damping and frequency only")
+    if not isinstance(data, dict) or set(data) - {"sheet"} != set(POINTER_LIMITS):
+        raise ValueError(
+            "Pointer settings require strength, damping and frequency, with sheet as the only option"
+        )
     # JSON has one numeric type in browsers. Canonicalize whole-number control
     # values before entering the stricter native model so 65 and 65.0 agree.
     settings = dict(data)
@@ -123,7 +143,7 @@ def pointer_documents():
         key: {
             "name": preset.name,
             "description": preset.description,
-            "settings": asdict(preset.wobble),
+            "settings": preset.wobble.settings(),
         }
         for key, preset in PRESETS.items()
     }

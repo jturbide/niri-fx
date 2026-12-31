@@ -90,11 +90,14 @@ def _pointer_contract(connection):
     unknown = {"status": "unknown", "detail": "Running pointer wobble contract is unverified."}
     try:
         data = _reply(connection, "NiriFxPointerCapabilities")["Ok"]["NiriFxPointerCapabilities"]
-        integers = {"schema": 1, "pointer_wobble": 2, "max_deformation": 64, "max_release_ms": 2000}
+        integers = {"schema": 1, "max_deformation": 64, "max_release_ms": 2000}
         booleans = {"renderer_verified", "configured", "enabled"}
         if (
             not isinstance(data, dict)
-            or set(data) != set(integers) | booleans
+            or set(data) != {"pointer_wobble"} | set(integers) | booleans
+            # 2 leans the window as one piece; 3 adds the sheet.
+            or type(data["pointer_wobble"]) is not int
+            or data["pointer_wobble"] not in (2, 3)
             or any(
                 type(data[key]) is not int or data[key] != value for key, value in integers.items()
             )

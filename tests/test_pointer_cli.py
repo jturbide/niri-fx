@@ -4,7 +4,6 @@ import io
 import json
 import unittest
 from contextlib import redirect_stdout
-from dataclasses import asdict
 from pathlib import Path
 
 from niri_fx.cli import main, parser
@@ -25,7 +24,7 @@ class PointerCliTests(unittest.TestCase):
         self.assertNotIn("pointer", plain)
         for name, preset in PRESETS.items():
             document = self.document("--pointer", name, "--open-preset", "zipper")
-            self.assertEqual(document["pointer"], asdict(preset.wobble))
+            self.assertEqual(document["pointer"], preset.wobble.settings())
             self.assertIsNone(document["actions"]["movement"])
         disabled = self.document("--action-set", "fragments-motion", "--pointer", "off")
         self.assertEqual(disabled["pointer"]["strength"], 0)

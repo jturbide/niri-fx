@@ -308,7 +308,8 @@ function labels() {
       actions.resize === "off" ||
       actions.movement !== null ||
       actions.swap != null);
-  const companion = ["resize", "movement"].includes(editingAction) && matchingActionSet();
+  const matching = matchingActionSet(),
+    companion = matching && catalog.action_companions[matching][editingAction] ? matching : null;
   byId("action-companion-note").hidden = !companion || selectedMode !== "preserve";
   if (companion)
     byId("action-companion-note").textContent =
@@ -961,6 +962,15 @@ try {
       gl.uniform2f(
         gl.getUniformLocation(program, "niri_pointer_deformation"),
         ...(previewFrame?.pointer?.deformation || [0, 0]),
+      );
+      const sheet = previewFrame?.pointer?.controls;
+      gl.uniform1f(gl.getUniformLocation(program, "niri_sheet"), sheet ? 1 : 0);
+      ["niri_sheet_x", "niri_sheet_y"].forEach((name, axis) =>
+        gl.uniformMatrix4fv(
+          gl.getUniformLocation(program, name),
+          false,
+          new Float32Array(sheet?.[axis] || 16),
+        ),
       );
       gl.uniform2f(gl.getUniformLocation(program, "niri_move_impulse"), ...direction);
       gl.uniform2f(
@@ -1917,6 +1927,7 @@ try {
     catalog,
     thumbnails,
     getDocument: effectDocument,
+    companions: () => catalog.action_companions[matchingActionSet()] || null,
     select: (doc, action) => {
       cancelAnimationFrame(frame);
       comparing = false;

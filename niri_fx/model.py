@@ -58,7 +58,10 @@ MATERIALS = (
     "portal",
     "lightning",
     "origami",
+    "retro",
 )
+# Classic desktop motions. Each one is a separate section of the Retro shader.
+RETRO_MOTIONS = ("glide", "spin", "lamp", "beam", "fire", "domino", "fold", "dream")
 # Capabilities describe renderer support, never activation. Resize requires an
 # explicit flag or profile slot even when a family has a resize renderer.
 FAMILIES = {
@@ -66,7 +69,7 @@ FAMILIES = {
         "label": name.title(),
         "open_close": True,
         "resize": name in {"fragments", "slices", "elastic", "distortion"},
-        "movement": name in {"fragments", "slices", "elastic", "pixels", "distortion"},
+        "movement": name in {"fragments", "slices", "elastic", "pixels", "distortion", "retro"},
         "concept": name == "fragments",
     }
     for name in (
@@ -1113,7 +1116,7 @@ class Effect:
     material_angle: float = parameter(
         0,
         label="Travel angle",
-        families=("burn", "curl", "butterflies", "origami"),
+        families=("burn", "curl", "butterflies", "origami", "retro"),
         group="material",
         limits=(-60, 60),
         token="MATERIAL_ANGLE",
@@ -1122,7 +1125,7 @@ class Effect:
     material_x: float = parameter(
         0.5,
         label="Center, impact or tear X",
-        families=("glass", "fabric", "portal", "lightning"),
+        families=("glass", "fabric", "portal", "lightning", "retro"),
         group="material",
         limits=(0, 1),
         token="MATERIAL_X",
@@ -1135,10 +1138,36 @@ class Effect:
         limits=(0, 1),
         token="MATERIAL_Y",
     )
+    retro_motion: str = parameter(
+        "glide",
+        basic=True,
+        label="Classic motion",
+        families=("retro",),
+        group="material",
+        choices=RETRO_MOTIONS,
+        token="RETRO_MOTION",
+    )
+    retro_depth: float = parameter(
+        0.5,
+        basic=True,
+        label="Depth, turns or sway",
+        families=("retro",),
+        group="material",
+        limits=(0, 1),
+        token="RETRO_DEPTH",
+    )
+    retro_mix: float = parameter(
+        0,
+        label="Random flame colors",
+        families=("retro",),
+        group="material",
+        limits=(0, 1),
+        token="RETRO_MIX",
+    )
     movement_strength: float = parameter(
         0.64,
         label="Native movement strength",
-        families=("fragments", "slices", "elastic", "pixels", "distortion"),
+        families=("fragments", "slices", "elastic", "pixels", "distortion", "retro"),
         group="movement",
         limits=(0, 1),
         token="MOVEMENT_STRENGTH",
@@ -1155,7 +1184,7 @@ class Effect:
     movement_ms: int = parameter(
         900,
         label="Movement time",
-        families=("fragments", "slices", "elastic", "pixels", "distortion"),
+        families=("fragments", "slices", "elastic", "pixels", "distortion", "retro"),
         group="movement",
         limits=(100, 2000),
         integer=True,

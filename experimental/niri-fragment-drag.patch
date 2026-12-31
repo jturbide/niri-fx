@@ -1,5 +1,5 @@
 diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
-index ecc5127245da07847866ad8cb0ae1d5205727f92..75a1d4e055b43f69e3d160b8e734ab7dcd2eb24b 100644
+index adb2e25d534cbd93d5a65b8ebaf0c294e5f1eb84..7edbe28b701ab5d740d0e461626d7c6a22ea52d3 100644
 --- a/niri-config/src/animations.rs
 +++ b/niri-config/src/animations.rs
 @@ -94,6 +94,7 @@ impl MergeWith<AnimationsPart> for Animations {
@@ -123,7 +123,7 @@ index ecc5127245da07847866ad8cb0ae1d5205727f92..75a1d4e055b43f69e3d160b8e734ab7d
  /// Pointer deformation is opt-in and independent of a timed movement shader.
  /// Damping is a percentage of critical damping, frequency is measured in Hz.
  #[derive(knuffel::Decode, Debug, Clone, Copy, PartialEq)]
-@@ -346,6 +440,51 @@ mod movement_shader_tests {
+@@ -350,6 +444,51 @@ mod movement_shader_tests {
          Ok(config)
      }
  
@@ -175,7 +175,7 @@ index ecc5127245da07847866ad8cb0ae1d5205727f92..75a1d4e055b43f69e3d160b8e734ab7d
      #[test]
      fn movement_pointer_merge_directives_preserve_only_the_selected_action() {
          let base = r#"animations { window-movement {
-@@ -667,6 +806,7 @@ where
+@@ -679,6 +818,7 @@ where
          let default = Self::default().anim;
          let mut custom_shader = None;
          let mut pointer_wobble = None;
@@ -183,7 +183,7 @@ index ecc5127245da07847866ad8cb0ae1d5205727f92..75a1d4e055b43f69e3d160b8e734ab7d
          let mut preserve_movement = false;
          let mut preserve_pointer = false;
          let anim = Animation::decode_node(node, ctx, default, |child, ctx| {
-@@ -689,6 +829,23 @@ where
+@@ -701,6 +841,23 @@ where
                  }
                  *flag = true;
                  Ok(true)
@@ -207,7 +207,7 @@ index ecc5127245da07847866ad8cb0ae1d5205727f92..75a1d4e055b43f69e3d160b8e734ab7d
              } else if &**child.node_name == "pointer-wobble" {
                  if pointer_wobble.is_some() {
                      ctx.emit_error(DecodeError::unexpected(
-@@ -715,7 +872,12 @@ where
+@@ -727,7 +884,12 @@ where
              && node.children().any(|child| {
                  matches!(
                      &**child.node_name,
@@ -221,7 +221,7 @@ index ecc5127245da07847866ad8cb0ae1d5205727f92..75a1d4e055b43f69e3d160b8e734ab7d
                  )
              })
          {
-@@ -734,6 +896,7 @@ where
+@@ -746,6 +908,7 @@ where
              anim,
              custom_shader,
              pointer_wobble,
@@ -2324,7 +2324,7 @@ index 74d1d0e00414a3638e7964d49ddf16c929fdc3b4..3fe872dca1e06185a0289b1a4384ac69
              println!("{}", serde_json::to_string(&response)?);
          }
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
-index d69c5239a74ca84334498787a0790aaa57813749..1f5a55707e20b940e15a826a000f386f688d42a6 100644
+index c6b89ec42002032d2f8099d84cb2c5a4a7497056..2b4aa45ea5320c1cabf53faa0ff6a8ce05075cf7 100644
 --- a/src/ipc/server.rs
 +++ b/src/ipc/server.rs
 @@ -338,6 +338,52 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
@@ -3044,7 +3044,7 @@ index 4c26e47918c3326686fbd92d5e416f464d6ba0c0..56f7260626a5f6ec1c88025a9965d23d
 +        .is_none());
 +}
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index 0155657857fbc542963cc7b8fde0e2441d092b1f..1bf99bcf4392a04ba687ac1585babeb251d21a91 100644
+index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378adaddc2940 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -16,6 +16,10 @@ use super::{
@@ -3325,7 +3325,7 @@ index 0155657857fbc542963cc7b8fde0e2441d092b1f..1bf99bcf4392a04ba687ac1585babeb2
              self.movement_effect.borrow_mut().take();
          }
  
-@@ -1860,7 +2034,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1861,7 +2035,7 @@ impl<W: LayoutElement> Tile<W> {
                  }
                  Err(err) => warn!("error rendering pointer wobble: {err:?}"),
              }
@@ -3334,7 +3334,7 @@ index 0155657857fbc542963cc7b8fde0e2441d092b1f..1bf99bcf4392a04ba687ac1585babeb2
              let mut ctx = ctx.as_gles();
              let mut elements = Vec::new();
              self.render_inner(
-@@ -1870,23 +2044,35 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1871,23 +2045,35 @@ impl<W: LayoutElement> Tile<W> {
                  focus_ring,
                  &mut |elem| elements.push(elem),
              );
@@ -4480,7 +4480,7 @@ index 0000000000000000000000000000000000000000..bf1de79edd38c0108e56a23d63cb669a
 +    gl_FragColor = color;
 +}
 diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.rs
-index 558d1a02fe6d71c0f3c2052333d0b95cd93af777..309f224c231a68ebe194926278a287452ffe831a 100644
+index 763ede61cd0c00cc13cd9d09d06162790bdd36e0..4a9213f12a5d2e3dcb56003e5fdca50961525c7e 100644
 --- a/src/render_helpers/shaders/mod.rs
 +++ b/src/render_helpers/shaders/mod.rs
 @@ -23,6 +23,8 @@ pub struct Shaders {
@@ -4513,7 +4513,7 @@ index 558d1a02fe6d71c0f3c2052333d0b95cd93af777..309f224c231a68ebe194926278a28745
      fn compile(renderer: &mut GlesRenderer) -> Self {
          let _span = tracy_client::span!("Shaders::compile");
  
-@@ -188,6 +200,8 @@ impl Shaders {
+@@ -191,6 +203,8 @@ impl Shaders {
              custom_close: RefCell::new(None),
              custom_open: RefCell::new(None),
              custom_move: RefCell::new(None),
@@ -4522,7 +4522,7 @@ index 558d1a02fe6d71c0f3c2052333d0b95cd93af777..309f224c231a68ebe194926278a28745
              pointer_wobble,
          }
      }
-@@ -263,6 +277,7 @@ impl Shaders {
+@@ -266,6 +280,7 @@ impl Shaders {
              ProgramType::Close => self.custom_close.borrow().clone(),
              ProgramType::Open => self.custom_open.borrow().clone(),
              ProgramType::Move => self.custom_move.borrow().clone(),
@@ -4530,7 +4530,7 @@ index 558d1a02fe6d71c0f3c2052333d0b95cd93af777..309f224c231a68ebe194926278a28745
              ProgramType::PointerWobble => self.pointer_wobble.clone(),
          }
      }
-@@ -442,6 +457,16 @@ fn compile_move_program(
+@@ -445,6 +460,16 @@ fn compile_move_program(
              UniformName::new("niri_random_seed", UniformType::_1f),
              UniformName::new("niri_move_delta", UniformType::_2f),
              UniformName::new("niri_move_impulse", UniformType::_2f),
@@ -4547,7 +4547,7 @@ index 558d1a02fe6d71c0f3c2052333d0b95cd93af777..309f224c231a68ebe194926278a28745
          ],
          &["niri_tex"],
      )
-@@ -464,22 +489,78 @@ pub fn verify_move_contract(renderer: &mut GlesRenderer) -> bool {
+@@ -467,22 +492,78 @@ pub fn verify_move_contract(renderer: &mut GlesRenderer) -> bool {
      }
  }
  

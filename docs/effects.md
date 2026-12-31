@@ -1,6 +1,6 @@
 # Effects
 
-NiriFX has 22 families of effects. A preset is one ready-made setting of a family,
+NiriFX has 23 families of effects. A preset is one ready-made setting of a family,
 and a look pairs an opening with a closing. Browse them all in the
 [gallery](https://jturbide.github.io/niri-fx/gallery/) or the
 [preset list](presets.md).
@@ -29,6 +29,7 @@ and a look pairs an opening with a closing. Browse them all in the
 | Portal | Passes through a ring of sparks | No | No |
 | Lightning | Is struck by lightning and burns away along the cracks | No | No |
 | Origami | Folds into a paper plane and flies off | No | No |
+| Retro | Glides, burns, beams up, pours into a lamp and more, as desktops did with Compiz | No | Yes |
 
 Every family supports opening and closing. Open, close and resize work in normal Niri.
 Move, swap and drag need the [NiriFX session](session.md).
@@ -68,12 +69,38 @@ Move. They need square, unrotated pieces; other shapes play their normal move ef
 ![Pieces trailing behind a dragged window](gifs/fragment-preview-tear.gif)
 
 **Pointer wobble** bends the whole window like a sheet of rubber. Choose **Gentle**,
-**Rubber Sheet** or **Release Settle**.
+**Rubber Sheet** or **Release Settle**. **Wobbly Windows** ripples like cloth held where
+you grab it, as in Compiz: a slow drag barely bends it, a hard shake stretches it far. It needs a session built from this version or later.
 
 ![A window bending as it is dragged](gifs/pointer-preview-rubber-sheet.gif)
 
 If you select both, continuous fragments win. Move **Off** turns off fragments; Pointer
 wobble **Off** turns off only the wobble.
+
+## Classic Compiz looks
+
+Six looks bring back the desktop effects of the Compiz years: **Compiz Classic** (Glide),
+**Compiz Fire** (Burn), **Compiz Lamp** (Magic Lamp), **Compiz Beam** (Beam Up),
+**Compiz Show** (Domino and Explode) and **Compiz Dream** (Curved Fold and Dream).
+
+![Windows glide in, swap places, wobble as they are dragged, then burn away](gifs/native-compiz-fire.gif)
+
+| Part | Normal Niri | NiriFX session |
+| --- | --- | --- |
+| Open, close and desktop timing | Yes | Yes |
+| Resize and maximize wobble | Yes | Yes |
+| Windows that wobble as they move | No | Yes |
+| Swapped windows that pass in front of each other | No | Yes |
+| Wobbly dragging | No | Yes |
+
+Choosing a look sets open, close and timing. **Add matching resize, move, swap and drag**
+in Studio adds the rest. On the command line, use
+`profile --action-set compiz-classic` with `--include-resize`, `--include-movement`,
+`--include-swap` and `--include-pointer`.
+
+Niri has no minimize, so Magic Lamp plays when a window opens or closes. The desktop cube
+is not possible either: Niri workspace changes cannot use a shader yet. The effects are
+original code that recreates how the old ones looked.
 
 ## Workspaces and overview
 
@@ -87,7 +114,7 @@ in normal Niri. Other looks leave those timings alone.
 
 Most effects are light, but they all cost more on large windows and high-resolution
 displays. On a small integrated GPU (Radeon 610M) at 1080p, with a nearly full-screen
-window, all 104 presets fit within a 60 Hz frame (16.7 ms). Core Detonation comes closest,
+window, all 117 presets fit within a 60 Hz frame (16.7 ms). Core Detonation comes closest,
 at 16.5 ms. At 1440p, Shattered Glass and more of the dense effects no longer fit in a
 large window.
 

@@ -4,6 +4,7 @@ import shutil
 import tempfile
 import unittest
 from argparse import Namespace
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -113,6 +114,20 @@ class SetupTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ValueError, "needs a running NiriFX session"):
                 setup.plan_setup(self.args, profile)
+        cloth = replace(profile, pointer=PointerWobble(sheet=True))
+        for version in (2, 3):
+            report = {
+                "activation_ready": True,
+                "binary": "/trusted/niri",
+                "session": {"contract": {"pointer_wobble": version}},
+            }
+            with patch("niri_fx.capabilities.pointer_capability", return_value=report):
+                if version == 2:
+                    with self.assertRaisesRegex(ValueError, "needs a newer NiriFX session"):
+                        setup.plan_setup(self.args, cloth)
+                else:
+                    after = setup.plan_setup(self.args, cloth)["changes"][0]["after"]
+                    self.assertIn(b"sheet", after)
         self.args.target = "auto"
         with self.assertRaisesRegex(ValueError, "explicit --target standalone"):
             setup.plan_setup(self.args, profile)

@@ -119,7 +119,7 @@ def pointer_settings(clip):
     if name is None:
         return None
     preset = POINTER_PRESETS[name]
-    if clip.get("pointer_wobble") != asdict(preset.wobble):
+    if clip.get("pointer_wobble") != preset.wobble.settings():
         raise ValueError(f"Recorded pointer settings changed: {name}")
     source = ROOT / f"examples/experimental/pointer-wobble-{name}.kdl"
     document = render_example(name)
@@ -387,6 +387,9 @@ def settings_reference():
     ]
     for name, (low, high) in pointer["limits"].items():
         lines.append(f"| `{name}` | {low} to {high} | `{pointer['defaults'][name]}` |")
+    lines.append(
+        "| `sheet` | `true` or left out: ripple like cloth instead of bending as one piece | left out |"
+    )
 
     lines += [
         "",

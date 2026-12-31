@@ -35,6 +35,7 @@ own values, so the default applies only when nothing else does.
 - [Portal](#portal)
 - [Lightning](#lightning)
 - [Origami](#origami)
+- [Retro](#retro)
 - [Continuous fragments](#continuous-fragments)
 - [Pointer wobble](#pointer-wobble)
 - [Workspace timing](#workspace-timing)
@@ -43,7 +44,7 @@ own values, so the default applies only when nothing else does.
 
 | Option | Label | Values | Default |
 | --- | --- | --- | --- |
-| `--family` | Effect family | `fragments`, `slices`, `elastic`, `dissolve`, `iris`, `pixels`, `wisps`, `distortion`, `hexagons`, `burn`, `glass`, `liquid`, `hologram`, `curl`, `sand`, `ice`, `fabric`, `smoke`, `butterflies`, `portal`, `lightning`, `origami` | `fragments` |
+| `--family` | Effect family | `fragments`, `slices`, `elastic`, `dissolve`, `iris`, `pixels`, `wisps`, `distortion`, `hexagons`, `burn`, `glass`, `liquid`, `hologram`, `curl`, `sand`, `ice`, `fabric`, `smoke`, `butterflies`, `portal`, `lightning`, `origami`, `retro` | `fragments` |
 | `--open-ms` | Opening time | 100 to 1500 ms | `520` |
 | `--close-ms` | Closing time | 100 to 1500 ms | `480` |
 | `--landing` | Soft landing | 0 to 1 | `0` |
@@ -378,6 +379,23 @@ own values, so the default applies only when nothing else does.
 | `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
 | `--material-angle` | Travel angle | -60 to 60° | `0` |
 
+## Retro
+
+| Option | Label | Values | Default |
+| --- | --- | --- | --- |
+| `--edge-hue` | Edge color hue | 0 to 360° | `30` |
+| `--edge-saturation` | Edge saturation | 0 to 1 | `0` |
+| `--edge-brightness` | Edge brightness | 0 to 1 | `1` |
+| `--light-intensity` | Light intensity | 0 to 1.5 | `1` |
+| `--material-scale` | Detail size | 0.5 to 1.5 | `1` |
+| `--material-angle` | Travel angle | -60 to 60° | `0` |
+| `--material-x` | Center, impact or tear X | 0 to 1 | `0.5` |
+| `--retro-motion` | Classic motion | `glide`, `spin`, `lamp`, `beam`, `fire`, `domino`, `fold`, `dream` | `glide` |
+| `--retro-depth` | Depth, turns or sway | 0 to 1 | `0.5` |
+| `--retro-mix` | Random flame colors | 0 to 1 | `0` |
+| `--movement-strength` | Native movement strength | 0 to 1 | `0.64` |
+| `--movement-ms` | Movement time | 100 to 2000 ms | `900` |
+
 ## Continuous fragments
 
 For [dragging](effects.md#drag) in the NiriFX session. A saved look keeps all of them in
@@ -414,6 +432,7 @@ On the command line, choose a preset with `profile --pointer`. A strength of 0 t
 | `strength` | 0 to 2 | `0.7` |
 | `damping` | 10 to 100 | `65` |
 | `frequency` | 2 to 16 | `8` |
+| `sheet` | `true` or left out: ripple like cloth instead of bending as one piece | left out |
 
 ## Workspace timing
 

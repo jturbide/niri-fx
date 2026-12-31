@@ -163,6 +163,47 @@ def cases():
             + [event("release", 80), event("sample", 2080)],
         },
     ]
+    cloth = {"strength": 1.3, "damping": 22, "frequency": 5, "sheet": True}
+    traces += [
+        {
+            "name": "sheet-shake-release-rest",
+            "config": cloth,
+            "events": [
+                *[
+                    item
+                    for i in range(40)
+                    for item in [
+                        event("push", i * 8, [14 if i < 20 else -18, 5 if i % 9 < 5 else -6]),
+                        *([event("sample", i * 8 + 5)] if i % 5 == 0 else []),
+                    ]
+                ],
+                event("release", 320),
+                *[event("sample", t) for t in [320, 336, 400, 517, 760, 1500, 1870, 2320, 2500]],
+            ],
+        },
+        {
+            "name": "sheet-regrab-and-saturation",
+            "config": cloth | {"strength": 2, "damping": 10, "frequency": 16},
+            "events": [
+                event("push", 0, [1e308, -200]),
+                event("sample", 7),
+                event("sample", 33),
+                event("release", 40),
+                event("sample", 1700),
+                event("push", 1750, [90, -300]),
+                event("grab", 1760, [0.9, 0.8]),
+                event("sample", 1761),
+                event("sample", 1800),
+                event("push", 1810, [-40, 60]),
+                event("sample", 1893),
+            ],
+        },
+        {
+            "name": "sheet-disabled",
+            "config": cloth | {"strength": 0},
+            "events": [event("push", 0, [300, 90]), event("sample", 50), event("sample", 120)],
+        },
+    ]
     for trace in traces:
         trace.setdefault("config", default.copy())
         trace["anchor"] = [0.2, 0.3]
@@ -177,14 +218,20 @@ extern crate self as smithay;
 pub mod animations {
     #[derive(Debug, Clone, Copy)] pub struct Strength(pub f64);
     #[derive(Debug, Clone, Copy)] pub struct PointerWobble {
-        pub strength: Strength, pub damping: u32, pub frequency: u32,
+        pub strength: Strength, pub damping: u32, pub frequency: u32, pub sheet: bool,
     }
 }
 pub mod utils {
-    use std::{marker::PhantomData, ops::{Add, Sub, SubAssign}};
+    use std::{marker::PhantomData, ops::{Add, AddAssign, Sub, SubAssign}};
     #[derive(Debug, Clone, Copy)] pub struct Logical;
     #[derive(Debug, Clone, Copy)] pub struct Point<T, K> {
         pub x: T, pub y: T, kind: PhantomData<K>,
+    }
+    #[derive(Debug, Clone, Copy)] pub struct Size<T, K> {
+        pub w: T, pub h: T, kind: PhantomData<K>,
+    }
+    impl From<(f64, f64)> for Size<f64, Logical> {
+        fn from((w, h): (f64, f64)) -> Self { Self { w, h, kind: PhantomData } }
     }
     impl From<(f64, f64)> for Point<f64, Logical> {
         fn from((x, y): (f64, f64)) -> Self { Self { x, y, kind: PhantomData } }
@@ -199,6 +246,9 @@ pub mod utils {
     impl Sub for Point<f64, Logical> {
         type Output = Self;
         fn sub(self, rhs: Self) -> Self { (self.x - rhs.x, self.y - rhs.y).into() }
+    }
+    impl AddAssign for Point<f64, Logical> {
+        fn add_assign(&mut self, rhs: Self) { self.x += rhs.x; self.y += rhs.y; }
     }
     impl SubAssign for Point<f64, Logical> {
         fn sub_assign(&mut self, rhs: Self) { self.x -= rhs.x; self.y -= rhs.y; }
@@ -219,7 +269,8 @@ def reference_program(traces):
         lines += [
             "{",
             f"let config = Config {{ strength: Strength({float(config['strength'])}), "
-            f"damping: {config['damping']}, frequency: {config['frequency']} }};",
+            f"damping: {config['damping']}, frequency: {config['frequency']}, "
+            f"sheet: {str(config.get('sheet', False)).lower()} }};",
             f"let mut state = native::PointerWobble::new(config, ({x}, {y}).into(), at(0));",
         ]
         for item in trace["events"]:
@@ -237,6 +288,8 @@ def reference_program(traces):
                     'println!("{{\\"deformation\\":[{:?},{:?}],\\"anchor\\":[{:?},{:?}],'
                     '\\"released\\":{},\\"moving\\":{}}}", '
                     "d.x, d.y, a.x, a.y, state.released(), state.is_moving());",
+                    f"let c = state.controls(at({at}), (600., 380.).into());",
+                    'println!("{}", c.map_or("null".into(), |c| format!("{c:?}")));',
                 ]
         lines.append("}")
     lines.append("}")
@@ -270,6 +323,8 @@ def generate():
         for item in trace["events"]:
             if item["op"] == "sample":
                 item["expected"] = next(samples)
+                if (controls := next(samples)) is not None:
+                    item["expected"]["controls"] = controls
     assert next(samples, None) is None
     return {
         "schema": 1,

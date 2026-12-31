@@ -34,7 +34,13 @@ class MovementDemoTests(unittest.TestCase):
         for name, recipe in ACTION_SETS.items():
             source = ROOT / f"examples/profiles/{name}-native.json"
             document, effect, relative, duration = recorder.selection(custom=source)
-            self.assertEqual(document, recipe.profile(include_resize=True, include_movement=True))
+            expected = recipe.profile(
+                include_resize=True,
+                include_movement=True,
+                include_swap=recipe.swap is not None,
+                include_pointer=recipe.pointer is not None,
+            )
+            self.assertEqual(document, expected)
             self.assertEqual(effect, recipe.movement)
             self.assertEqual(relative, str(source.relative_to(ROOT)))
             self.assertEqual(duration, recipe.movement.movement_ms)

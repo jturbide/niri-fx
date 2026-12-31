@@ -1,5 +1,5 @@
 diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
-index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d5205727f92 100644
+index 997d72cf8d67d8beca3ad6346903b8f9a890367a..adb2e25d534cbd93d5a65b8ebaf0c294e5f1eb84 100644
 --- a/niri-config/src/animations.rs
 +++ b/niri-config/src/animations.rs
 @@ -95,6 +95,9 @@ impl MergeWith<AnimationsPart> for Animations {
@@ -20,7 +20,7 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
      pub preserve_movement: bool,
      pub preserve_pointer: bool,
  }
-@@ -299,12 +303,35 @@ impl Default for WindowMovementAnim {
+@@ -299,12 +303,39 @@ impl Default for WindowMovementAnim {
                  }),
              },
              custom_shader: None,
@@ -41,6 +41,9 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
 +    pub damping: u32,
 +    #[knuffel(child, unwrap(argument), default = 8)]
 +    pub frequency: u32,
++    /// Bend as a sheet of sixteen linked masses instead of one spring.
++    #[knuffel(child)]
++    pub sheet: bool,
 +}
 +
 +impl Default for PointerWobble {
@@ -49,6 +52,7 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
 +            strength: FloatOrInt(0.7),
 +            damping: 65,
 +            frequency: 8,
++            sheet: false,
 +        }
 +    }
 +}
@@ -56,7 +60,7 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
  #[cfg(test)]
  mod movement_shader_tests {
      use super::*;
-@@ -319,6 +346,107 @@ mod movement_shader_tests {
+@@ -319,6 +350,115 @@ mod movement_shader_tests {
          Ok(config)
      }
  
@@ -141,7 +145,15 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
 +            config.animations.window_movement.pointer_wobble,
 +            Some(PointerWobble::default())
 +        );
++        let sheet = parse_layers(
++            "animations { window-movement { pointer-wobble { damping 18; sheet; }; }; }",
++        )
++        .unwrap();
++        let sheet = sheet.animations.window_movement.pointer_wobble.unwrap();
++        assert!(sheet.sheet && sheet.damping == 18);
 +        for invalid in [
++            "sheet 1",
++            "sheet; sheet",
 +            "strength 2.1",
 +            "strength -1",
 +            "damping 9",
@@ -164,7 +176,7 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
      #[test]
      fn merge_directives_preserve_movement_and_are_consumed() {
          let base = r#"animations { window-movement {
-@@ -538,6 +666,7 @@ where
+@@ -538,6 +678,7 @@ where
      ) -> Result<Self, DecodeError<S>> {
          let default = Self::default().anim;
          let mut custom_shader = None;
@@ -172,7 +184,7 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
          let mut preserve_movement = false;
          let mut preserve_pointer = false;
          let anim = Animation::decode_node(node, ctx, default, |child, ctx| {
-@@ -560,6 +689,23 @@ where
+@@ -560,6 +701,23 @@ where
                  }
                  *flag = true;
                  Ok(true)
@@ -196,7 +208,7 @@ index 997d72cf8d67d8beca3ad6346903b8f9a890367a..ecc5127245da07847866ad8cb0ae1d52
              } else {
                  Ok(false)
              }
-@@ -578,9 +724,16 @@ where
+@@ -578,9 +736,16 @@ where
                  "preserve-movement conflicts with movement settings",
              ));
          }
@@ -288,10 +300,10 @@ index a31ed5182a43f0b1c4127d8cf30dfdfaec0f6367..731cd4554614076326172ce0157aa17c
  
 diff --git a/src/animation/pointer_wobble.rs b/src/animation/pointer_wobble.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350c0a5ae89
+index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc41742e8d97a
 --- /dev/null
 +++ b/src/animation/pointer_wobble.rs
-@@ -0,0 +1,291 @@
+@@ -0,0 +1,612 @@
 +//! Bounded pointer-driven deformation, independent of layout and hit testing.
 +//!
 +//! Pointer deltas add spring velocity instead of teleporting the deformation.
@@ -301,16 +313,190 @@ index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350
 +use std::time::Duration;
 +
 +use niri_config::animations::PointerWobble as Config;
-+use smithay::utils::{Logical, Point};
++use smithay::utils::{Logical, Point, Size};
 +
 +pub const MAX_DEFORMATION: f64 = 64.;
 +const MAX_RELEASE: Duration = Duration::from_secs(2);
++const SIDE: usize = 4;
++const NODES: usize = SIDE * SIDE;
++/// Fixed simulation step. The stiffest sheet (16 Hz links) stays well inside
++/// the stability bound of the integrator, 2 / (sqrt(8) * TAU * 16) seconds.
++const STEP: f64 = 1. / 240.;
++
++/// Horizontal and vertical offsets of the sheet's Bezier control points in
++/// logical pixels, row by row from the top left.
++pub type ControlOffsets = [[f32; NODES]; 2];
++
++/// Sixteen equal masses in a grid, linked to their neighbors by springs. The
++/// mass nearest the pointer follows it; the others stay behind, catch up through
++/// the links and overshoot one after another. Offsets are relative to the tile,
++/// velocities to the desktop, so friction resists travel like air on cloth.
++#[derive(Debug, Clone)]
++struct Sheet {
++    offset: [Point<f64, Logical>; NODES],
++    velocity: [Point<f64, Logical>; NODES],
++    grabbed: usize,
++    /// Time not simulated yet, always shorter than one step.
++    remainder: f64,
++}
++
++impl Sheet {
++    fn new(anchor: Point<f64, Logical>) -> Self {
++        Self {
++            offset: [Point::from((0., 0.)); NODES],
++            velocity: [Point::from((0., 0.)); NODES],
++            grabbed: Self::nearest(anchor),
++            remainder: 0.,
++        }
++    }
++
++    fn nearest(anchor: Point<f64, Logical>) -> usize {
++        let index = |v: f64| (v.clamp(0., 1.) * (SIDE - 1) as f64).round() as usize;
++        index(anchor.y) * SIDE + index(anchor.x)
++    }
++
++    fn step(&mut self, omega: f64, damping: f64) {
++        let (stiffness, friction) = (omega * omega, 2. * damping * omega);
++        let before = self.offset;
++        for i in 0..NODES {
++            if i == self.grabbed {
++                // A new grab may take a displaced mass: draw it in, do not snap.
++                self.offset[i] = before[i].upscale((-30. * STEP).exp());
++                self.velocity[i] = Point::from((0., 0.));
++                continue;
++            }
++            let (row, column) = (i / SIDE, i % SIDE);
++            let mut pull = Point::from((0., 0.));
++            let mut link = |j: usize| pull += before[j] - before[i];
++            if row > 0 {
++                link(i - SIDE);
++            }
++            if row + 1 < SIDE {
++                link(i + SIDE);
++            }
++            if column > 0 {
++                link(i - 1);
++            }
++            if column + 1 < SIDE {
++                link(i + 1);
++            }
++            let force = pull.upscale(stiffness) - self.velocity[i].upscale(friction);
++            self.velocity[i] += force.upscale(STEP);
++            self.offset[i] += self.velocity[i].upscale(STEP);
++        }
++    }
++
++    fn advance(&mut self, dt: f64, omega: f64, damping: f64) {
++        // Everything has settled long before a frame gap of two seconds ends.
++        self.remainder += dt.min(MAX_RELEASE.as_secs_f64());
++        while self.remainder >= STEP {
++            self.step(omega, damping);
++            self.remainder -= STEP;
++        }
++    }
++
++    fn shift(&mut self, delta: Point<f64, Logical>) {
++        for (i, offset) in self.offset.iter_mut().enumerate() {
++            if i != self.grabbed {
++                *offset -= delta;
++                offset.x = offset.x.clamp(-1e4, 1e4);
++                offset.y = offset.y.clamp(-1e4, 1e4);
++            }
++        }
++    }
++
++    fn is_moving(&self) -> bool {
++        let large = |points: &[Point<f64, Logical>], limit: f64| {
++            points.iter().any(|p| p.x.abs() + p.y.abs() > limit)
++        };
++        large(&self.offset, 0.05) || large(&self.velocity, 0.5)
++    }
++
++    fn scale(&mut self, envelope: f64, derivative: f64) {
++        for (offset, velocity) in self.offset.iter_mut().zip(&mut self.velocity) {
++            *velocity = velocity.upscale(envelope) + offset.upscale(derivative);
++            *offset = offset.upscale(envelope);
++        }
++    }
++
++    /// Offsets to draw. The surface stays under the pointer at `anchor`, and each
++    /// point is softly limited so that small windows bend without folding over.
++    fn controls(
++        &self,
++        anchor: Point<f64, Logical>,
++        amount: f64,
++        size: Size<f64, Logical>,
++    ) -> ControlOffsets {
++        let shown: [Point<f64, Logical>; NODES] =
++            std::array::from_fn(|i| self.offset[i] + self.velocity[i].upscale(self.remainder));
++        let weights = |t: f64| {
++            let (t, s) = (t.clamp(0., 1.), 1. - t.clamp(0., 1.));
++            [s * s * s, 3. * t * s * s, 3. * t * t * s, t * t * t]
++        };
++        let (across, down) = (weights(anchor.x), weights(anchor.y));
++        let mut held = Point::from((0., 0.));
++        for (i, point) in shown.iter().enumerate() {
++            held += point.upscale(across[i % SIDE] * down[i / SIDE]);
++        }
++        let limit = (size.w.min(size.h) * 0.9).max(1.);
++        let mut result = [[0.; NODES]; 2];
++        for (i, point) in shown.iter().enumerate() {
++            let point = (*point - held).upscale(amount);
++            // Harder moves trail further in proportion; only an extreme one is held back.
++            let kept = 1. / (1. + (point.x.hypot(point.y) / limit).powi(3)).cbrt();
++            result[0][i] = (point.x * kept) as f32;
++            result[1][i] = (point.y * kept) as f32;
++        }
++        let keep = unfolded(&result, size) as f32;
++        result.map(|axis| axis.map(|offset| offset * keep))
++    }
++}
++
++/// How much of the bend to keep so that no spot shrinks below a fifth of its area,
++/// which would fold the sheet over itself. Ordinary moves keep all of it.
++fn unfolded(offsets: &ControlOffsets, size: Size<f64, Logical>) -> f64 {
++    let (w, h) = (size.w.max(1.), size.h.max(1.));
++    let curve = |t: f64| {
++        let s = 1. - t;
++        (
++            [s * s * s, 3. * t * s * s, 3. * t * t * s, t * t * t],
++            [
++                -3. * s * s,
++                3. * s * s - 6. * t * s,
++                6. * t * s - 3. * t * t,
++                3. * t * t,
++            ],
++        )
++    };
++    let mut keep = 1f64;
++    for spot in 0..49 {
++        let (u, du) = curve(f64::from(spot % 7) / 6.);
++        let (v, dv) = curve(f64::from(spot / 7) / 6.);
++        let (mut xu, mut xv, mut yu, mut yv) = (0., 0., 0., 0.);
++        for i in 0..NODES {
++            let (across, down) = (du[i % SIDE] * v[i / SIDE], u[i % SIDE] * dv[i / SIDE]);
++            let (x, y) = (f64::from(offsets[0][i]), f64::from(offsets[1][i]));
++            xu += x * across / w;
++            xv += x * down / h;
++            yu += y * across / w;
++            yv += y * down / h;
++        }
++        // Solve 1 + k * trace + k * k * area = 0.2 for the smallest positive k.
++        let (trace, area) = (xu + yv, xu * yv - xv * yu);
++        let root = trace * trace - 3.2 * area;
++        if root >= 0. && root.sqrt() > trace {
++            keep = keep.min(1.6 / (root.sqrt() - trace));
++        }
++    }
++    keep
++}
 +
 +#[derive(Debug, Clone)]
 +pub struct PointerWobble {
 +    config: Config,
 +    position: Point<f64, Logical>,
 +    velocity: Point<f64, Logical>,
++    sheet: Option<Box<Sheet>>,
 +    sampled_at: Duration,
 +    released_at: Option<Duration>,
 +    anchor_from: Point<f64, Logical>,
@@ -324,6 +510,7 @@ index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350
 +            config,
 +            position: Point::from((0., 0.)),
 +            velocity: Point::from((0., 0.)),
++            sheet: config.sheet.then(|| Box::new(Sheet::new(anchor))),
 +            sampled_at: now,
 +            released_at: None,
 +            anchor_from: anchor,
@@ -337,6 +524,10 @@ index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350
 +        let (envelope, derivative) = self.envelope();
 +        self.velocity = self.velocity.upscale(envelope) + self.position.upscale(derivative);
 +        self.position = self.position.upscale(envelope);
++        if let Some(sheet) = &mut self.sheet {
++            sheet.scale(envelope, derivative);
++            sheet.grabbed = Sheet::nearest(anchor);
++        }
 +        self.anchor_from = self.anchor(now);
 +        self.anchor_to = anchor;
 +        self.anchor_at = now;
@@ -354,6 +545,10 @@ index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350
 +        }
 +        let omega = TAU * f64::from(self.config.frequency);
 +        let delta = Point::from((delta.x.clamp(-1e6, 1e6), delta.y.clamp(-1e6, 1e6)));
++        if let Some(sheet) = &mut self.sheet {
++            sheet.shift(delta);
++            return;
++        }
 +        self.velocity -= delta.upscale(omega * self.config.strength.0);
 +        // Restrict the new velocity to remaining spring energy. Never rescale
 +        // existing displacement: doing so would visibly jump on rapid input.
@@ -401,7 +596,18 @@ index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350
 +        self.position.upscale(self.envelope().0)
 +    }
 +
++    /// Control points for the sheet, or `None` for the single-spring bend.
++    pub fn controls(&self, now: Duration, size: Size<f64, Logical>) -> Option<ControlOffsets> {
++        let amount = self.config.strength.0 * self.envelope().0;
++        self.sheet
++            .as_ref()
++            .map(|sheet| sheet.controls(self.anchor(now), amount, size))
++    }
++
 +    pub fn is_moving(&self) -> bool {
++        if let Some(sheet) = &self.sheet {
++            return sheet.is_moving();
++        }
 +        self.position.x.abs() + self.position.y.abs() > 0.01
 +            || self.velocity.x.abs() + self.velocity.y.abs() > 0.1
 +    }
@@ -415,10 +621,20 @@ index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350
 +        {
 +            self.position = Point::from((0., 0.));
 +            self.velocity = Point::from((0., 0.));
++            if let Some(sheet) = &mut self.sheet {
++                **sheet = Sheet::new(self.anchor_to);
++            }
 +            return;
 +        }
 +        let omega = TAU * f64::from(self.config.frequency);
 +        let damping = f64::from(self.config.damping) / 100.;
++        if let Some(sheet) = &mut self.sheet {
++            sheet.advance(dt, omega, damping);
++            if !sheet.is_moving() {
++                **sheet = Sheet::new(self.anchor_to);
++            }
++            return;
++        }
 +        let decay = (-damping * omega * dt).exp();
 +        let sample = |x: f64, v: f64| {
 +            if damping >= 1. {
@@ -566,6 +782,123 @@ index 0000000000000000000000000000000000000000..8228adf6e9592948004f56109b30e350
 +        assert!(!one.is_moving());
 +    }
 +
++    fn sheet(damping: u32, frequency: u32) -> PointerWobble {
++        let config = Config {
++            damping,
++            frequency,
++            sheet: true,
++            ..Config::default()
++        };
++        PointerWobble::new(config, Point::from((0.5, 0.03)), Duration::ZERO)
++    }
++    fn window() -> Size<f64, Logical> {
++        Size::from((700., 440.))
++    }
++
++    #[test]
++    fn sheet_lags_overshoots_and_settles_exactly() {
++        let mut state = sheet(18, 6);
++        assert!(make().controls(Duration::ZERO, window()).is_none());
++        let (mut lag, mut rebound) = (0f32, 0f32);
++        for ms in 1..=300 {
++            state.push(Point::from((2., 0.)), at(ms));
++            lag = lag.min(state.controls(at(ms), window()).unwrap()[0][15]);
++        }
++        state.release(at(300));
++        for ms in 301..=2300 {
++            state.advance(at(ms));
++            let offsets = state.controls(at(ms), window()).unwrap();
++            rebound = rebound.max(offsets[0][15]);
++            // The point under the pointer never leaves it.
++            assert!(offsets[1].iter().all(|y| y.abs() < 0.001));
++        }
++        assert!(lag < -60. && rebound > 5., "{lag} {rebound}");
++        assert!(!state.is_moving());
++        assert_eq!(state.controls(at(2300), window()).unwrap(), [[0.; 16]; 2]);
++    }
++
++    #[test]
++    fn sheet_is_independent_of_frame_rate_and_duplicate_renders() {
++        let mut one = sheet(18, 6);
++        one.push(Point::from((60., 40.)), Duration::ZERO);
++        let mut many = one.clone();
++        one.advance(at(120));
++        for i in 1..=120 {
++            many.advance(at(i));
++            many.advance(at(i));
++        }
++        let (a, b) = (
++            one.controls(at(120), window()).unwrap(),
++            many.controls(at(120), window()).unwrap(),
++        );
++        for (a, b) in a.iter().flatten().zip(b.iter().flatten()) {
++            assert!((a - b).abs() < 0.5, "{a} != {b}");
++        }
++    }
++
++    #[test]
++    fn sheet_bursts_stay_bounded_at_every_extreme() {
++        for (damping, frequency) in [(10, 2), (10, 16), (100, 2), (100, 16)] {
++            let mut state = sheet(damping, frequency);
++            for i in 0..400 {
++                let side = if i % 2 == 0 { 1e308 } else { -1e6 };
++                state.push(Point::from((side, -1e6)), at(i));
++                state.advance(at(i + 1));
++                let controls = state.controls(at(i + 1), window()).unwrap();
++                for (x, y) in controls[0].iter().zip(&controls[1]) {
++                    assert!(x.hypot(*y) <= 396.1, "{damping} {frequency} {x} {y}");
++                }
++            }
++            state.release(at(400));
++            state.advance(at(2400));
++            assert!(!state.is_moving());
++        }
++    }
++
++    #[test]
++    fn sheet_answers_harder_moves_with_a_stronger_wobble() {
++        let peak = |step: f64| {
++            let mut state = sheet(22, 5);
++            let mut lag = 0f32;
++            for ms in 1..=300 {
++                state.push(Point::from((step, 0.)), at(ms));
++                lag = lag.min(state.controls(at(ms), window()).unwrap()[0][15]);
++            }
++            -lag
++        };
++        let (slow, brisk, fast) = (peak(0.1), peak(0.8), peak(2.5));
++        assert!(slow > 5. && slow < 25., "{slow}");
++        assert!(brisk > slow * 6., "{slow} {brisk}");
++        assert!(fast > brisk * 2., "{brisk} {fast}");
++    }
++
++    #[test]
++    fn violent_shakes_of_small_windows_never_fold_the_sheet() {
++        let size = Size::from((300., 200.));
++        let mut state = sheet(22, 5);
++        state.grab(Point::from((0.03, 0.03)), Duration::ZERO);
++        let mut held_back = false;
++        for i in 0..200 {
++            let side = if i / 15 % 2 == 0 { 40. } else { -40. };
++            state.push(Point::from((side, side / 2.)), at(i * 8));
++            let shown = state.controls(at(i * 8 + 4), size).unwrap();
++            assert!(unfolded(&shown, size) > 0.999);
++            held_back |= shown[0][15].abs() > 60.;
++        }
++        assert!(held_back);
++    }
++
++    #[test]
++    fn sheet_regrab_elsewhere_does_not_jump() {
++        let mut state = sheet(18, 6);
++        state.push(Point::from((80., 0.)), Duration::ZERO);
++        state.advance(at(40));
++        state.release(at(40));
++        let before = state.controls(at(40), window()).unwrap();
++        state.grab(Point::from((0.9, 0.9)), at(40));
++        assert_eq!(state.controls(at(40), window()).unwrap(), before);
++    }
++
 +    #[test]
 +    fn critical_damping_and_minimum_damping_finish_without_nan() {
 +        for damping in [10, 65, 100] {
@@ -618,7 +951,7 @@ index 4268ab8e497bdb0d2d15f4683f9a82ba738cb69b..74d1d0e00414a3638e7964d49ddf16c9
              println!("{}", serde_json::to_string(&response)?);
          }
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
-index af50d92d38a45d76c1d5c21f7cd821690bfe51fb..d69c5239a74ca84334498787a0790aaa57813749 100644
+index af50d92d38a45d76c1d5c21f7cd821690bfe51fb..c6b89ec42002032d2f8099d84cb2c5a4a7497056 100644
 --- a/src/ipc/server.rs
 +++ b/src/ipc/server.rs
 @@ -304,6 +304,40 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
@@ -645,7 +978,7 @@ index af50d92d38a45d76c1d5c21f7cd821690bfe51fb..d69c5239a74ca84334498787a0790aaa
 +                        .is_some_and(|pointer| pointer.strength.0 > 0.);
 +                let _ = tx.send_blocking(niri_ipc::NiriFxPointerCapabilities {
 +                    schema: 1,
-+                    pointer_wobble: 2,
++                    pointer_wobble: 3,
 +                    renderer_verified,
 +                    configured,
 +                    enabled,
@@ -980,7 +1313,7 @@ index acba38386882370bfc90c9cfca2fc6b97bf95b70..4c26e47918c3326686fbd92d5e416f46
  fn resize_handoff_minimum_floor_keeps_neighbors_through_repeated_reversals() {
      for vertical in [false, true] {
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..0155657857fbc542963cc7b8fde0e2441d092b1f 100644
+index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e316d6f1443 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -1,5 +1,5 @@
@@ -1172,7 +1505,7 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..0155657857fbc542963cc7b8fde0e244
              self.movement_effect.borrow_mut().take();
          }
  
-@@ -1722,6 +1831,35 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1722,6 +1831,36 @@ impl<W: LayoutElement> Tile<W> {
                      warn!("error rendering window opening animation: {err:?}");
                  }
              }
@@ -1197,6 +1530,7 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..0155657857fbc542963cc7b8fde0e244
 +                tile_alpha,
 +                pointer.anchor(self.clock.now()),
 +                pointer.deformation(),
++                pointer.controls(self.clock.now(), self.animated_tile_size()),
 +            ) {
 +                Ok((elem, data)) => {
 +                    self.window().set_offscreen_data(Some(data));
@@ -1237,19 +1571,20 @@ index 1712d7e9bcc763358027ed917a822ab53d89deb8..fddf12b49ee8c844a75b48c14f715750
          // Sampling the existing curve avoids duplicating Niri's easing and
 diff --git a/src/render_helpers/pointer_wobble.rs b/src/render_helpers/pointer_wobble.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..0ec97736f11b3ed2eeeafc60573041c8c1bd454d
+index 0000000000000000000000000000000000000000..2f3a2c22825b15df77dce66a69870425b5a0393f
 --- /dev/null
 +++ b/src/render_helpers/pointer_wobble.rs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,114 @@
 +//! A built-in bounded shader for pointer deformation; capture uses the same
 +//! filtered render context as normal tiles. This owns no pointer or layout state.
 +use super::offscreen::{OffscreenBuffer, OffscreenData};
 +use super::shader_element::ShaderRenderElement;
 +use super::shaders::{mat3_uniform, ProgramType};
++use crate::animation::pointer_wobble::ControlOffsets;
 +use anyhow::Context as _;
 +use glam::{Mat3, Vec2};
 +use smithay::backend::renderer::element::{Element, Kind, RenderElement};
-+use smithay::backend::renderer::gles::{GlesRenderer, Uniform};
++use smithay::backend::renderer::gles::{GlesRenderer, Uniform, UniformValue};
 +use smithay::backend::renderer::Texture;
 +use smithay::utils::{Logical, Point, Rectangle, Scale, Size};
 +use std::collections::HashMap;
@@ -1272,6 +1607,7 @@ index 0000000000000000000000000000000000000000..0ec97736f11b3ed2eeeafc60573041c8
 +        alpha: f32,
 +        anchor: Point<f64, Logical>,
 +        deformation: Point<f64, Logical>,
++        controls: Option<ControlOffsets>,
 +    ) -> anyhow::Result<(ShaderRenderElement, OffscreenData)> {
 +        let (elem, _sync_point, mut data) = self
 +            .buffer
@@ -1285,9 +1621,25 @@ index 0000000000000000000000000000000000000000..0ec97736f11b3ed2eeeafc60573041c8
 +
 +        let mut area = Rectangle::new(location + offset, texture_size);
 +
-+        // The spring is bounded to 64 logical pixels; avoid the much larger
-+        // general fragment-shader expansion for this small deformation.
-+        let padding = Point::from((66., 66.));
++        // The single spring is bounded to 64 logical pixels. A Bezier sheet lies
++        // inside the hull of its control points, so its largest offset bounds it.
++        let reach = |values: &[f32; 16]| values.iter().fold(0f32, |a, v| a.max(v.abs()));
++        let padding = controls.as_ref().map_or(Point::from((66., 66.)), |sheet| {
++            Point::from((
++                f64::from(reach(&sheet[0])).ceil() + 2.,
++                f64::from(reach(&sheet[1])).ceil() + 2.,
++            ))
++        });
++        let matrix = |name: &'static str, values: [f32; 16]| {
++            Uniform::new(
++                name,
++                UniformValue::Matrix4x4 {
++                    matrices: vec![values],
++                    transpose: false,
++                },
++            )
++        };
++        let sheet = controls.unwrap_or_default();
 +        area.loc -= padding;
 +        area.size += padding.upscale(2.).to_size();
 +
@@ -1322,6 +1674,9 @@ index 0000000000000000000000000000000000000000..0ec97736f11b3ed2eeeafc60573041c8
 +                    "niri_pointer_deformation",
 +                    [deformation.x as f32, deformation.y as f32],
 +                ),
++                Uniform::new("niri_sheet", if controls.is_some() { 1f32 } else { 0. }),
++                matrix("niri_sheet_x", sheet[0]),
++                matrix("niri_sheet_y", sheet[1]),
 +            ]),
 +            HashMap::from([(String::from("niri_tex"), texture.clone())]),
 +            Kind::Unspecified,
@@ -1335,7 +1690,7 @@ index 0000000000000000000000000000000000000000..0ec97736f11b3ed2eeeafc60573041c8
 +    }
 +}
 diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.rs
-index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..558d1a02fe6d71c0f3c2052333d0b95cd93af777 100644
+index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..763ede61cd0c00cc13cd9d09d06162790bdd36e0 100644
 --- a/src/render_helpers/shaders/mod.rs
 +++ b/src/render_helpers/shaders/mod.rs
 @@ -23,6 +23,7 @@ pub struct Shaders {
@@ -1354,7 +1709,7 @@ index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..558d1a02fe6d71c0f3c2052333d0b95c
  }
  
  impl Shaders {
-@@ -157,6 +159,21 @@ impl Shaders {
+@@ -157,6 +159,24 @@ impl Shaders {
              })
              .ok();
  
@@ -1367,6 +1722,9 @@ index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..558d1a02fe6d71c0f3c2052333d0b95c
 +                UniformName::new("niri_geo_size", UniformType::_2f),
 +                UniformName::new("niri_pointer_anchor", UniformType::_2f),
 +                UniformName::new("niri_pointer_deformation", UniformType::_2f),
++                UniformName::new("niri_sheet", UniformType::_1f),
++                UniformName::new("niri_sheet_x", UniformType::Matrix4x4),
++                UniformName::new("niri_sheet_y", UniformType::Matrix4x4),
 +            ],
 +            &["niri_tex"],
 +        )
@@ -1376,7 +1734,7 @@ index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..558d1a02fe6d71c0f3c2052333d0b95c
          Self {
              border,
              shadow,
-@@ -171,6 +188,7 @@ impl Shaders {
+@@ -171,6 +191,7 @@ impl Shaders {
              custom_close: RefCell::new(None),
              custom_open: RefCell::new(None),
              custom_move: RefCell::new(None),
@@ -1384,7 +1742,7 @@ index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..558d1a02fe6d71c0f3c2052333d0b95c
          }
      }
  
-@@ -245,6 +263,7 @@ impl Shaders {
+@@ -245,6 +266,7 @@ impl Shaders {
              ProgramType::Close => self.custom_close.borrow().clone(),
              ProgramType::Open => self.custom_open.borrow().clone(),
              ProgramType::Move => self.custom_move.borrow().clone(),
@@ -1394,10 +1752,10 @@ index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..558d1a02fe6d71c0f3c2052333d0b95c
  }
 diff --git a/src/render_helpers/shaders/pointer_wobble.frag b/src/render_helpers/shaders/pointer_wobble.frag
 new file mode 100644
-index 0000000000000000000000000000000000000000..28194b553a0d5f5a89190c191d8daaa3cb987d5a
+index 0000000000000000000000000000000000000000..9a92cf8c270790329124be05c2e88f84106e7c7c
 --- /dev/null
 +++ b/src/render_helpers/shaders/pointer_wobble.frag
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,78 @@
 +precision highp float;
 +varying vec2 niri_v_coords;
 +uniform mat3 niri_input_to_geo;
@@ -1407,6 +1765,9 @@ index 0000000000000000000000000000000000000000..28194b553a0d5f5a89190c191d8daaa3
 +uniform float niri_alpha;
 +uniform vec2 niri_pointer_anchor;
 +uniform vec2 niri_pointer_deformation;
++uniform float niri_sheet;
++uniform mat4 niri_sheet_x;
++uniform mat4 niri_sheet_y;
 +#if defined(DEBUG_FLAGS)
 +uniform float niri_tint;
 +#endif
@@ -1419,6 +1780,39 @@ index 0000000000000000000000000000000000000000..28194b553a0d5f5a89190c191d8daaa3
 +    float weight = min(dot(relative, relative), 1.0);
 +    return shift * weight;
 +}
++// The sheet is a bicubic Bezier surface; column r of each matrix is grid row r.
++vec4 weights(float t) {
++    float s = 1.0 - t;
++    return vec4(s * s * s, 3.0 * t * s * s, 3.0 * t * t * s, t * t * t);
++}
++vec4 slopes(float t) {
++    float s = 1.0 - t;
++    return vec4(-3.0 * s * s, 3.0 * s * s - 6.0 * t * s, 6.0 * t * s - 3.0 * t * t, 3.0 * t * t);
++}
++// Find the point of the sheet that lands on dest. Newton's method converges in a
++// few steps because the offsets are smooth and softly limited. Points past the
++// edge keep the nearest edge offset, which carries shadows along with the window.
++vec2 unbend(vec2 dest, vec2 size) {
++    vec2 at = dest, miss = vec2(0.0);
++    size = max(size, vec2(1.0));
++    for (int i = 0; i < 7; i++) {
++        vec2 on = clamp(at, 0.0, 1.0);
++        vec4 u = weights(on.x), v = weights(on.y);
++        vec4 x = niri_sheet_x * v, y = niri_sheet_y * v;
++        miss = (at - dest) * size + vec2(dot(u, x), dot(u, y));
++        vec4 du = slopes(on.x), dv = slopes(on.y);
++        vec2 inside = vec2(on.x == at.x ? 1.0 : 0.0, on.y == at.y ? 1.0 : 0.0);
++        vec2 across = vec2(size.x, 0.0) + vec2(dot(du, x), dot(du, y)) * inside.x;
++        vec2 down = vec2(0.0, size.y) + vec2(dot(u, niri_sheet_x * dv), dot(u, niri_sheet_y * dv)) * inside.y;
++        float area = across.x * down.y - across.y * down.x;
++        // A nearly folded spot has no reliable direction: take a small step.
++        area = max(area, 0.08 * size.x * size.y);
++        vec2 move = vec2(miss.x * down.y - miss.y * down.x, across.x * miss.y - across.y * miss.x) / area;
++        at -= clamp(move, vec2(-0.35), vec2(0.35));
++    }
++    // No source: the sheet does not cover this pixel.
++    return dot(miss, miss) > 9.0 ? vec2(-9.0) : at;
++}
 +void main() {
 +    vec2 dest = (niri_input_to_geo * vec3(niri_v_coords, 1.0)).xy;
 +    float limit = min(64.0, min(niri_geo_size.x, niri_geo_size.y) * 0.12);
@@ -1430,6 +1824,7 @@ index 0000000000000000000000000000000000000000..28194b553a0d5f5a89190c191d8daaa3
 +    for (int i = 0; i < 5; i++) {
 +        source = dest - displacement(source, shift);
 +    }
++    if (niri_sheet > 0.5) source = unbend(dest, niri_geo_size);
 +    vec2 uv = (niri_geo_to_tex * vec3(source, 1.0)).xy;
 +    vec4 color = texture2D(niri_tex, uv);
 +    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) color = vec4(0.0);

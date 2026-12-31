@@ -60,7 +60,7 @@ niri-fx studio --custom quiet-exit.json
 
 Each of `--open`, `--close`, `--resize`, `--movement` and `--swap` takes a preset name,
 `preserve` (keep what your config does) or `off`. `--pointer` takes `gentle`,
-`rubber-sheet`, `release-settle`, `preserve` or `off`. `--fragment-preset` takes `gentle`,
+`rubber-sheet`, `release-settle`, `wobbly-windows`, `preserve` or `off`. `--fragment-preset` takes `gentle`,
 `tear` or `cascade`, and `--desktop-motion` takes `gentle`, `balanced` or `playful`.
 
 Or change the options of one effect. The [settings reference](settings.md) lists them all:

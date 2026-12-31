@@ -29,6 +29,7 @@ To suggest something, [open an issue](https://github.com/jturbide/niri-fx/issues
 - [ ] Animate workspace changes with shaders, including reversed gestures.
 - [ ] Give windows depth as the view scrolls.
 - [ ] Look at fullscreen and overview transitions.
+- [ ] Let the maximize wobble reach past the window edges, as Compiz did.
 
 ## Performance
 

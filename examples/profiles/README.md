@@ -18,9 +18,10 @@ Files named after a built-in look, such as `fragment-flow.json`, are that look. 
 | `triangle-edge-rebuild`, `hexagon-edge-rebuild`, `circle-soft-reflow` | A resize effect with shaped pieces | No |
 | `fragments-motion-resize`, `ribbons-motion-resize`, `elastic-motion-resize` | The matching look, with resize | No |
 | `fragments-motion-native`, `ribbons-motion-native`, `elastic-motion-native` | The same, with resize and move | Yes, for move |
+| `compiz-classic-native`, `compiz-fire-native`, `compiz-lamp-native`, `compiz-beam-native`, `compiz-show-native`, `compiz-dream-native` | The matching look, with resize, move, swap and drag | Yes, for move, swap and drag |
 | `fragment-wake-motion` | Move only | Yes, for move |
 | `continuous-gentle`, `continuous-tear`, `continuous-cascade`, `continuous-long-trail` | Pieces that trail while you drag | Yes, for drag |
-| `pointer-preview-gentle`, `pointer-preview-rubber-sheet`, `pointer-preview-release-settle` | A window that bends while you drag | Yes, for drag |
+| `pointer-preview-gentle`, `pointer-preview-rubber-sheet`, `pointer-preview-release-settle`, `pointer-preview-wobbly-windows` | A window that bends while you drag | Yes, for drag |
 | `movement-overlaps` | Resize and move together, used by the tests | Yes, for move |
 
 [Effects](../../docs/effects.md) explains the actions. The

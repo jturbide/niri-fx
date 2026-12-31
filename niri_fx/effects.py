@@ -116,11 +116,14 @@ def shader_templates():
         "elastic",
         "pixels",
         "distortion",
+        "retro",
     ):
         family = "fragments" if renderer in {"classic", "gravity", "varied", "shaped"} else renderer
         entry = (
             root.joinpath(
-                "movement-elastic-entry.glsl" if family == "elastic" else "movement-entry.glsl"
+                f"movement-{family}-entry.glsl"
+                if family in {"elastic", "retro"}
+                else "movement-entry.glsl"
             )
             .read_text()
             .replace("@FUNCTION@", family)
@@ -150,6 +153,8 @@ def renderer_name(effect):
 def shader(effect, opening):
     """Opening reverses the same breakup path; independent profiles choose separately."""
     sections = {name for name in ("LANDING", "DEPTH") if getattr(effect, name.lower()) > 0}
+    if effect.family == "retro":
+        sections.add(effect.retro_motion.upper())
     return _expand(shader_templates()[renderer_name(effect)], effect, opening, sections)
 
 
@@ -353,7 +358,7 @@ def animation_types(
         # Native contract 2 merges these siblings explicitly. Niri otherwise
         # replaces the entire animation node when a later include supplies it.
         native = result.setdefault("window-movement", {"preserve-movement": True})
-        native["pointer-wobble"] = asdict(effect.pointer)
+        native["pointer-wobble"] = effect.pointer.settings()
     if swap:
         if not isinstance(effect, Profile) or effect.swap is None:
             raise ValueError("The profile must explicitly choose a swap action")

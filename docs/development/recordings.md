@@ -27,6 +27,7 @@ of its clips again.
 | Picker and shell workflows | `test-quickshell-picker.py`, `test-gtk-picker.py`, `test-shell-workflows.py`, with `--record` | Real pickers in nested Niri |
 | `stock-*` | `test-stock-scenarios.py --record`, `record-desktop-motion.py` | Stock Niri, nested |
 | `native-swap-*`, `native-*-motion` | `record-native-gif.py` | NiriFX session, nested, 50 fps |
+| `native-compiz-*` | `record-classic-looks.py` | NiriFX session, nested: open, swap, drag and close |
 | `native-interrupted` and similar | `record-movement-scenarios.py` | Overlapping actions |
 | `native-resize-*-comparison` | `record-resize-*.py` | Old and new build side by side |
 | `move-concept`, `swap-concept` | `render-readme-gifs.mjs` | Drawings, not real effects. Label them as concepts |

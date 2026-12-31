@@ -1216,3 +1216,79 @@ PRESETS.update(
         ),
     }
 )
+
+
+# Classic desktop effects from the years of Compiz, drawn by original shaders.
+PRESETS.update(
+    {
+        "glide-away": Effect(
+            family="retro", material_angle=-45, retro_depth=0.6, open_ms=320, close_ms=320
+        ),
+        "zoom-back": Effect(family="retro", retro_depth=1, open_ms=260, close_ms=240),
+        "sidekick-spin": Effect(
+            family="retro", retro_motion="spin", landing=0.6, open_ms=480, close_ms=450
+        ),
+        "magic-lamp": Effect(
+            family="retro", retro_motion="lamp", retro_depth=0, open_ms=520, close_ms=560
+        ),
+        "wavy-lamp": Effect(
+            family="retro", retro_motion="lamp", retro_depth=0.6, open_ms=720, close_ms=760
+        ),
+        "beam-up": Effect(
+            family="retro",
+            retro_motion="beam",
+            edge_hue=205,
+            edge_saturation=0.12,
+            open_ms=750,
+            close_ms=800,
+        ),
+        "fire-line": Effect(
+            family="retro",
+            retro_motion="fire",
+            edge_hue=11,
+            edge_saturation=0.93,
+            open_ms=900,
+            close_ms=1000,
+        ),
+        "mystic-fire": Effect(
+            family="retro",
+            retro_motion="fire",
+            edge_hue=280,
+            edge_saturation=0.7,
+            retro_mix=1,
+            open_ms=900,
+            close_ms=1000,
+        ),
+        "block-burst": Effect(
+            tile_size=72,
+            particles=130,
+            scatter=240,
+            gravity="none",
+            spin=270,
+            dispersion=1,
+            stagger=0.04,
+            depth=1,
+            open_ms=750,
+            close_ms=850,
+        ),
+        "leaf-spread": Effect(
+            fragment_shape="rectangle",
+            fragment_aspect=1.3,
+            particles=220,
+            scatter=230,
+            gravity="none",
+            release="up",
+            spin=150,
+            dispersion=0.9,
+            stagger=0.4,
+            depth=1,
+            open_ms=900,
+            close_ms=1000,
+        ),
+        "domino-fall": Effect(family="retro", retro_motion="domino", open_ms=750, close_ms=800),
+        "curved-fold": Effect(
+            family="retro", retro_motion="fold", landing=0.5, open_ms=380, close_ms=360
+        ),
+        "dream-wave": Effect(family="retro", retro_motion="dream", open_ms=520, close_ms=560),
+    }
+)

@@ -376,9 +376,12 @@ def parameter_info():
         "families": FAMILIES,
         "empty_families_means": "shared across effect families",
         "pointer": {
-            "defaults": asdict(PointerWobble()),
+            "defaults": PointerWobble().settings(),
             "limits": POINTER_LIMITS,
             "integer": [field.name for field in fields(PointerWobble) if field.type is int],
+            "optional": {
+                "sheet": "true bends the window like cloth; needs a session that reports pointer_wobble 3"
+            },
         },
         "fragment_motion": {
             "defaults": asdict(FragmentMotionSettings()),

@@ -7,9 +7,17 @@
     "source_sha256": "3c4ac10432bbd218f7850cc7aa48b4bbd9515b53772e94bb4c2d4e8dd460a0f1",
     "sha256": "1732bfbdcdbe8c8a5b3746e3de771e25970fa7a98a15d7eb67c69245fc021ea5"
   },
+  "native-compiz-classic": {
+    "source_sha256": "091bc8f3f741f5ad0568942245bc63c1fd96c9c16c59baac83550aa6864c0a82",
+    "sha256": "7069fa779dc6bca1ccdd1a2f2e17dfb8119814b06719598d6dfeba6c5af30044"
+  },
   "native-swap-ribbon-transfer": {
     "source_sha256": "8a31791817913bcb62d0bb01da5800e06c881ce6036d6fb772bf8dc9b2b38053",
     "sha256": "702dae16c6e68bad7d8be0f1ed0c43f59e02ef1d0d43fb3d9194c2bea52a039f"
+  },
+  "preset-beam-up": {
+    "source_sha256": "b9cf32e2f9ef1498a89d23b3c2224fc74695448bf7447bae03c762791cf2df6f",
+    "sha256": "b68cc43005c8f370e43b5b9ba397f91d9aaca04f2f7df6a8e347767e323db06d"
   },
   "preset-bubble-burst": {
     "source_sha256": "bbb3b1f89ed8d72b2a4525e186f0ee4b133019bcfa3398a0cf7c745a69cd6d9f",
@@ -35,6 +43,10 @@
     "source_sha256": "aaee5273a66687e615495b508aa12b1af5414e130501f5a26903fab2eb304027",
     "sha256": "cc26824d63fe1873add653c50a14fe4ba1622862c566cc066f3314466983f606"
   },
+  "preset-fire-line": {
+    "source_sha256": "eeb4e0f2be5e0fd6c48b84c697b62f50f0a3b615719ea6942f9ab4f8933f56fe",
+    "sha256": "c3fc4849fffcb8377dc3212a34c880e12774236cc064756162171bfda6737354"
+  },
   "preset-ghost-wisps": {
     "source_sha256": "591f33bb36313d3956465c0942ac63059989bbd315b680da1a7abe99370d12c6",
     "sha256": "555fd48eb058565753190c6a7fc94f4bbb213fc5ed2be985725b8093f53d4348"
@@ -46,6 +58,10 @@
   "preset-iris-bloom": {
     "source_sha256": "3542a67b9b5bc995a151c9aa11a50fdb145d39cb12ad5fa4e09c3c378cb5aff2",
     "sha256": "6f7ebdb070b6caa3820a4331491f99ff18b89a6fcfb2fd51e4560c42eae2f28b"
+  },
+  "preset-magic-lamp": {
+    "source_sha256": "7db5e5b394cdb76c68a6f02f866a3bff4ba5d157773ba1e6d3324b8fd6f0e2c9",
+    "sha256": "b00c8a323575990e33041add49bdc3313193320d32eb2f9e995766c9510de632"
   },
   "preset-pixelate": {
     "source_sha256": "faa6da5580110866b183ab6e1e34a343f1d8acb2af9938d00baf3b77f617fc22",

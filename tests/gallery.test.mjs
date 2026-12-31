@@ -142,9 +142,11 @@ test("gallery starts paused, filters examples and plays only one animation", asy
         "native-pointer-gentle",
         "native-pointer-release-settle",
         "native-pointer-rubber-sheet",
+        "native-pointer-wobbly-windows",
         "pointer-preview-gentle",
         "pointer-preview-release-settle",
         "pointer-preview-rubber-sheet",
+        "pointer-preview-wobbly-windows",
       ],
     );
     for (const kind of ["experimental", "shader"])
@@ -152,7 +154,7 @@ test("gallery starts paused, filters examples and plays only one animation", asy
         await browser.evaluate(
           `document.querySelectorAll('article:not([hidden])[data-kind=${kind}]').length`,
         ),
-        3,
+        4,
       );
     assert(
       await browser.evaluate(

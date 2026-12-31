@@ -4,6 +4,7 @@
 function createFxLibrary({
   catalog,
   getDocument,
+  companions,
   select: selectDocument,
   preview,
   edit,
@@ -233,6 +234,23 @@ function createFxLibrary({
       ...(doc.fragment_motion ? { fragment_motion: structuredClone(doc.fragment_motion) } : {}),
     };
   }
+  const companionNames = { resize: "resize", movement: "move", swap: "swap", pointer: "drag" };
+  function missingCompanions(doc) {
+    const suggested = doc.actions && companions();
+    return Object.keys(suggested || {}).filter(
+      (key) => (key === "pointer" ? doc.pointer : doc.actions[key]) == null,
+    );
+  }
+  element("add-companions").onclick = () => {
+    const doc = profile(),
+      suggested = companions();
+    for (const key of missingCompanions(doc))
+      if (key === "pointer") doc.pointer = { ...suggested.pointer };
+      else doc.actions[key] = { ...suggested[key], resize: false };
+    select(core.normalizePreset(doc), "combo");
+    element("status").textContent =
+      "Added. Move, swap and drag play in the NiriFX session; normal Niri uses the rest.";
+  };
   const actionLabels = {
     open: "Choose an opening style",
     close: "Choose a closing style",
@@ -402,7 +420,7 @@ function createFxLibrary({
   const pointerKeys = ["strength", "damping", "frequency"];
   const pointerMatch = (settings) =>
     Object.entries(catalog.pointer_presets).find(([, preset]) =>
-      pointerKeys.every((key) => preset.settings[key] === settings[key]),
+      [...pointerKeys, "sheet"].every((key) => preset.settings[key] === settings[key]),
     );
   function syncPointer(doc) {
     const settings = doc.pointer;
@@ -447,6 +465,9 @@ function createFxLibrary({
       input.value = (settings || catalog.pointer_defaults)[key];
       input.disabled = !settings || settings.strength === 0;
     }
+    const sheet = element("pointer-sheet");
+    sheet.checked = !!settings?.sheet;
+    sheet.disabled = !settings || settings.strength === 0;
     const summary = !settings
       ? "Preserve"
       : settings.strength === 0
@@ -502,6 +523,15 @@ function createFxLibrary({
         element("error").textContent = error.message;
       }
     };
+  element("pointer-sheet").onchange = () => {
+    const doc = profile();
+    if (!doc.pointer) return;
+    doc.pointer = core.normalizePointer({
+      ...doc.pointer,
+      sheet: element("pointer-sheet").checked,
+    });
+    select(core.normalizePreset(doc), "open");
+  };
   element("edit-pointer").onclick = () => {
     view(false);
     element("combo-options").open = true;
@@ -969,6 +999,15 @@ function createFxLibrary({
     element("activate-movement-label").hidden = !offerMovement;
     if (!offerMovement) element("activate-movement").checked = false;
     element("selection-actions").textContent = selectedActions.join(" · ");
+    // A coordinated look suggests matching parts. They join only on request.
+    const missing = missingCompanions(doc);
+    element("add-companions").hidden = !missing.length;
+    if (missing.length)
+      element("add-companions").textContent =
+        "Add matching " +
+        new Intl.ListFormat("en", { type: "conjunction", style: "long" })
+          .format(missing.map((key) => companionNames[key]))
+          .replace(", and ", " and ");
     element("combo-name").value = doc.name;
     element("combo-mode").value = same ? "same" : "mixed";
     selectOptions(element("combo-same"), "open", sharedStyle);

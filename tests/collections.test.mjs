@@ -88,7 +88,7 @@ test("action companions require explicit opt-in and survive import and Undo", as
       const before = await browser.evaluate("effectDocument()");
       assert.equal(before.actions.resize, null);
       assert.equal(before.actions.movement, null);
-      for (const action of ["resize", "movement"]) {
+      for (const action of ["resize", "movement", ...(suggestions.swap ? ["swap"] : [])]) {
         await browser.evaluate(
           `byId('action').value='${action}';byId('action').dispatchEvent(new Event('change'))`,
         );
@@ -109,7 +109,7 @@ test("action companions require explicit opt-in and survive import and Undo", as
         assert.equal(await browser.evaluate("byId('action-companion-note').hidden"), true);
         assert.equal(await browser.evaluate("kdlDocument().includes('window-movement')"), false);
         await browser.evaluate("byId('undo').click()");
-        assert.equal(await browser.evaluate(`effectDocument().actions.${action}`), null);
+        assert.equal(await browser.evaluate(`effectDocument().actions.${action} ?? null`), null);
         await browser.evaluate("byId('redo').click()");
         assert.deepEqual(
           await browser.evaluate(`effectDocument().actions.${action}`),
@@ -137,6 +137,27 @@ test("action companions require explicit opt-in and survive import and Undo", as
         await browser.evaluate("catalog.presets.balanced"),
         "edited window effects do not silently select a companion",
       );
+      // One request adds every matching part, and Undo takes them all back.
+      await browser.evaluate(
+        `byId('profile').value=${JSON.stringify(name)};byId('profile').dispatchEvent(new Event('change'))`,
+      );
+      const plain = await browser.evaluate("effectDocument()");
+      assert.equal(await browser.evaluate("byId('add-companions').hidden"), false);
+      assert.equal(
+        await browser.evaluate("byId('add-companions').textContent"),
+        suggestions.pointer
+          ? "Add matching resize, move, swap and drag"
+          : "Add matching resize and move",
+      );
+      await browser.evaluate("byId('add-companions').click()");
+      const complete = await browser.evaluate("effectDocument()");
+      for (const action of ["resize", "movement", "swap"])
+        assert.deepEqual(complete.actions[action] ?? null, suggestions[action] ?? null);
+      assert.deepEqual(complete.pointer, suggestions.pointer);
+      assert.equal(await browser.evaluate("byId('add-companions').hidden"), true);
+      assert.equal(await browser.evaluate("kdlDocument().includes('pointer-wobble')"), false);
+      await browser.evaluate("byId('undo').click()");
+      assert.deepEqual(await browser.evaluate("effectDocument()"), plain);
     }
   } finally {
     await browser.close();
