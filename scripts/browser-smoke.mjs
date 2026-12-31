@@ -836,8 +836,10 @@ async function checkStudio() {
   for(const key of [context.TEXTURE_WRAP_S,context.TEXTURE_WRAP_T])context.texParameteri(context.TEXTURE_2D,key,context.CLAMP_TO_EDGE);
 })()`);
   const luminous = new Set(["burn", "glass", "hologram", "portal", "lightning"]);
-  for (const [preset, { family }] of Object.entries(await evaluate("catalog.presets"))) {
-    if (luminous.has(family)) continue;
+  const luminousMotions = new Set(["beam", "fire"]);
+  for (const [preset, effect] of Object.entries(await evaluate("catalog.presets"))) {
+    if (luminous.has(effect.family)) continue;
+    if (effect.family === "retro" && luminousMotions.has(effect.retro_motion)) continue;
     await evaluate(
       `byId('preset').value=${JSON.stringify(preset)};byId('preset').dispatchEvent(new Event('change'))`,
     );

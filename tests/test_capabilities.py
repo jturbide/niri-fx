@@ -257,11 +257,15 @@ class PointerCapabilityTests(unittest.TestCase):
     }
 
     def test_only_exact_pointer_contract_can_activate_even_when_not_configured(self):
-        cases = [(self.contract, True), (self.contract | {"pointer_wobble": 1}, False)]
+        cases = [
+            (self.contract, True),
+            (self.contract | {"pointer_wobble": 1}, False),
+            (self.contract | {"pointer_wobble": 3}, True),
+        ]
         for key in ("schema", "pointer_wobble", "max_deformation", "max_release_ms"):
             cases.extend(
                 (self.contract | {key: value}, False)
-                for value in (True, str(self.contract[key]), self.contract[key] + 1)
+                for value in (True, str(self.contract[key]), self.contract[key] + 2)
             )
         for key in ("renderer_verified", "configured", "enabled"):
             cases.append((self.contract | {key: 1}, False))

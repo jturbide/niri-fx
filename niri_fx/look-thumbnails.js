@@ -29,6 +29,7 @@ function createLookThumbnails({ shaderFor, sample, still = () => false }) {
       portal: 0.45,
       lightning: 0.4,
       origami: 0.5,
+      retro: 0.4,
     },
     finished = new Map(),
     queue = new Map();

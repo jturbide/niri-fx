@@ -1,5 +1,5 @@
 diff --git a/niri-config/src/animations.rs b/niri-config/src/animations.rs
-index 75a1d4e055b43f69e3d160b8e734ab7dcd2eb24b..2c42fb7e447f815201e6f4b0f81bb78cbcf6f624 100644
+index 7edbe28b701ab5d740d0e461626d7c6a22ea52d3..155c6854e576791dedfa191476f8fc29e0634f63 100644
 --- a/niri-config/src/animations.rs
 +++ b/niri-config/src/animations.rs
 @@ -18,6 +18,7 @@ pub struct Animations {
@@ -37,7 +37,7 @@ index 75a1d4e055b43f69e3d160b8e734ab7dcd2eb24b..2c42fb7e447f815201e6f4b0f81bb78c
          merge_clone!(
              (self, part),
              workspace_switch,
-@@ -440,6 +447,40 @@ mod movement_shader_tests {
+@@ -444,6 +451,40 @@ mod movement_shader_tests {
          Ok(config)
      }
  
@@ -78,7 +78,7 @@ index 75a1d4e055b43f69e3d160b8e734ab7dcd2eb24b..2c42fb7e447f815201e6f4b0f81bb78c
      #[test]
      fn fragment_motion_settings_are_bounded_and_preserved_with_movement() {
          let base = "animations { window-movement { fragment-motion {}; }; }";
-@@ -1379,3 +1420,39 @@ where
+@@ -1391,3 +1432,39 @@ where
          })
      }
  }
@@ -262,7 +262,7 @@ index 3fe872dca1e06185a0289b1a4384ac69d9c31989..55aa61d77f91d05201598bd2fb5d5c66
          | Msg::NiriFxFragmentCapabilities
          | Msg::NiriFxFrameTimings => {
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
-index 1f5a55707e20b940e15a826a000f386f688d42a6..a8307cb108e817a6d9ebdb04936769460e33e2fa 100644
+index 2b4aa45ea5320c1cabf53faa0ff6a8ce05075cf7..5227fac408cd92b3d14c00c35810ea8bbf5ac12d 100644
 --- a/src/ipc/server.rs
 +++ b/src/ipc/server.rs
 @@ -275,6 +275,27 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
@@ -673,7 +673,7 @@ index 56f7260626a5f6ec1c88025a9965d23d912e7552..c15f4ab765ee268d6d00cd7cc34f882d
 +    assert!(swap_sources(&layout).is_empty());
 +}
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index 1bf99bcf4392a04ba687ac1585babeb251d21a91..49a3e27b6691814ffdea7f673ead6b6cd03b0f9c 100644
+index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06e8e27ffd 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -958,6 +958,65 @@ impl<W: LayoutElement> Tile<W> {
@@ -1027,7 +1027,7 @@ index 7a2fd3881eed81df4bd9047ae8b16723c6c1f97a..614e4e45fe83f0753ef20903e6b23716
              delta: Point::from((x, 0.)),
              at: Duration::from_secs_f64(seconds),
 diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.rs
-index 309f224c231a68ebe194926278a287452ffe831a..464a3bd4b222ebce790e7ac6b9a7a514977836fc 100644
+index 4a9213f12a5d2e3dcb56003e5fdca50961525c7e..415c0f3a18943a4ac63ad1dd888b194419e47934 100644
 --- a/src/render_helpers/shaders/mod.rs
 +++ b/src/render_helpers/shaders/mod.rs
 @@ -23,6 +23,8 @@ pub struct Shaders {
@@ -1050,7 +1050,7 @@ index 309f224c231a68ebe194926278a287452ffe831a..464a3bd4b222ebce790e7ac6b9a7a514
      pub fn fragment_configured(&self, source: Option<&str>) -> bool {
          crate::animation::fragment_motion::selected(
              self.fragment_source.borrow().as_deref(),
-@@ -200,6 +206,8 @@ impl Shaders {
+@@ -203,6 +209,8 @@ impl Shaders {
              custom_close: RefCell::new(None),
              custom_open: RefCell::new(None),
              custom_move: RefCell::new(None),
@@ -1059,7 +1059,7 @@ index 309f224c231a68ebe194926278a287452ffe831a..464a3bd4b222ebce790e7ac6b9a7a514
              fragment_mesh: RefCell::new(None),
              fragment_source: RefCell::new(None),
              pointer_wobble,
-@@ -574,3 +582,54 @@ pub fn mat3_uniform(name: &str, mat: Mat3) -> Uniform<'_> {
+@@ -577,3 +585,54 @@ pub fn mat3_uniform(name: &str, mat: Mat3) -> Uniform<'_> {
          },
      )
  }

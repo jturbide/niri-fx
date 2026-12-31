@@ -10,7 +10,7 @@ cannot change your desktop.
 ## Choose a look
 
 A **look** is an effect for opening windows plus an effect for closing them.
-**Looks** shows the recommended ones, and **See all 45 looks** shows the rest.
+**Looks** shows the recommended ones, and **See all 51 looks** shows the rest.
 Point at a card to play it there. Selecting a look only previews it. **Surprise me** picks
 one for you.
 
@@ -39,6 +39,9 @@ pointer wobble.
 Built-in looks only set open and close. Resize works in normal Niri once you choose a
 style for it. Move, swap and pointer wobble can be previewed anywhere but need the
 [NiriFX session](session.md) to run.
+
+Some looks suggest parts that match them. **Add matching…** beside the look's name adds
+them in one step, and Undo removes them.
 
 **Tune** beside an action opens the **Detailed editor** with every option for that
 effect. **Advanced controls** shows the less common ones. The

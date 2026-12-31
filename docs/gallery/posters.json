@@ -15,6 +15,10 @@
     "source": "ebbc209438310d7f9b8884e1d36d7b444c82035a1d7df61c7157c888956c7a65",
     "poster": "f5b055d316836f168c015501645354b83cd782cb7fec7f660fa321291aa6e51a"
   },
+  "preset-block-burst": {
+    "source": "9c20d174a5edf9eec1b78c46d8600e3607396785fe50a42a4b45c74d46ccfe66",
+    "poster": "c585353ad5150095358224f7da24047d6e594714ebae31e23b3546860ca5853b"
+  },
   "preset-bubble-burst": {
     "source": "bbb3b1f89ed8d72b2a4525e186f0ee4b133019bcfa3398a0cf7c745a69cd6d9f",
     "poster": "85a94338398c41a3f90d155ad01fee1fde1aed22ab1dd4ac40c3a9a9e429a2c1"
@@ -66,6 +70,10 @@
   "preset-hex-swarm": {
     "source": "de44c1d070e1d594fa7fd94afcd21f8de3871555b800b20317514d9300e9f705",
     "poster": "6b45ab32ed7af670e0bbb1194c3f746f473cdec31695b09a918a839f278a2bed"
+  },
+  "preset-leaf-spread": {
+    "source": "64317ed4596e313c6744f80d2152de3a6b7c29143ce639f96c1a412a9e43f9fc",
+    "poster": "1f935682299bc3bc563fb7d76b9bddb04c7a51bb752abffba543669dd15476ba"
   },
   "preset-mixed-confetti": {
     "source": "e3e75285bdefe6c108b06aa99bd498948defaba49cb6cf6d24db35475c4f799f",
@@ -203,6 +211,10 @@
     "source": "7bcbc95fc35b0b9e302ad747e07e9e902b8343d7c72e8ec0435d3ddb47d0f6ed",
     "poster": "6bec590bfd4154a943af9b2c719408471ab8bace4d730d11d71abf5cf4333dbb"
   },
+  "profile-compiz-show": {
+    "source": "beb3a9ce649ee5e111889e394d56bf37d093a2de33e8b67c65f184652a15fc43",
+    "poster": "d9b01efe878c5e11ecb19034f19277b6229591562cbd189053de7619342c7c50"
+  },
   "edge-ripple-expressive": {
     "source": "1e0c59cb59cb9861a7742e9a32f7fb1e4dfdabc226d0de1b9ddd5f8348aa6914",
     "poster": "f654f5342074c2bb17a1ee207fb69f549fb96409dcffdb2b25792a885c207f37"
@@ -274,6 +286,10 @@
   "native-close-during-open": {
     "source": "a00f3f91bcc0c33ae8919951372aa7dd7f892d7e1cb0ba93ae2b2d62f53a9599",
     "poster": "950ad89caf2a8332e2f2b53051fcaed7b85bf057f30df1495c46e0ee4cc873cb"
+  },
+  "native-compiz-show": {
+    "source": "971fb9f5f67131c2032d9a924638e22c67a73bee6b931458005016b4b3413f11",
+    "poster": "0e7f9f7e2b8c542c59c51dd5e8f0c94af458900a33fd8e3deeb77b06638ac967"
   },
   "native-floating-cycle": {
     "source": "4487c363a323ef5200527f8d39414d9b9a741212067d53d1fa4b81925985cfb3",
@@ -607,6 +623,26 @@
     "source": "18ed3619280746dda3ba196ecb5ad7174cc53bd52d7441c636fc48e97478e072",
     "poster": "46236ee172330988ecc5d98257841924082c246e40eae8dc757b8444a652aeee"
   },
+  "native-compiz-beam": {
+    "source": "4d20aac01991c91ed3b31e4b03848693336a0604075ddd7b78101da53b19238b",
+    "poster": "15c88f5e1e86966646ab692325a31e3d2e8ca46662b32b07f4f2e0198a3ab8d2"
+  },
+  "native-compiz-classic": {
+    "source": "091bc8f3f741f5ad0568942245bc63c1fd96c9c16c59baac83550aa6864c0a82",
+    "poster": "7761b49fbf4bd7a7f8919081f9ed9db6d9931cd6806a9ebb9a3aa8461a753488"
+  },
+  "native-compiz-dream": {
+    "source": "886bdfe326312c0e5c48ad6e8d344e530c494e1e6a1b20e20fb0f246c203757f",
+    "poster": "a605b3b7bc54c022d061dcb3473b387b810117da3bfc59063a2cfff708084e4b"
+  },
+  "native-compiz-fire": {
+    "source": "2638c6b8c28c14aa2387d9bd793793510beee1a0cf6f08939ce1b5d685cbb1a1",
+    "poster": "d9dc7c5e6ed0f56a56958aa61048f06a915be9fc075ad92d1859b737db3321a7"
+  },
+  "native-compiz-lamp": {
+    "source": "71dc5fb420fa7e8dbd2021ac66f2b1854c935a605723877253adc57ccafaa689",
+    "poster": "cc3332bac4fea496688165c6c9d5c0043dc59ea5199288982cff9ced6ebc2052"
+  },
   "native-rapid-reversals": {
     "source": "b9cd68c99009b06d8d82393a6982780c042134ad8bac51c176983f8f5b72b930",
     "poster": "9c3458ec3ae2efe4943dc16b7061e9387c1cd9f26e81f3fb89064937e9c0a9cc"
@@ -632,16 +668,20 @@
     "poster": "ef29c5ad2d755fd5c23c5a2994b5f762f2a44546b117c0e0d1bddc1eebcd16dc"
   },
   "native-pointer-gentle": {
-    "source": "e1608db2182cda63165908d64fcb8d5184e31ffb9f25225e59f90cf163eccb0f",
-    "poster": "0b1cf58a476fa0b7c97b34577d6bd518ac5758f834df1dc9dd35c3bfd4c398b8"
+    "source": "0964ee3126fff782456e57fd800a695ef34abbba6677cc4b6654d835b034aaa1",
+    "poster": "113cea1f8c4ee0408e58ae4e02cef3f58757685e79e7c4b4aefb2d1693fc080c"
   },
   "native-pointer-release-settle": {
-    "source": "d6e01a12f7d761ad638053311e1a58741e295d5311a234d0177bbbc07850af7f",
-    "poster": "36e0d7369ab8c0e7491b615b85c59b29ff55ac8a8ba772a0490893c8a8b38ae7"
+    "source": "387c25c913aaddf796852ba35935061b045ae2b5b2a2a84029f5aecdc3e0647f",
+    "poster": "a30aea01978a7dc588e95d46ffb19e27728ec84ff9440901c3a78fee01ffae39"
   },
   "native-pointer-rubber-sheet": {
-    "source": "5244b8fb019e63496cc4c36068cc052472f297d6195ac1bf44745c76d6d296e1",
-    "poster": "7d4244c1dd30e08c731b22ab38079d502d27af54b24813c50a62b84d6f509c74"
+    "source": "5766c40806131a6b4a18f29c660e2d9914a905bcdb7e634c2b3bd32eceb10315",
+    "poster": "2b6941b4a3651dc9ff595d39d9a1d9281a7e8cc1fb5a0280341e1271de763863"
+  },
+  "native-pointer-wobbly-windows": {
+    "source": "427e7c4fa461a41811205233a1dfd6292f06c347847ee383e793f0c1391cc468",
+    "poster": "90101ffa097d75f70640f076f05fbd5c1f5561667451b15336232a0fa5d65683"
   },
   "profile-snappy": {
     "source": "8f821de332f78937b1649844f5293accc925ad6af579dd245d02bf458a441f6e",
@@ -1063,6 +1103,74 @@
     "source": "fecfe582f6dd94144a51a777a2f21d47f7d426927ac6d97d7fc65ddd7a654c32",
     "poster": "59b2ff717f2badcdae7710fd1454a77fe32a209a2bee15ac7d5bbc03902f0f5e"
   },
+  "preset-beam-up": {
+    "source": "b9cf32e2f9ef1498a89d23b3c2224fc74695448bf7447bae03c762791cf2df6f",
+    "poster": "ea02a9d0fc83520fa3774b27f3e22aabd8166fa14ffb754452cb36d8ffaba868"
+  },
+  "preset-curved-fold": {
+    "source": "442a0d9bdc8d09a8c52bd80d6b9e4b10d867207c05e2ebd5a8a1b0326f8de24c",
+    "poster": "f9c67cfefd11a04c9dc24f8aee0cad66489fa73858083ee592bce798ac3bc85d"
+  },
+  "preset-domino-fall": {
+    "source": "c072e74e4c63f6e8f409b1eff3911992dda35cd498b96c8e8ee40a511f1192b9",
+    "poster": "c9e27079921fb21733a44622b25543a770a7291975f6ca9ab59dd1c8e4c36f5e"
+  },
+  "preset-dream-wave": {
+    "source": "2ae6c28b0e0b610cfd5665587b0ead91f86ac67e28479b6d63b156d7d0df4cfa",
+    "poster": "78ea83b6188aba517b55923dcf95cc426607b9c58b0bd979101d0bd336ee1822"
+  },
+  "preset-fire-line": {
+    "source": "eeb4e0f2be5e0fd6c48b84c697b62f50f0a3b615719ea6942f9ab4f8933f56fe",
+    "poster": "98337ef1c3993f90828ac456a409067804de4d7b9387a0d7c2010e6d24f2149d"
+  },
+  "preset-glide-away": {
+    "source": "5efcc40ec0adade0edb90b483529050f278fe981a59b6651061c07fd36e2c0a6",
+    "poster": "09668fd73916cf5c69e552b23e1ba8fd69d93751a27b8dc1dfb31790186ce1bc"
+  },
+  "preset-magic-lamp": {
+    "source": "7db5e5b394cdb76c68a6f02f866a3bff4ba5d157773ba1e6d3324b8fd6f0e2c9",
+    "poster": "8fd5333f4c4249688e817282ef5d6d05860303faea85b297667ca5cc1637a1ea"
+  },
+  "preset-mystic-fire": {
+    "source": "097bb24f058782b25a24f933cece6c2e195f9fae8161a346fdd49c58ab99b89f",
+    "poster": "796473d29d1713a83c6f213bc5df0e5ba99ac292d28f6bcc9235154869ff2421"
+  },
+  "preset-sidekick-spin": {
+    "source": "826cf650eff4aa71c3a8a69db8b7f43453d3eb1935c85eb2db8b9ee67632b419",
+    "poster": "1e812b7845db4c08ca62c036b57b7e7d795bf59fefa51d01792f1f56b9915b01"
+  },
+  "preset-wavy-lamp": {
+    "source": "170915751e7293ce58be79c3f826255d41f27dcf4d4d4ffb60ef33c7b35aa614",
+    "poster": "13d0cd481a03473257dda9e238fd4d6bd42fe073419f82719af8261c74d08487"
+  },
+  "preset-zoom-back": {
+    "source": "d38b52c4ab4c64dbc3ea13d761d29ae6dd64b41f90cb08eca6f15e12dec13084",
+    "poster": "006b602e819e50440537968a42a944d237df58c40d2ae96e916c3431f69d2db4"
+  },
+  "profile-compiz-beam": {
+    "source": "30a4f005ff5c662e0e046b8587cce1feaf6a8e1fd04e9d6620738c886e18a061",
+    "poster": "8aed38819ea1c70e629b55f92b945adf593a23ae40b79c4357f26e8739585364"
+  },
+  "profile-compiz-classic": {
+    "source": "58c3e998a5e0963a002e923c272eb40e2023e31ac0f8ab22b24666e869883248",
+    "poster": "206b9230ae086ea4b1b03105abda73cdd5ff811c99f8c6ea3fa06969b6ec2a23"
+  },
+  "profile-compiz-dream": {
+    "source": "169741cf30bfdf0ec289a56928f8d70d0edadf5b41db3f607d1ef5376bca70f9",
+    "poster": "bed17c9ef016e9ca1f64996d2a96c185c60e21ce76ed8a9ee71d1772d00e2cab"
+  },
+  "profile-compiz-fire": {
+    "source": "f94f88cf31064f1edf1916d14922fc09ccf368e5b0d7df4eb321b891865cba89",
+    "poster": "7744e221fe12c0b8e525ce195b28d4022d8a6889c731942a2e23ec6c1f58cbff"
+  },
+  "profile-compiz-lamp": {
+    "source": "8ab83578870d1bad50a44b59ac9d80936d5dfe6f5dd029310e6cfb58f8bd63c5",
+    "poster": "ddbababcd5c90fea4cf67e2c03aa5b3391964a580b02a6bc2a301dff9a162f5a"
+  },
+  "pointer-preview-wobbly-windows": {
+    "source": "0c1fe27b522309af56fa66f7576b3a165ede288723140f0260a03eac5e57ae2d",
+    "poster": "3d85fca4b6f0bef8a7c75f11e6be66203e532a1fc8ea21f6a9dd595084a55516"
+  },
   "native-resize-close-comparison": {
     "source": "047ad6056e00b83e08f58b5333f30bb7c764ff6b1fe80629179227bb2c56be05",
     "poster": "d4d2fff25822ca03bcacf2b9f582ce5d03c6f9e29854301735edc1b0fc3246a7"
@@ -1120,24 +1228,24 @@
     "poster": "5671aa93dedc795772bd48059bbcc9a01a6379832fa5d2e9f9ca26f7058f011d"
   },
   "workflow-library": {
-    "source": "ab1406f7237a069a1f71c35ccf31150b5912e462a7a6dec38d24cc6ea462a882",
-    "poster": "ae05fe7623b69890a999ccc14a1f0fcbe790c6c2d7897ef25eff5664539fb500"
+    "source": "f2acfd3d22a423d334b633c773a78dcdcf7959b7434a42395812c0a4ebcd3c13",
+    "poster": "9c5dbf7c549f8a32f01ea81a443624b34312d13d48cec702cc30e445621a1dc0"
   },
   "workflow-noctalia": {
     "source": "27732051f7f10db35efe5353d3bd5f5348fc1ee0465dfcdf4d121b2dde5bbcde",
     "poster": "9a47355163b28217a2430b1eb6863f282ef467cddb3c047f55eb2e4fea95472a"
   },
   "workflow-portable-recipe": {
-    "source": "07f4479642e32555eb2405216dcaf7cd1853474e40f61095ceabc386709fa329",
-    "poster": "a10781dd9d8e6c932b06704d2a8f7c9f39053ded7cca42e39a735d304e7c7eb2"
+    "source": "a922d3b4a1d8d44b3af8f6065bbe1513266de3349e6c357d0b0a18bba0be5fd9",
+    "poster": "b3371577d816da5a077a407a9575c620b3d10693fa74d541cadd58454fe48dfc"
   },
   "workflow-quickshell-picker": {
     "source": "2b1952348b7294de078d1770b2d9f261ea1439edc7fbcd62b71e5d7f3cd093d3",
     "poster": "95a2528a9b3e809c35fae6e6b8c2cd0defc69fa7811ee927aae5ff096047e3b1"
   },
   "workflow-studio-profile": {
-    "source": "c83f862b3ecff5b66558e7c54e923438ead5b5620c2809e5f675a2b57b119b4d",
-    "poster": "4a749af8c65eae89e02cd59b53510f114aa60ba2b8660fc396a6067c964ecda8"
+    "source": "ecb1a8a36443c34b9752d1d55749a4218486a54af6bf247631c940bf977b3b48",
+    "poster": "94cce274ffc2931807a17cb43d818379ced771538e935c0c677a11c2f1ef0584"
   },
   "workflow-terminal": {
     "source": "f0c904a72c7c53e44718c2be5d8b963144c859979216ce572d23e5cf50985101",

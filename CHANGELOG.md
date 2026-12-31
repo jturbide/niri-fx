@@ -7,6 +7,19 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.28.0 - 2026-12-31
+
+### Added
+
+- Six looks that recreate classic Compiz desktops: Compiz Classic, Fire, Lamp, Beam, Show
+  and Dream, with 13 presets such as Magic Lamp, Fire Line, Beam Up and Domino Fall.
+  Open, close and resize play in normal Niri.
+- **Wobbly Windows**, a drag style for the NiriFX session in which the whole window ripples
+  like cloth from the point you hold. The harder you move it, the more it wobbles.
+  It needs the session from this version.
+- Studio can add a look's matching resize, move, swap and drag in one step. On the command
+  line, `profile --action-set` accepts `--include-swap` and `--include-pointer`.
+
 ## 0.27.0 - 2026-12-31
 
 ### Added

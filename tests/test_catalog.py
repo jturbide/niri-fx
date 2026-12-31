@@ -215,8 +215,8 @@ class CuratedProfileTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(PRESETS), 104)
-        self.assertEqual(len(PROFILES), 45)
+        self.assertEqual(len(PRESETS), 117)
+        self.assertEqual(len(PROFILES), 51)
         for name, (opening, closing, _) in PROFILE_RECIPES.items():
             if name in PROFILE_TUNING:
                 continue

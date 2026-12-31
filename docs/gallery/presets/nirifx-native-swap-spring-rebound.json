@@ -123,6 +123,9 @@
     "material_angle": 0,
     "material_x": 0.5,
     "material_y": 0.5,
+    "retro_motion": "glide",
+    "retro_depth": 0.5,
+    "retro_mix": 0,
     "movement_strength": 0.86,
     "movement_focus": 0,
     "movement_ms": 640

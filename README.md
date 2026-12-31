@@ -19,7 +19,7 @@ button.
 | **Molten Gold** | **Fragment Flow** | **Event Horizon** |
 | ![A window pours in as liquid gold, then melts](docs/gifs/profile-molten-gold.gif) | ![Fragments assemble into a window, then collapse inward](docs/gifs/profile-fragment-flow.gif) | ![A window unwinds from a swirl and is pulled back in](docs/gifs/profile-event-horizon.gif) |
 
-There are **104 presets** and **45 ready-made looks**. See them all in the
+There are **117 presets** and **51 ready-made looks**. See them all in the
 [gallery](https://jturbide.github.io/niri-fx/gallery/), or
 [try them in your browser](https://jturbide.github.io/niri-fx/studio/) without
 installing anything.
@@ -86,6 +86,8 @@ iNiR, DankMaterialShell and Noctalia manage their own Niri config. Follow
 | <img src="docs/gifs/small/profile-spring-and-ember.gif" alt="A window springs open, then erodes with glowing edges" width="180"> | <img src="docs/gifs/small/preset-pixelate.gif" alt="A window breaks into coarse pixels" width="180"> | <img src="docs/gifs/small/preset-iris-bloom.gif" alt="A window opens and closes like a camera shutter" width="180"> | <img src="docs/gifs/small/preset-ghost-wisps.gif" alt="A window thins into wavy threads" width="180"> |
 | **Deep Freeze** | **Sandfall** | **Torn Fabric** | **Emerald Smoke** |
 | <img src="docs/gifs/small/preset-deep-freeze.gif" alt="Ice grows across a window" width="180"> | <img src="docs/gifs/small/preset-sandfall.gif" alt="A window crumbles into a dune" width="180"> | <img src="docs/gifs/small/preset-torn-fabric.gif" alt="A window rips down the middle" width="180"> | <img src="docs/gifs/small/preset-emerald-smoke.gif" alt="A window turns into green smoke" width="180"> |
+| **Magic Lamp** | **Fire Line** | **Beam Up** | **Compiz Classic \*** |
+| <img src="docs/gifs/small/preset-magic-lamp.gif" alt="A window is drawn down into a lamp" width="180"> | <img src="docs/gifs/small/preset-fire-line.gif" alt="Fire burns a window from the top down" width="180"> | <img src="docs/gifs/small/preset-beam-up.gif" alt="Light beams carry a window away" width="180"> | <img src="docs/gifs/small/native-compiz-classic.gif" alt="Windows glide, swap and wobble as they are dragged" width="180"> |
 | **Resize** | **Workspaces** | **Swap \*** | **Drag \*** |
 | <img src="docs/gifs/small/elastic-resize.gif" alt="A window stretches into its new size" width="180"> | <img src="docs/gifs/small/stock-balanced-motion.gif" alt="Workspaces and the overview slide into place" width="180"> | <img src="docs/gifs/small/native-swap-ribbon-transfer.gif" alt="Two windows trade places as ribbons" width="180"> | <img src="docs/gifs/small/fragment-preview-tear.gif" alt="Pieces trail behind a dragged window" width="180"> |
 

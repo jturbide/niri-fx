@@ -182,6 +182,16 @@ def parser():
         help="Include the set's NiriFX movement choice in JSON; does not activate it",
     )
     profile.add_argument(
+        "--include-swap",
+        action="store_true",
+        help="Include the set's NiriFX swap choice in JSON, where it has one",
+    )
+    profile.add_argument(
+        "--include-pointer",
+        action="store_true",
+        help="Include the set's drag wobble in JSON, where it has one",
+    )
+    profile.add_argument(
         "--resize",
         "--resize-preset",
         dest="resize_preset",
@@ -516,11 +526,18 @@ def main(argv=None):
                 effect = ACTION_SETS[arguments.action_set].profile(
                     include_resize=arguments.include_resize,
                     include_movement=arguments.include_movement,
+                    include_swap=arguments.include_swap,
+                    include_pointer=arguments.include_pointer,
                 )
                 name = arguments.name if arguments.name is not None else title(arguments.action_set)
             else:
-                if arguments.include_resize or arguments.include_movement:
-                    raise ValueError("--include-resize and --include-movement require --action-set")
+                if (
+                    arguments.include_resize
+                    or arguments.include_movement
+                    or arguments.include_swap
+                    or arguments.include_pointer
+                ):
+                    raise ValueError("The --include options require --action-set")
 
                 def choose(value, default=None):
                     value = value if value is not None else default

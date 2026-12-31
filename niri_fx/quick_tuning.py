@@ -34,9 +34,21 @@ INTENSITY_RULES = (
     },
     {"family": "distortion", "parameter": "distortion_strength", "range": (4, 80)},
     {"family": "hexagons", "parameter": "hex_spread", "range": (0.3, 2)},
+    # Light only matters to the glowing motions; depth is what the others show.
+    *(
+        {
+            "family": "retro",
+            "when": {"retro_motion": motion},
+            "parameter": "light_intensity",
+            "range": (0.3, 1.5),
+        }
+        for motion in ("beam", "fire", "domino")
+    ),
+    {"family": "retro", "parameter": "retro_depth", "range": (0.15, 1)},
     *(
         {"family": family, "parameter": "light_intensity", "range": (0.2, 1.5)}
         for family in PARAMETERS["light_intensity"]["families"]
+        if family != "retro"
     ),
 )
 

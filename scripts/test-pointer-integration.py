@@ -183,7 +183,7 @@ def main():
                         assert ("custom-shader" in exported.split("window-movement {", 1)[1]) is (
                             move and selected.movement != "off"
                         )
-                        assert capabilities()["pointer_wobble"] == 2
+                        assert capabilities()["pointer_wobble"] == 3
                         doctor()
                         post("/restore", {})
                         wait_for(lambda: not capabilities()["configured"], "pointer restore reload")

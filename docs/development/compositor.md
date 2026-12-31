@@ -6,7 +6,7 @@ patches from [`experimental/`](../../experimental/README.md), applied in this or
 | Patch | Adds |
 | --- | --- |
 | `niri-movement.patch` | A shader for moving windows, and smooth handoffs when moves, resizes and closes overlap |
-| `niri-pointer-wobble.patch` | Whole-window bending while dragging |
+| `niri-pointer-wobble.patch` | Whole-window bending while dragging, as one piece or as a sheet |
 | `niri-fragment-drag.patch` | Pieces that trail the window while dragging |
 | `niri-swap.patch` | A separate shader for `swap-window-left` and `swap-window-right` |
 
@@ -63,6 +63,13 @@ Two private requests, `niri msg -j niri-fx-capabilities` and
 `niri msg -j niri-fx-frame-timings`, report what the running renderer supports. NiriFX
 compares the running executable and this report before it enables a native effect. A version
 number or a config that parses is never taken as proof.
+
+`pointer-wobble` leans the window with one spring. Adding `sheet` uses 16 masses linked by
+springs in a grid instead, drawn as a curved surface, so the window ripples. `frequency` and
+`damping` then set each link. The simulation runs in fixed 1/240 s steps, and the bend
+grows with the speed of the drag, up to nine tenths of the window's short side. The private pointer report returns `pointer_wobble` 3 when
+the renderer has the sheet, and 2 without it; NiriFX accepts both but refuses to
+activate `sheet` without 3.
 
 ## How overlapping animations behave
 

@@ -85,7 +85,7 @@ class Profile:
         if self.motion is not None:
             document["motion"] = asdict(self.motion)
         if self.pointer is not None:
-            document["pointer"] = asdict(self.pointer)
+            document["pointer"] = self.pointer.settings()
         if self.fragment_motion is not None:
             document["fragment_motion"] = asdict(self.fragment_motion)
         return document

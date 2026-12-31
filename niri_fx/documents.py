@@ -28,6 +28,10 @@ LATER_SETTINGS = {
     "material_y",
     # 0.26
     "drawing",
+    # 0.28
+    "retro_depth",
+    "retro_mix",
+    "retro_motion",
 }
 
 

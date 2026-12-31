@@ -7,12 +7,15 @@ has not been measured.
 ## Results
 
 **Integrated GPU.** A 60 Hz display leaves 16.7 ms per frame. On an AMD Radeon 610M at
-1080p with an 1840×1000 window, the slowest frame of all 104 presets fits. The highest are
+1080p with an 1840×1000 window, the slowest frame of all 117 presets fits. The highest are
 Core Detonation at 16.5 ms, Checker Scatter at 16.0 ms, Tidal Fragments and Chaotic
 Confetti at 15.9 ms, and Triangle Shatter at 15.5 ms. Shattered Glass peaks at 14.7 ms and
 the other material effects at about 10 ms or less. At 1440p, Shattered Glass peaked at
 27 ms when last measured, for 0.26. This was a browser test of drawing time for one closing
 window, so Niri's own work comes on top.
+
+The classic desktop presets added in 0.28 peak at 14.7 ms for Leaf Spread, 8.4 ms for Block
+Burst and about 7 ms or less for the rest, measured the same way at 1080p.
 
 The families added in 0.27 were also measured at 2560×1440 with a 1600×1000 window (slowest
 frame): Paper folding 6.5 ms, Lightning 13.3 ms, Butterflies 13.4 ms and Portal 14.2 ms.

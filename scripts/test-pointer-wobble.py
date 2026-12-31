@@ -13,7 +13,7 @@ import signal
 import subprocess
 import sys
 import time
-from dataclasses import asdict, replace
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,11 +72,13 @@ def exercise(name, protocol, *, capture=False):
     binary, build, _ = experiment(pointer_wobble=True)
     preset = PRESETS[name]
     wobble = preset.wobble
+    # Cloth keeps rippling longer; every release has ended after two seconds.
+    rest = 2.1 if wobble.sheet else 0.75
     with PointerSession(config(wobble), binary=binary, width=1280, height=800) as session:
         capabilities = json.loads(session.msg("-j", "niri-fx-pointer-capabilities"))[
             "NiriFxPointerCapabilities"
         ]
-        assert capabilities["pointer_wobble"] == 2
+        assert capabilities["pointer_wobble"] == 3
         assert capabilities["renderer_verified"]
         assert capabilities["configured"]
         assert capabilities["enabled"]
@@ -124,7 +126,7 @@ def exercise(name, protocol, *, capture=False):
             returning = grab(session, pointer, primary)
             pointer.path((returning, initial_pointer), 0.55, synchronize=False)
             pointer.release()
-            time.sleep(0.75)
+            time.sleep(rest)
             cycle_after = session.capture("cycle-after")
             time.sleep(0.15)
             stop(recorder, signal.SIGINT)
@@ -155,7 +157,7 @@ def exercise(name, protocol, *, capture=False):
             end = (start[0] - 120, start[1] + 30)
             pointer.path((start, end), 0.2)
             active = session.capture("held-active")
-            time.sleep(1.0)
+            time.sleep(max(1.0, rest))
             idle = session.capture("held-idle")
             time.sleep(0.3)
             quiet = session.capture("held-quiet")
@@ -268,7 +270,7 @@ def exercise(name, protocol, *, capture=False):
             renderer = renderer[1]
             evidence = {
                 "preset": name,
-                "wobble": asdict(wobble),
+                "wobble": wobble.settings(),
                 "capabilities": capabilities,
                 "checks": checks,
                 "pointer_acknowledgements": pointer.timings,
@@ -296,7 +298,7 @@ def exercise(name, protocol, *, capture=False):
                             "mode": "pointer",
                             "pointer_preset": name,
                             "config_source": f"examples/experimental/pointer-wobble-{name}.kdl",
-                            "pointer_wobble": asdict(wobble),
+                            "pointer_wobble": wobble.settings(),
                             "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
                             "bytes": dest.stat().st_size,
                             "fps": 50,

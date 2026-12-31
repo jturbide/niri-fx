@@ -32,10 +32,10 @@ function nativeSource(path) {
   );
   return lines.map((line) => line.slice(1)).join("\n") + "\n";
 }
-function near(actual, expected, label) {
+function near(actual, expected, label, tolerance = 1e-8) {
   assert(Number.isFinite(actual), label + " must be finite");
   assert(
-    Math.abs(actual - expected) <= 1e-8,
+    Math.abs(actual - expected) <= tolerance,
     `${label}: ${actual} differs from native ${expected}`,
   );
 }
@@ -67,6 +67,17 @@ test("browser samples match native Rust across damping, release, regrab and adve
             );
         for (const field of ["released", "moving"])
           assert.equal(actual[field], expected[field], `${trace.name} at ${item.at}: ${field}`);
+        assert.equal(!!actual.controls, !!trace.config.sheet);
+        // Native control points are single precision, as the GPU receives them.
+        for (const axis of trace.config.sheet ? [0, 1] : [])
+          actual.controls[axis].forEach((value, i) =>
+            near(
+              value,
+              expected.controls[axis][i],
+              `${trace.name} at ${item.at}: ${axis},${i}`,
+              1e-4,
+            ),
+          );
         assert(Math.hypot(...actual.deformation) <= 64 + 1e-8);
         samples++;
       } else if (item.op === "release") spring.release(item.at);
@@ -175,6 +186,45 @@ test("release and repeated grab preserve displayed displacement and zero strengt
   assert.equal(off.sample(16).moving, false);
 });
 
+test("harder drags wobble the sheet clearly more", () => {
+  const peak = (speed) => {
+    const spring = createPointerSpring(
+      { strength: 1.3, damping: 22, frequency: 5, sheet: true },
+      [0.33, 0.03],
+      0,
+      [900, 600],
+    );
+    let lag = 0;
+    for (let time = 8; time <= 360; time += 8) {
+      spring.push([speed * 0.008, 0], time);
+      lag = Math.max(lag, -Math.min(...spring.sample(time).controls[0]));
+    }
+    return lag;
+  };
+  assert(peak(100) < 25, "a slow drag only leans");
+  assert(peak(800) > peak(100) * 6, "a brisk drag bends");
+  assert(peak(2500) > peak(800) * 2, "a hard drag is not held back");
+});
+
+test("the sheet holds the grabbed point, ripples past rest and settles", () => {
+  const spring = createPointerSpring(
+    { strength: 1.3, damping: 22, frequency: 5, sheet: true },
+    [0, 0],
+  );
+  for (let time = 0; time < 160; time += 8) spring.push([20, 0], time);
+  let sample = spring.sample(160);
+  assert(Math.abs(sample.controls[0][0]) < 1e-9, "the corner under the pointer does not lag");
+  assert(sample.controls[0][15] < -100, "the far corner trails the pointer");
+  let overshoot = 0;
+  for (let time = 170; time < 1600; time += 10)
+    overshoot = Math.max(overshoot, spring.sample(time).controls[0][15]);
+  assert(overshoot > 5, "the far corner swings past rest");
+  spring.release(1600);
+  sample = spring.sample(3600);
+  assert.equal(sample.moving, false);
+  assert(sample.controls.flat().every((value) => value === 0));
+});
+
 test("invalid controls and times fail clearly, and invalid pointer deltas leave native state alone", () => {
   for (const config of [
     null,
@@ -185,6 +235,7 @@ test("invalid controls and times fail clearly, and invalid pointer deltas leave 
     { ...defaults, damping: 9 },
     { ...defaults, frequency: 1 },
     { ...defaults, frequency: 17 },
+    { ...defaults, sheet: 1 },
   ])
     assert.throws(() => createPointerSpring(config), /valid strength/);
   for (const time of [NaN, Infinity, -1])

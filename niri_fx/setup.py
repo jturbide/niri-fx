@@ -435,6 +435,14 @@ def plan_setup(args, effect, custom=None):
                 "The full niri-fx package includes the session. For a build of your own, run "
                 "doctor --niri-binary PATH to check it."
             )
+        if (
+            pointer_settings.sheet
+            and pointer.get("session", {}).get("contract", {}).get("pointer_wobble") != 3
+        ):
+            raise ValueError(
+                "Wobbly Windows needs a newer NiriFX session than the one running. Update it, log in "
+                "again, or choose another wobble style."
+            )
         notes.append(
             "Pointer settings are explicitly enabled for Apply and the running renderer contract is verified."
         )

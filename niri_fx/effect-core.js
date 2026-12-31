@@ -97,7 +97,12 @@ function createEffectCore(catalog) {
         .replace(
           /^\/\/@if ([A-Z]+)\n([\s\S]*?)(?:^\/\/@else\n([\s\S]*?))?^\/\/@end\n/gm,
           (_, name, enabled, otherwise = "") =>
-            !resizing && !moving && p[name.toLowerCase()] > 0 ? enabled : otherwise,
+            !resizing &&
+            !moving &&
+            ((["LANDING", "DEPTH"].includes(name) && p[name.toLowerCase()] > 0) ||
+              (p.family === "retro" && p.retro_motion === name.toLowerCase()))
+              ? enabled
+              : otherwise,
         )
         .replace(/@([A-Z_]+)@/g, (_, key) => {
           if (!Object.hasOwn(tokens, key)) throw new Error("Unknown shader token: " + key);
@@ -298,9 +303,13 @@ function createEffectCore(catalog) {
       !data ||
       typeof data !== "object" ||
       Array.isArray(data) ||
-      Object.keys(data).sort().join() !== "damping,frequency,strength"
+      !["damping,frequency,strength", "damping,frequency,sheet,strength"].includes(
+        Object.keys(data).sort().join(),
+      )
     )
-      throw new Error("Pointer settings require strength, damping and frequency only.");
+      throw new Error(
+        "Pointer settings require strength, damping and frequency, with sheet as the only option.",
+      );
     const settings = {};
     for (const [key, [low, high]] of Object.entries(catalog.pointer_limits)) {
       const value = data[key];
@@ -312,6 +321,10 @@ function createEffectCore(catalog) {
         throw new Error("Pointer " + key + " must be a whole number.");
       settings[key] = value;
     }
+    if ("sheet" in data && typeof data.sheet !== "boolean")
+      throw new Error("Pointer sheet must be true or false.");
+    // Omit the default so earlier documents and links stay unchanged.
+    if (data.sheet) settings.sheet = true;
     return settings;
   }
   function normalizeFragmentMotion(data) {
@@ -427,7 +440,7 @@ function createEffectCore(catalog) {
     if (!document.actions || document.pointer == null)
       throw new Error("The profile must explicitly choose pointer settings.");
     const settings = normalizePointer(document.pointer);
-    return `        pointer-wobble {\n            strength ${glslNumber(settings.strength)}\n            damping ${settings.damping}\n            frequency ${settings.frequency}\n        }\n`;
+    return `        pointer-wobble {\n            strength ${glslNumber(settings.strength)}\n            damping ${settings.damping}\n            frequency ${settings.frequency}\n${settings.sheet ? "            sheet\n" : ""}        }\n`;
   }
   // Share links contain validated parameter data only. Omit unchanged defaults
   // to keep links readable by browsers; decoding uses the regular import rules.

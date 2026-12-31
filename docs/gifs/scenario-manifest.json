@@ -38,25 +38,25 @@
       "bytes": 1175301,
       "sources": {
         "examples/profiles/pointer-preview-gentle.json": "2a9049652d7a170d7bfd40f0070c42eda0619adf3ed287c476aa338f31fd5d37",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
-        "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
+        "niri_fx/pointer-preview.js": "4e73fef199d8d9d14fafcb244dc2aab111292be181fe96002c0e655b7ce0302a",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "niri_fx/shaders/gravity.glsl": "4209a5229e5308f85363825e0b72e580a51d8fbdea4a423593111c6ecb9a7f90",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "scripts/record-pointer-preview.mjs": "08b51f153cc61ed3d4632ca76ba3e00a322d9a1296fb97bd8dc8a6b860f654e1"
+        "scripts/record-pointer-preview.mjs": "becf5425fd9e61176830724edb0b8c09973f7c6e7f291234d8b3c4a9a8d541c5"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "76301849155204fadb020483b00d9e462b6c232e9f27ddc3a36aecf12f8f5047",
-        "inputs_sha256": "129c5eb4706b806be5d9067d8d04ad641500873dcf10bd233d81b64e37d5c87b",
+        "preview_sha256": "6e96005f92f4607ab0f677b49f18717621e0eaaa8cccfe72e0ea9c5ff2cf8920",
+        "inputs_sha256": "dd3b6624a06669cc6ca0b9c9afa94b44f2ae22194b6628a4fa341fea0a238bf4",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -82,25 +82,25 @@
       "bytes": 1213550,
       "sources": {
         "examples/profiles/pointer-preview-rubber-sheet.json": "bd4c24355ea56916cb1115cbdde491a543de600642812bebd27f9287a569d884",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
-        "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
+        "niri_fx/pointer-preview.js": "4e73fef199d8d9d14fafcb244dc2aab111292be181fe96002c0e655b7ce0302a",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "niri_fx/shaders/gravity.glsl": "4209a5229e5308f85363825e0b72e580a51d8fbdea4a423593111c6ecb9a7f90",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "scripts/record-pointer-preview.mjs": "08b51f153cc61ed3d4632ca76ba3e00a322d9a1296fb97bd8dc8a6b860f654e1"
+        "scripts/record-pointer-preview.mjs": "becf5425fd9e61176830724edb0b8c09973f7c6e7f291234d8b3c4a9a8d541c5"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "9c474780a0e72ed8be99f4c239bd073fa5087948d6a8cb43c8d495067a2bb4b1",
-        "inputs_sha256": "129c5eb4706b806be5d9067d8d04ad641500873dcf10bd233d81b64e37d5c87b",
+        "preview_sha256": "78e8dfb857fe18ecfa3ef653acb5b00b05c4a21e6371c59926f999ac4d3013d7",
+        "inputs_sha256": "dd3b6624a06669cc6ca0b9c9afa94b44f2ae22194b6628a4fa341fea0a238bf4",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -126,25 +126,25 @@
       "bytes": 1193448,
       "sources": {
         "examples/profiles/pointer-preview-release-settle.json": "64a5bd84f733c4f5f4c4e25aa431644df9d75f847d048dfef111dbe5216f562b",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
-        "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
+        "niri_fx/pointer-preview.js": "4e73fef199d8d9d14fafcb244dc2aab111292be181fe96002c0e655b7ce0302a",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "niri_fx/shaders/gravity.glsl": "4209a5229e5308f85363825e0b72e580a51d8fbdea4a423593111c6ecb9a7f90",
         "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
-        "scripts/record-pointer-preview.mjs": "08b51f153cc61ed3d4632ca76ba3e00a322d9a1296fb97bd8dc8a6b860f654e1"
+        "scripts/record-pointer-preview.mjs": "becf5425fd9e61176830724edb0b8c09973f7c6e7f291234d8b3c4a9a8d541c5"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "c3808d3709c4fe163fd2323ac700b52a88d58b5a115a9f7ff9070a0418fe040b",
-        "inputs_sha256": "129c5eb4706b806be5d9067d8d04ad641500873dcf10bd233d81b64e37d5c87b",
+        "preview_sha256": "61c309fe96e332c89a1f5cd89a3f9279ca7ceaca80a1e05147ae032df1edbad0",
+        "inputs_sha256": "dd3b6624a06669cc6ca0b9c9afa94b44f2ae22194b6628a4fa341fea0a238bf4",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -210,144 +210,6 @@
       },
       "file": "docs/gifs/workflow-gtk-picker.gif",
       "bytes": 531380
-    },
-    {
-      "name": "native-pointer-gentle",
-      "file": "docs/gifs/native-pointer-gentle.gif",
-      "title": "Gentle pointer drag",
-      "mode": "pointer",
-      "pointer_preset": "gentle",
-      "config_source": "examples/experimental/pointer-wobble-gentle.kdl",
-      "pointer_wobble": {
-        "strength": 0.4,
-        "damping": 85,
-        "frequency": 10
-      },
-      "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
-      "bytes": 1064361,
-      "fps": 50,
-      "width": 800,
-      "colors": 64,
-      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic client",
-      "renderer": "NVIDIA GeForce RTX 4070 Ti/PCIe/SSE2",
-      "software_rendering_requested": false,
-      "revision": "8ed0da44d974c32c6877d2f4630c314da0717ecb",
-      "patch_sha256": "53e92291068cb02f7eeb3e9ea93e53c12a3e11840ff552c21c8c73763264cce3",
-      "pointer_patch_sha256": "033d2b90a75ab608e6c8bfe223fa26d93fbb94b5ac403e5a6cf1bc475f5ac0c3",
-      "sources": {
-        "scripts/fixtures/pointer-card.qml": "eb6aa6800b799fb9aa1ffe6e7989e821443948d60d8122220b39963ccfb5860e",
-        "scripts/fixtures/pointer.c": "997ce0cf1441b9ecb0a111bc670e193e1dc7cfab427bab3b514d3125792e5185",
-        "scripts/lib/pointer.py": "109419de611b6aeb7095a98fcfb754d7afb9f9481b6ad8edca1bb03eb3723ea3",
-        "scripts/lib/pointer_wobble.py": "4ed6fabed6d61d0cf3742b853428db6c6aa40183a75e895b1fa8ff7997761f27",
-        "scripts/lib/pointer_scene.py": "4f1d37c163bec16dcea410c34b4381db25dd27627f7a2589edc8a1ab41c448e2",
-        "niri_fx/pointer.py": "ee3317d21e1cb11f96fb95e6367138d934eb29395bad7bfb8c90a42b99ff699d",
-        "scripts/test-pointer-wobble.py": "928bd227cef7af640df8043eb7a8cf19253571a033ff7cf1aa5da1fe6670d7f1",
-        "examples/experimental/pointer-wobble-gentle.kdl": "79621b46f12462e23dbb52afdbc14a7782f0e57bc8e481bd9107727d92951640"
-      },
-      "checks": [
-        "floating-reversals-release",
-        "floating-round-trip",
-        "idle-held-grab-settles",
-        "release-regrab-input",
-        "tiled-drag-layout-input",
-        "timed-movement-off-preserves-pointer-during-grab",
-        "disable-during-grab",
-        "disable-during-grab",
-        "disable-during-grab",
-        "close-cancels-grab-survivor-input"
-      ]
-    },
-    {
-      "name": "native-pointer-rubber-sheet",
-      "file": "docs/gifs/native-pointer-rubber-sheet.gif",
-      "title": "Rubber Sheet pointer drag",
-      "mode": "pointer",
-      "pointer_preset": "rubber-sheet",
-      "config_source": "examples/experimental/pointer-wobble-rubber-sheet.kdl",
-      "pointer_wobble": {
-        "strength": 0.9,
-        "damping": 50,
-        "frequency": 6
-      },
-      "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
-      "bytes": 1168356,
-      "fps": 50,
-      "width": 800,
-      "colors": 64,
-      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic client",
-      "renderer": "NVIDIA GeForce RTX 4070 Ti/PCIe/SSE2",
-      "software_rendering_requested": false,
-      "revision": "8ed0da44d974c32c6877d2f4630c314da0717ecb",
-      "patch_sha256": "53e92291068cb02f7eeb3e9ea93e53c12a3e11840ff552c21c8c73763264cce3",
-      "pointer_patch_sha256": "033d2b90a75ab608e6c8bfe223fa26d93fbb94b5ac403e5a6cf1bc475f5ac0c3",
-      "sources": {
-        "scripts/fixtures/pointer-card.qml": "eb6aa6800b799fb9aa1ffe6e7989e821443948d60d8122220b39963ccfb5860e",
-        "scripts/fixtures/pointer.c": "997ce0cf1441b9ecb0a111bc670e193e1dc7cfab427bab3b514d3125792e5185",
-        "scripts/lib/pointer.py": "109419de611b6aeb7095a98fcfb754d7afb9f9481b6ad8edca1bb03eb3723ea3",
-        "scripts/lib/pointer_wobble.py": "4ed6fabed6d61d0cf3742b853428db6c6aa40183a75e895b1fa8ff7997761f27",
-        "scripts/lib/pointer_scene.py": "4f1d37c163bec16dcea410c34b4381db25dd27627f7a2589edc8a1ab41c448e2",
-        "niri_fx/pointer.py": "ee3317d21e1cb11f96fb95e6367138d934eb29395bad7bfb8c90a42b99ff699d",
-        "scripts/test-pointer-wobble.py": "928bd227cef7af640df8043eb7a8cf19253571a033ff7cf1aa5da1fe6670d7f1",
-        "examples/experimental/pointer-wobble-rubber-sheet.kdl": "44fc62a6149ac053157dd98f5c01a115d4ba52ffadfcd269ccb59a9d745a33b8"
-      },
-      "checks": [
-        "floating-reversals-release",
-        "floating-round-trip",
-        "idle-held-grab-settles",
-        "release-regrab-input",
-        "tiled-drag-layout-input",
-        "timed-movement-off-preserves-pointer-during-grab",
-        "disable-during-grab",
-        "disable-during-grab",
-        "disable-during-grab",
-        "close-cancels-grab-survivor-input"
-      ]
-    },
-    {
-      "name": "native-pointer-release-settle",
-      "file": "docs/gifs/native-pointer-release-settle.gif",
-      "title": "Release Settle pointer drag",
-      "mode": "pointer",
-      "pointer_preset": "release-settle",
-      "config_source": "examples/experimental/pointer-wobble-release-settle.kdl",
-      "pointer_wobble": {
-        "strength": 0.7,
-        "damping": 42,
-        "frequency": 8
-      },
-      "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
-      "bytes": 1206581,
-      "fps": 50,
-      "width": 800,
-      "colors": 64,
-      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic client",
-      "renderer": "NVIDIA GeForce RTX 4070 Ti/PCIe/SSE2",
-      "software_rendering_requested": false,
-      "revision": "8ed0da44d974c32c6877d2f4630c314da0717ecb",
-      "patch_sha256": "53e92291068cb02f7eeb3e9ea93e53c12a3e11840ff552c21c8c73763264cce3",
-      "pointer_patch_sha256": "033d2b90a75ab608e6c8bfe223fa26d93fbb94b5ac403e5a6cf1bc475f5ac0c3",
-      "sources": {
-        "scripts/fixtures/pointer-card.qml": "eb6aa6800b799fb9aa1ffe6e7989e821443948d60d8122220b39963ccfb5860e",
-        "scripts/fixtures/pointer.c": "997ce0cf1441b9ecb0a111bc670e193e1dc7cfab427bab3b514d3125792e5185",
-        "scripts/lib/pointer.py": "109419de611b6aeb7095a98fcfb754d7afb9f9481b6ad8edca1bb03eb3723ea3",
-        "scripts/lib/pointer_wobble.py": "4ed6fabed6d61d0cf3742b853428db6c6aa40183a75e895b1fa8ff7997761f27",
-        "scripts/lib/pointer_scene.py": "4f1d37c163bec16dcea410c34b4381db25dd27627f7a2589edc8a1ab41c448e2",
-        "niri_fx/pointer.py": "ee3317d21e1cb11f96fb95e6367138d934eb29395bad7bfb8c90a42b99ff699d",
-        "scripts/test-pointer-wobble.py": "928bd227cef7af640df8043eb7a8cf19253571a033ff7cf1aa5da1fe6670d7f1",
-        "examples/experimental/pointer-wobble-release-settle.kdl": "633626dde2a2daa4ef299af5127464633a6963d0d58b4f409d36d542bf755c9e"
-      },
-      "checks": [
-        "floating-reversals-release",
-        "floating-round-trip",
-        "idle-held-grab-settles",
-        "release-regrab-input",
-        "tiled-drag-layout-input",
-        "timed-movement-off-preserves-pointer-during-grab",
-        "disable-during-grab",
-        "disable-during-grab",
-        "disable-during-grab",
-        "close-cancels-grab-survivor-input"
-      ]
     },
     {
       "name": "native-resize-width-comparison",
@@ -655,21 +517,21 @@
       ],
       "bytes": 347811,
       "sources": {
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "scripts/record-action-choices.mjs": "4475c074bfeb555093cf64cf875cfff5505926e46bc35e8c9437dfb027e6e8a9"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "01ae05b0d04847d39c990337205065dceefe11edfe5876e51c45e642223f1b27",
-        "inputs_sha256": "aab359be809166d94d974591b584dd955d50e40bcb36565ca6b7fda67293a905",
+        "preview_sha256": "3a00710ea925a3076140c8ff952c5ac7ce03fab306e28ba695dad47315bb8d03",
+        "inputs_sha256": "65f354c8210a5a9d39b861310720bd1ae49e373e88fe3ce497051dc6cbc86e1d",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -702,26 +564,26 @@
         "actual JSON and KDL downloads",
         "stock Niri validation"
       ],
-      "bytes": 3020407,
+      "bytes": 3025340,
       "sources": {
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/pointer.py": "ee3317d21e1cb11f96fb95e6367138d934eb29395bad7bfb8c90a42b99ff699d",
-        "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/pointer.py": "1303672c836f46d1b0948a662f532fa8d739e781afcde9f293ac41b2e440d669",
+        "niri_fx/pointer-preview.js": "4e73fef199d8d9d14fafcb244dc2aab111292be181fe96002c0e655b7ce0302a",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "scripts/record-library-workflow.mjs": "f924076c6aad3174739be824c03b5eaf76ec9fc55572c6d8561f53cc9f05583d"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "01ae05b0d04847d39c990337205065dceefe11edfe5876e51c45e642223f1b27",
-        "inputs_sha256": "63ef136db524269e8cf369bd8c98af1ddd9dfeeb32ab9e7e12e9f4e58c422b5d",
+        "preview_sha256": "3a00710ea925a3076140c8ff952c5ac7ce03fab306e28ba695dad47315bb8d03",
+        "inputs_sha256": "35eb9dd39c62be6118843e68d157568ad8f14a3908ee23b4ed90bccde821a20c",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -745,26 +607,26 @@
         "stock Niri validation",
         "resize absent"
       ],
-      "bytes": 505738,
+      "bytes": 505545,
       "sources": {
         "examples/profiles/burst-and-drift.json": "21ca3c47021ff280e04e63fa72f182da4235636f2756e66c7521a6f2cbbffd16",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
-        "niri_fx/pointer-preview.js": "54fc53a8b887a688c63037715fcce748a5fc066faa45ba62b0b2939940f8800a",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
+        "niri_fx/pointer-preview.js": "4e73fef199d8d9d14fafcb244dc2aab111292be181fe96002c0e655b7ce0302a",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
         "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "scripts/record-studio-workflow.mjs": "22e50364704af3a22f09cc598d3a23804e30b242da449bd63b100f7899977cf3"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "01ae05b0d04847d39c990337205065dceefe11edfe5876e51c45e642223f1b27",
-        "inputs_sha256": "0c51007b8db3546dcb1acd1502ed567b7437b771e2400829e166c1c5e7e70ed3",
+        "preview_sha256": "3a00710ea925a3076140c8ff952c5ac7ce03fab306e28ba695dad47315bb8d03",
+        "inputs_sha256": "f91484b9db947dc9b81ae7d910da2738cbd6c3d505edf6da4c1a7cc29bcb8fee",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -797,17 +659,17 @@
         "no compositor response claim"
       ],
       "file": "docs/gifs/workflow-portable-recipe.gif",
-      "bytes": 740660,
+      "bytes": 744052,
       "sources": {
         "scripts/record-portable-recipe.mjs": "3fb8768637f0f6dbe6574926fd8b38eda575a34d0d5f06da623b8d7d55dcb5dd",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
-        "niri_fx/profiles.py": "cd5bf3d7b70c5d63688f79eb880eec7ff6ff7b1e70534301e8cfc05387ad8432",
-        "niri_fx/documents.py": "024714b5368652333e498baec6db77c1b7cfce09ea336382947bb38f057fb532",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/profiles.py": "d2203017208047ea336e5c03b606dd7c7dbd361015f5642e1d3141ed174dd113",
+        "niri_fx/documents.py": "b6b1cf1b9804d04d0e9975e633aebadc02cf2687b23b4687126cfb54ee9b70c5",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "examples/profiles/continuous-gentle.json": "0b81507c58c0a80107cfbdebe6800f4f083ae5f1a7e5f1cdf790af52e47f8bd9",
         "examples/profiles/continuous-tear.json": "8d2307993d4901cac0deb90200ae5a4697dda0269d9dd37265238e499dfc7eee",
@@ -816,11 +678,11 @@
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "55cfd1596e180430ce960b54a52ead88c210679776a79bc30119d8805fd55a42",
-        "inputs_sha256": "7093805fc67da325f5cb4e42f280591f15c1d1a033bab511233c79f85adb1459",
+        "preview_sha256": "f5fae26fdec169eff5ab9108f8ca044e6a1564db531a7ed44ac35b40faa10b0a",
+        "inputs_sha256": "4e0dad2495ffb5c47b6ff2c0d89e35383cc471cf52997ab96e3e3eff6e57da05",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -998,25 +860,25 @@
       "bytes": 1343226,
       "sources": {
         "examples/profiles/continuous-gentle.json": "0b81507c58c0a80107cfbdebe6800f4f083ae5f1a7e5f1cdf790af52e47f8bd9",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
         "niri_fx/fragment-preview.js": "b9faf5eb33b4238ac89b74211754ed4cb0442d9410772166bb8831b762da6552",
         "niri_fx/fragment-controls.js": "ef8a858e643c39d9f0ba4b562d485a8acf68fed7b147b09a6e54398d3cdf0535",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "niri_fx/shaders/fragment-motion.glsl": "327cf3f013a63bf595fdf4031ebda2471de502165f3a6db57ccff0b13d302126",
         "scripts/record-fragment-preview.mjs": "6250a83d7aeb6bfa0d0778af5d21649cd9cc66b8b1ca99d53285e8a252c13b32"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "f33271472e9fa266ab661a8b153abd3683cf56cf70b076883207cbfbd149c1fd",
-        "inputs_sha256": "aece89ea8fa42cc71b8342ecf51d2c84240ee508671d35343244856f0bb2ff39",
+        "preview_sha256": "878d5f62de560f6d829b7f2ce08a7e3535d948afa9f035532f4f2931762049a6",
+        "inputs_sha256": "ab8de91f6284e2422099601781d38c277389cc7993461c3321faab2480eaa77d",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -1042,25 +904,25 @@
       "bytes": 1678379,
       "sources": {
         "examples/profiles/continuous-tear.json": "8d2307993d4901cac0deb90200ae5a4697dda0269d9dd37265238e499dfc7eee",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
         "niri_fx/fragment-preview.js": "b9faf5eb33b4238ac89b74211754ed4cb0442d9410772166bb8831b762da6552",
         "niri_fx/fragment-controls.js": "ef8a858e643c39d9f0ba4b562d485a8acf68fed7b147b09a6e54398d3cdf0535",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "niri_fx/shaders/fragment-motion.glsl": "327cf3f013a63bf595fdf4031ebda2471de502165f3a6db57ccff0b13d302126",
         "scripts/record-fragment-preview.mjs": "6250a83d7aeb6bfa0d0778af5d21649cd9cc66b8b1ca99d53285e8a252c13b32"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "abed4906a668c7d6762ff3f848864deb5ceb09c8d1717e1afd93791c521832c5",
-        "inputs_sha256": "aece89ea8fa42cc71b8342ecf51d2c84240ee508671d35343244856f0bb2ff39",
+        "preview_sha256": "7cbe40e6257da94f17ae0d9909c379b36144eb640e242569ba4af74cd7112648",
+        "inputs_sha256": "ab8de91f6284e2422099601781d38c277389cc7993461c3321faab2480eaa77d",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -1086,25 +948,25 @@
       "bytes": 2046197,
       "sources": {
         "examples/profiles/continuous-cascade.json": "725933b3b6fdf41dc8e4fbc75044f1f062d4c9bf6fe2c70d230b1039fe349067",
-        "niri_fx/library.js": "783e18e34b3529fd6424da5e2a64d5ca9c0102ae9c232a44a22709f1951cda3d",
-        "niri_fx/effect-core.js": "c8f8c7b53f755938195847f888c4a20251fb3ed3ab5f8dabbacb89989abf58f2",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
         "niri_fx/fragment-preview.js": "b9faf5eb33b4238ac89b74211754ed4cb0442d9410772166bb8831b762da6552",
         "niri_fx/fragment-controls.js": "ef8a858e643c39d9f0ba4b562d485a8acf68fed7b147b09a6e54398d3cdf0535",
         "niri_fx/fragment_motion.py": "10170312e485f033946592d0518872ddf2a7a06a197d80b38aa01a1a4fe26c52",
-        "niri_fx/preview.py": "55a675669cb381941e81ee101c1a2c3dcd0ced00ce1382240dd21efb4ccbeef8",
-        "niri_fx/studio.js": "d8b249f372f1fec62372ce5d3bf9e361f7da6a663fea0f89821dee3ecb06ead9",
-        "niri_fx/preview.html": "45f9361f9a2258cf281ff98288408d80cb97526eb32001b961ad6fb0ea7f0108",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
         "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
         "niri_fx/shaders/fragment-motion.glsl": "327cf3f013a63bf595fdf4031ebda2471de502165f3a6db57ccff0b13d302126",
         "scripts/record-fragment-preview.mjs": "6250a83d7aeb6bfa0d0778af5d21649cd9cc66b8b1ca99d53285e8a252c13b32"
       },
       "capture": {
         "schema": 1,
-        "preview_sha256": "5092070fcc36c5048257ca86cbafb8cd5832597bce12e5046d3173a20aa1046a",
-        "inputs_sha256": "aece89ea8fa42cc71b8342ecf51d2c84240ee508671d35343244856f0bb2ff39",
+        "preview_sha256": "6218da82836311cda15fe93ff11733ad3c4b6c3b087555a0f176aea8382a0082",
+        "inputs_sha256": "ab8de91f6284e2422099601781d38c277389cc7993461c3321faab2480eaa77d",
         "studio": {
-          "version": "0.26.1",
-          "build": "84934113a698"
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
         },
         "tool_sources": {
           "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
@@ -3447,6 +3309,379 @@
         "floating and tiled states",
         "settled colors",
         "render log"
+      ]
+    },
+    {
+      "name": "pointer-preview-wobbly-windows",
+      "file": "docs/gifs/pointer-preview-wobbly-windows.gif",
+      "mode": "pointer",
+      "source": "examples/profiles/pointer-preview-wobbly-windows.json",
+      "frames": 114,
+      "fps": 25,
+      "backend": "Studio native-math pointer preview / synthetic input and texture",
+      "checks": [
+        "actual Replay look button",
+        "deterministic drag, reverse and release",
+        "selected pointer controls",
+        "complete open and close cycle",
+        "document and Undo history unchanged"
+      ],
+      "bytes": 683625,
+      "sources": {
+        "examples/profiles/pointer-preview-wobbly-windows.json": "fb201cd736459d249ff5a0cb85449d4c8bbd4b1fe62008fc27516cbfd24ad6ea",
+        "niri_fx/library.js": "02c9df429505c2dfe303bf414f8603660226a3feef7d29884926df6554e74fe3",
+        "niri_fx/effect-core.js": "526801cda07c2113ecfc6732b0b07533786fa301e663624a2be467f145a32c72",
+        "niri_fx/pointer-preview.js": "4e73fef199d8d9d14fafcb244dc2aab111292be181fe96002c0e655b7ce0302a",
+        "niri_fx/preview.py": "27d9c1f335f03f6ce9d0bdf947b57b79935e7871e600b2986127308b4adbe457",
+        "niri_fx/combo-preview.js": "79a874ab963a16d1117c08927dd6505c97bc272013f3af86fefde0b193654a47",
+        "niri_fx/studio.js": "0d8bdf134c00e93235c0cd18b666cb496396f2d16063bf2bdc6d87bb65cd2600",
+        "niri_fx/preview.html": "d60ffc5ebdce31a9a003c3e39e6c537258f246a3927ec23bc3f45e36f26bbe1d",
+        "niri_fx/studio.css": "4dd90b86d369e3d4ed4199d0a33d0c17af60bf743c373314421b504771156e78",
+        "niri_fx/shaders/gravity.glsl": "4209a5229e5308f85363825e0b72e580a51d8fbdea4a423593111c6ecb9a7f90",
+        "niri_fx/shaders/gravity-entry.glsl": "bf0fef49d3f0a63b38d59ef76dff6d7d15251f4741e0014d5be79bfacb4415a2",
+        "scripts/record-pointer-preview.mjs": "becf5425fd9e61176830724edb0b8c09973f7c6e7f291234d8b3c4a9a8d541c5"
+      },
+      "capture": {
+        "schema": 1,
+        "preview_sha256": "abcb3da53ecf1fdcf051118ea23b84962e2abd97c1926564f5343e2ba4d80c62",
+        "inputs_sha256": "dd3b6624a06669cc6ca0b9c9afa94b44f2ae22194b6628a4fa341fea0a238bf4",
+        "studio": {
+          "version": "0.28.0",
+          "build": "9c9a0c28a918"
+        },
+        "tool_sources": {
+          "scripts/lib/recording-provenance.mjs": "6fae2c7ca294fe2adc93ad14926523d4427c7e431dca2be3fbda3f28930288a8",
+          "scripts/lib/browser.mjs": "7cfc9083e2b9a26c6f4aa7714a709d81cfb6a28500185cc5543446f6b7ae0a7a"
+        }
+      }
+    },
+    {
+      "name": "native-compiz-classic",
+      "file": "docs/gifs/native-compiz-classic.gif",
+      "source": "examples/profiles/compiz-classic-native.json",
+      "mode": "effect",
+      "bytes": 2643926,
+      "fps": 25,
+      "width": 600,
+      "colors": 128,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic clients",
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "examples/profiles/compiz-classic-native.json": "1ba62168a124a5fe4fa47c2fe682bcf069ed263966c1fe4bd74e416930bf5edb",
+        "scripts/fixtures/classic-desk.qml": "783aed1f4a7a18393dc372c657077b51beec7991c599fb2fccc44329e52cc375",
+        "scripts/record-classic-looks.py": "0798f518389ed6279dab852863880d646bda1049ccbc215340efe5263ef55a5d"
+      },
+      "checks": [
+        "swapped positions",
+        "drag and release",
+        "shader render log"
+      ]
+    },
+    {
+      "name": "native-compiz-fire",
+      "file": "docs/gifs/native-compiz-fire.gif",
+      "source": "examples/profiles/compiz-fire-native.json",
+      "mode": "effect",
+      "bytes": 2940305,
+      "fps": 25,
+      "width": 600,
+      "colors": 128,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic clients",
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "examples/profiles/compiz-fire-native.json": "0dfcee2b38b9071a8a9d203d1e4eae338681a1e8766fe4ee65362132cef4eb10",
+        "scripts/fixtures/classic-desk.qml": "783aed1f4a7a18393dc372c657077b51beec7991c599fb2fccc44329e52cc375",
+        "scripts/record-classic-looks.py": "0798f518389ed6279dab852863880d646bda1049ccbc215340efe5263ef55a5d"
+      },
+      "checks": [
+        "swapped positions",
+        "drag and release",
+        "shader render log"
+      ]
+    },
+    {
+      "name": "native-compiz-lamp",
+      "file": "docs/gifs/native-compiz-lamp.gif",
+      "source": "examples/profiles/compiz-lamp-native.json",
+      "mode": "effect",
+      "bytes": 2767304,
+      "fps": 25,
+      "width": 600,
+      "colors": 128,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic clients",
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "examples/profiles/compiz-lamp-native.json": "b9033ce884300eacb49c24c4fbd4bbb7415f8c30f6b2fd897dc92c1f47543eff",
+        "scripts/fixtures/classic-desk.qml": "783aed1f4a7a18393dc372c657077b51beec7991c599fb2fccc44329e52cc375",
+        "scripts/record-classic-looks.py": "0798f518389ed6279dab852863880d646bda1049ccbc215340efe5263ef55a5d"
+      },
+      "checks": [
+        "swapped positions",
+        "drag and release",
+        "shader render log"
+      ]
+    },
+    {
+      "name": "native-compiz-beam",
+      "file": "docs/gifs/native-compiz-beam.gif",
+      "source": "examples/profiles/compiz-beam-native.json",
+      "mode": "effect",
+      "bytes": 3275125,
+      "fps": 25,
+      "width": 600,
+      "colors": 128,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic clients",
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "examples/profiles/compiz-beam-native.json": "a96a73655b31bf1ba867ea2d04eee94b4c1de1372510209fce415023f317a3f8",
+        "scripts/fixtures/classic-desk.qml": "783aed1f4a7a18393dc372c657077b51beec7991c599fb2fccc44329e52cc375",
+        "scripts/record-classic-looks.py": "0798f518389ed6279dab852863880d646bda1049ccbc215340efe5263ef55a5d"
+      },
+      "checks": [
+        "swapped positions",
+        "drag and release",
+        "shader render log"
+      ]
+    },
+    {
+      "name": "native-compiz-show",
+      "file": "docs/gifs/native-compiz-show.gif",
+      "source": "examples/profiles/compiz-show-native.json",
+      "mode": "effect",
+      "bytes": 3586257,
+      "fps": 25,
+      "width": 600,
+      "colors": 128,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic clients",
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "examples/profiles/compiz-show-native.json": "21bb1a6f26b308b2516736ec3735caac62695c0217ae5360dfe5f072c2cf5609",
+        "scripts/fixtures/classic-desk.qml": "783aed1f4a7a18393dc372c657077b51beec7991c599fb2fccc44329e52cc375",
+        "scripts/record-classic-looks.py": "0798f518389ed6279dab852863880d646bda1049ccbc215340efe5263ef55a5d"
+      },
+      "checks": [
+        "swapped positions",
+        "drag and release",
+        "shader render log"
+      ]
+    },
+    {
+      "name": "native-compiz-dream",
+      "file": "docs/gifs/native-compiz-dream.gif",
+      "source": "examples/profiles/compiz-dream-native.json",
+      "mode": "effect",
+      "bytes": 2778202,
+      "fps": 25,
+      "width": 600,
+      "colors": 128,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic clients",
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "examples/profiles/compiz-dream-native.json": "078b67769ccbc9360f529b5431357daa081d949de6733c12d1bf30f3d98ea552",
+        "scripts/fixtures/classic-desk.qml": "783aed1f4a7a18393dc372c657077b51beec7991c599fb2fccc44329e52cc375",
+        "scripts/record-classic-looks.py": "0798f518389ed6279dab852863880d646bda1049ccbc215340efe5263ef55a5d"
+      },
+      "checks": [
+        "swapped positions",
+        "drag and release",
+        "shader render log"
+      ]
+    },
+    {
+      "name": "native-pointer-gentle",
+      "file": "docs/gifs/native-pointer-gentle.gif",
+      "title": "Gentle pointer drag",
+      "mode": "pointer",
+      "pointer_preset": "gentle",
+      "config_source": "examples/experimental/pointer-wobble-gentle.kdl",
+      "pointer_wobble": {
+        "strength": 0.4,
+        "damping": 85,
+        "frequency": 10
+      },
+      "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
+      "bytes": 955030,
+      "fps": 50,
+      "width": 800,
+      "colors": 64,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic client",
+      "renderer": "AMD Ryzen 9 7950X 16-Core Processor (radeonsi, raphael_mendocino, ACO, DRM 3.65, 7.4.0-6-cachyos)",
+      "software_rendering_requested": false,
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "scripts/fixtures/pointer-card.qml": "eb6aa6800b799fb9aa1ffe6e7989e821443948d60d8122220b39963ccfb5860e",
+        "scripts/fixtures/pointer.c": "997ce0cf1441b9ecb0a111bc670e193e1dc7cfab427bab3b514d3125792e5185",
+        "scripts/lib/pointer.py": "109419de611b6aeb7095a98fcfb754d7afb9f9481b6ad8edca1bb03eb3723ea3",
+        "scripts/lib/pointer_wobble.py": "4ed6fabed6d61d0cf3742b853428db6c6aa40183a75e895b1fa8ff7997761f27",
+        "scripts/lib/pointer_scene.py": "4f1d37c163bec16dcea410c34b4381db25dd27627f7a2589edc8a1ab41c448e2",
+        "niri_fx/pointer.py": "1303672c836f46d1b0948a662f532fa8d739e781afcde9f293ac41b2e440d669",
+        "scripts/test-pointer-wobble.py": "96d01365051b0daaf4965ed5f3bb063175b917a365945ec6c4d17947b59d92da",
+        "examples/experimental/pointer-wobble-gentle.kdl": "79621b46f12462e23dbb52afdbc14a7782f0e57bc8e481bd9107727d92951640"
+      },
+      "checks": [
+        "floating-reversals-release",
+        "floating-round-trip",
+        "idle-held-grab-settles",
+        "release-regrab-input",
+        "tiled-drag-layout-input",
+        "timed-movement-off-preserves-pointer-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "close-cancels-grab-survivor-input"
+      ]
+    },
+    {
+      "name": "native-pointer-rubber-sheet",
+      "file": "docs/gifs/native-pointer-rubber-sheet.gif",
+      "title": "Rubber Sheet pointer drag",
+      "mode": "pointer",
+      "pointer_preset": "rubber-sheet",
+      "config_source": "examples/experimental/pointer-wobble-rubber-sheet.kdl",
+      "pointer_wobble": {
+        "strength": 0.9,
+        "damping": 50,
+        "frequency": 6
+      },
+      "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
+      "bytes": 1307993,
+      "fps": 50,
+      "width": 800,
+      "colors": 64,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic client",
+      "renderer": "AMD Ryzen 9 7950X 16-Core Processor (radeonsi, raphael_mendocino, ACO, DRM 3.65, 7.4.0-6-cachyos)",
+      "software_rendering_requested": false,
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "scripts/fixtures/pointer-card.qml": "eb6aa6800b799fb9aa1ffe6e7989e821443948d60d8122220b39963ccfb5860e",
+        "scripts/fixtures/pointer.c": "997ce0cf1441b9ecb0a111bc670e193e1dc7cfab427bab3b514d3125792e5185",
+        "scripts/lib/pointer.py": "109419de611b6aeb7095a98fcfb754d7afb9f9481b6ad8edca1bb03eb3723ea3",
+        "scripts/lib/pointer_wobble.py": "4ed6fabed6d61d0cf3742b853428db6c6aa40183a75e895b1fa8ff7997761f27",
+        "scripts/lib/pointer_scene.py": "4f1d37c163bec16dcea410c34b4381db25dd27627f7a2589edc8a1ab41c448e2",
+        "niri_fx/pointer.py": "1303672c836f46d1b0948a662f532fa8d739e781afcde9f293ac41b2e440d669",
+        "scripts/test-pointer-wobble.py": "96d01365051b0daaf4965ed5f3bb063175b917a365945ec6c4d17947b59d92da",
+        "examples/experimental/pointer-wobble-rubber-sheet.kdl": "44fc62a6149ac053157dd98f5c01a115d4ba52ffadfcd269ccb59a9d745a33b8"
+      },
+      "checks": [
+        "floating-reversals-release",
+        "floating-round-trip",
+        "idle-held-grab-settles",
+        "release-regrab-input",
+        "tiled-drag-layout-input",
+        "timed-movement-off-preserves-pointer-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "close-cancels-grab-survivor-input"
+      ]
+    },
+    {
+      "name": "native-pointer-release-settle",
+      "file": "docs/gifs/native-pointer-release-settle.gif",
+      "title": "Release Settle pointer drag",
+      "mode": "pointer",
+      "pointer_preset": "release-settle",
+      "config_source": "examples/experimental/pointer-wobble-release-settle.kdl",
+      "pointer_wobble": {
+        "strength": 0.7,
+        "damping": 42,
+        "frequency": 8
+      },
+      "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
+      "bytes": 1252058,
+      "fps": 50,
+      "width": 800,
+      "colors": 64,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic client",
+      "renderer": "AMD Ryzen 9 7950X 16-Core Processor (radeonsi, raphael_mendocino, ACO, DRM 3.65, 7.4.0-6-cachyos)",
+      "software_rendering_requested": false,
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "scripts/fixtures/pointer-card.qml": "eb6aa6800b799fb9aa1ffe6e7989e821443948d60d8122220b39963ccfb5860e",
+        "scripts/fixtures/pointer.c": "997ce0cf1441b9ecb0a111bc670e193e1dc7cfab427bab3b514d3125792e5185",
+        "scripts/lib/pointer.py": "109419de611b6aeb7095a98fcfb754d7afb9f9481b6ad8edca1bb03eb3723ea3",
+        "scripts/lib/pointer_wobble.py": "4ed6fabed6d61d0cf3742b853428db6c6aa40183a75e895b1fa8ff7997761f27",
+        "scripts/lib/pointer_scene.py": "4f1d37c163bec16dcea410c34b4381db25dd27627f7a2589edc8a1ab41c448e2",
+        "niri_fx/pointer.py": "1303672c836f46d1b0948a662f532fa8d739e781afcde9f293ac41b2e440d669",
+        "scripts/test-pointer-wobble.py": "96d01365051b0daaf4965ed5f3bb063175b917a365945ec6c4d17947b59d92da",
+        "examples/experimental/pointer-wobble-release-settle.kdl": "633626dde2a2daa4ef299af5127464633a6963d0d58b4f409d36d542bf755c9e"
+      },
+      "checks": [
+        "floating-reversals-release",
+        "floating-round-trip",
+        "idle-held-grab-settles",
+        "release-regrab-input",
+        "tiled-drag-layout-input",
+        "timed-movement-off-preserves-pointer-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "close-cancels-grab-survivor-input"
+      ]
+    },
+    {
+      "name": "native-pointer-wobbly-windows",
+      "file": "docs/gifs/native-pointer-wobbly-windows.gif",
+      "title": "Wobbly Windows pointer drag",
+      "mode": "pointer",
+      "pointer_preset": "wobbly-windows",
+      "config_source": "examples/experimental/pointer-wobble-wobbly-windows.kdl",
+      "pointer_wobble": {
+        "strength": 1.3,
+        "damping": 22,
+        "frequency": 5,
+        "sheet": true
+      },
+      "workload": "Floating drag, reversals, final flick, release settle, return drag and settled loop endpoint",
+      "bytes": 2175234,
+      "fps": 50,
+      "width": 800,
+      "colors": 64,
+      "backend": "pinned patched Niri nested winit; virtual pointer and synthetic client",
+      "renderer": "AMD Ryzen 9 7950X 16-Core Processor (radeonsi, raphael_mendocino, ACO, DRM 3.65, 7.4.0-6-cachyos)",
+      "software_rendering_requested": false,
+      "revision": "916ab0abcf2f5cb1021fd9c8e10689c01908aa54",
+      "patch_sha256": "4510e8a9039dd3de8e2679d660a2bcc1ffff9ee5497c0cfa38b8a3f958ed39fa",
+      "pointer_patch_sha256": "70d4b9a7d6c728c3828f6ea95a309678f97d532d7aa0a6724d57c131fe853f49",
+      "sources": {
+        "scripts/fixtures/pointer-card.qml": "eb6aa6800b799fb9aa1ffe6e7989e821443948d60d8122220b39963ccfb5860e",
+        "scripts/fixtures/pointer.c": "997ce0cf1441b9ecb0a111bc670e193e1dc7cfab427bab3b514d3125792e5185",
+        "scripts/lib/pointer.py": "109419de611b6aeb7095a98fcfb754d7afb9f9481b6ad8edca1bb03eb3723ea3",
+        "scripts/lib/pointer_wobble.py": "4ed6fabed6d61d0cf3742b853428db6c6aa40183a75e895b1fa8ff7997761f27",
+        "scripts/lib/pointer_scene.py": "4f1d37c163bec16dcea410c34b4381db25dd27627f7a2589edc8a1ab41c448e2",
+        "niri_fx/pointer.py": "1303672c836f46d1b0948a662f532fa8d739e781afcde9f293ac41b2e440d669",
+        "scripts/test-pointer-wobble.py": "96d01365051b0daaf4965ed5f3bb063175b917a365945ec6c4d17947b59d92da",
+        "examples/experimental/pointer-wobble-wobbly-windows.kdl": "59f41649a2d7c3f40034d36f713247df5477ef4d4975927ec26c8e4cc141d9a8"
+      },
+      "checks": [
+        "floating-reversals-release",
+        "floating-round-trip",
+        "idle-held-grab-settles",
+        "release-regrab-input",
+        "tiled-drag-layout-input",
+        "timed-movement-off-preserves-pointer-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "disable-during-grab",
+        "close-cancels-grab-survivor-input"
       ]
     }
   ]

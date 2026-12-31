@@ -20,9 +20,15 @@ class ActionSetTests(unittest.TestCase):
     def test_each_opt_in_is_independent_and_stock_exports_omit_movement(self):
         for name, recipe in ACTION_SETS.items():
             self.assertEqual(PROFILES[name], recipe.profile())
-            for resize, movement in product((False, True), repeat=2):
-                with self.subTest(name=name, resize=resize, movement=movement):
-                    profile = recipe.profile(include_resize=resize, include_movement=movement)
+            extras = (False, True) if recipe.swap else (False,)
+            for resize, movement, more in product((False, True), (False, True), extras):
+                with self.subTest(name=name, resize=resize, movement=movement, more=more):
+                    profile = recipe.profile(
+                        include_resize=resize,
+                        include_movement=movement,
+                        include_swap=more,
+                        include_pointer=more,
+                    )
                     document = profile.document(name)
                     self.assertEqual(parse_document(document)[2], profile)
                     self.assertLessEqual(len(json.dumps(document).encode()), MAX_DOCUMENT_BYTES)
@@ -30,7 +36,11 @@ class ActionSetTests(unittest.TestCase):
                     self.assertEqual(profile.movement, recipe.movement if movement else None)
                     stock = render_kdl(profile)
                     self.assertEqual("window-resize" in stock, resize)
+                    self.assertEqual(profile.swap, recipe.swap if more else None)
+                    self.assertEqual(profile.pointer, recipe.pointer if more else None)
                     self.assertNotIn("window-movement", stock)
+                    self.assertNotIn("window-swap", stock)
+                    self.assertNotIn("pointer-wobble", stock)
                     if movement:
                         self.assertIn("window-movement", render_kdl(profile, movement=True))
                     else:
@@ -94,6 +104,10 @@ class ActionSetTests(unittest.TestCase):
         for flags in (
             ["--include-resize"],
             ["--include-movement"],
+            ["--include-swap"],
+            ["--include-pointer"],
+            ["--action-set", "elastic-motion", "--include-swap"],
+            ["--action-set", "elastic-motion", "--include-pointer"],
             ["--action-set", "elastic-motion", "--open-preset", "balanced"],
             ["--action-set", "elastic-motion", "--resize-preset", "balanced"],
             ["--action-set", "elastic-motion", "--desktop-motion", "gentle"],
