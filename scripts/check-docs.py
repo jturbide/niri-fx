@@ -224,7 +224,8 @@ def main():
             links += 1
             dest = (doc.parent / unquote(url.path)).resolve() if url.path else doc
             if dest.suffix == ".gif" and dest.is_relative_to(ROOT):
-                shown.add(str(dest.relative_to(ROOT)))
+                # A small README preview keeps the label rules of its recording.
+                shown.add(str(dest.relative_to(ROOT)).replace("/small/", "/"))
             if not dest.is_relative_to(ROOT) or not dest.exists():
                 errors.append(f"{doc.relative_to(ROOT)}: missing/outside local target {target}")
             elif (
@@ -408,6 +409,13 @@ def main():
     )
     if gallery.returncode:
         errors.append("Gallery is stale or invalid: " + gallery.stderr.strip())
+    previews = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/build-readme-previews.py"), "--check"],
+        capture_output=True,
+        text=True,
+    )
+    if previews.returncode:
+        errors.append((previews.stdout + previews.stderr).strip())
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

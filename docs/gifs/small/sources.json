@@ -1,0 +1,82 @@
+{
+  "elastic-resize": {
+    "source_sha256": "726d03705811d66d7f72ec0b8f3d5ac3822ac0004d52bded48a9287242525915",
+    "sha256": "fbf66374c02005c66bb5e5e6d036e0784eb2783204b326aaec04497680349c37"
+  },
+  "fragment-preview-tear": {
+    "source_sha256": "edaee857d30f8da433ebeabfd0e5da20ee132da6866022590a20d52f3f319e7c",
+    "sha256": "267c2164783b52158628e7e80e421422e5acb29c9a2e448bb373a48305634449"
+  },
+  "native-swap-ribbon-transfer": {
+    "source_sha256": "8a31791817913bcb62d0bb01da5800e06c881ce6036d6fb772bf8dc9b2b38053",
+    "sha256": "702dae16c6e68bad7d8be0f1ed0c43f59e02ef1d0d43fb3d9194c2bea52a039f"
+  },
+  "preset-bubble-burst": {
+    "source_sha256": "768d5036b035ee33640262719077c10f47aad23b4b5d601adf75e2f43299beb2",
+    "sha256": "94ce64a04151c19fb3fc88c8f0548f301b5431f06009e3ad72f1dd34f1228777"
+  },
+  "preset-checker-scatter": {
+    "source_sha256": "6511d82c6c6e4afc98cb3a26749f4a68990433e9c208e2a1797429b6edd284ea",
+    "sha256": "4806ec242e49fe048b6b405e479eab7c692bf29eeb2095b63f6a9a7cedbb39f8"
+  },
+  "preset-confetti": {
+    "source_sha256": "152dace7d6ee083571e1dd0495a58012a434a8c0da0ac113fdcaa24a9f44a42e",
+    "sha256": "bf62a58d932be6e7b0e2da72b0e476a00084617d385e9d9fee06ea38d56ad484"
+  },
+  "preset-deep-freeze": {
+    "source_sha256": "c55e8ec18de943ba1f2a47dc00f8008ed7750d9421f0c8c10d209dd8bdf9aa26",
+    "sha256": "f0f0290fb6a3f7595e2bc0739d01ab5d44e367f36e5912231d3a1955986d954e"
+  },
+  "preset-emerald-smoke": {
+    "source_sha256": "c29c2d264fa63e1826447d000b0602447af29a60c189ec1b503575c12aecce94",
+    "sha256": "93ec02e3df17e8a6365b16d8e0bda13fd23820b1e4223e3c9d6fbfd8c7f8475e"
+  },
+  "preset-explosion": {
+    "source_sha256": "347d828cbd95a7548ccf67c3e30ffbb862925af0b0abede3904799052ef33b7d",
+    "sha256": "a25cc3c8091fb48de923c29b8101147f002e7f5bda1c6fb009c95088ab193cdf"
+  },
+  "preset-ghost-wisps": {
+    "source_sha256": "d67bb390b61c0d17a3918de33431522d113953b7d6ca70fe3dfb4967f974ef95",
+    "sha256": "db9f304bef4739d017e441061cece9894448faabe7965e14bfcd8c6866f4e5ae"
+  },
+  "preset-implosion": {
+    "source_sha256": "a4c291566d09e6a38628bddaaae1f9a0d8c7953f7fa32011c6d448087bfcb087",
+    "sha256": "a647ac455de25a5ad162e2816cbeaf577a43d8331bd7fea3abc24ef7387da258"
+  },
+  "preset-iris-bloom": {
+    "source_sha256": "f617c6a524c7d1fecdd4d8d30b654d6306f23cf05a5d36600b1218291fb6559b",
+    "sha256": "262dda87617bf96257d44e0af378aad34c38a9ff1ca6f3bb295e9750bf107d1a"
+  },
+  "preset-pixelate": {
+    "source_sha256": "351684aeea1d4f17c1bc3fccec37f7c6d0df9e6475cf2a10427c41102263d6dd",
+    "sha256": "9c1d1accc68a1eee1367b138c875f37c7fc8daa5e2611eb1ba8b0550c724f171"
+  },
+  "preset-ribbon-fold": {
+    "source_sha256": "6bca50ae6c7c39b2d5ef10a013731b840f19febe03ec017162f6593ab16868dc",
+    "sha256": "e9506fdf6fe035962e36260ccac5f134470e8d98040ddd490e1fed6eb0ba13dc"
+  },
+  "preset-sandfall": {
+    "source_sha256": "417ffcce12bf53cdcf474d9e39e1e31c3b977645e65e631c4322b49aba10ca53",
+    "sha256": "6ca6e9b8c98b98d4235e1b2183cfc52457f709d247310583ef81619fd705d13e"
+  },
+  "preset-torn-fabric": {
+    "source_sha256": "6f07198a4b749bdcd504d21f434830696992fa1e13f371cafa37b866257745c6",
+    "sha256": "c8fc01ddbdb75a4a65edcec2bab42acbfa61e24342bbaef69c02173107790679"
+  },
+  "profile-gravity-drop": {
+    "source_sha256": "f6047bfff5f84d81307b814b63aa3fefca85de227b17b808024593117d53f010",
+    "sha256": "6d452e1a6223ce20e9f117c0d3f657419e8f771a1ddee34753b8e58c57fda093"
+  },
+  "profile-honeycomb": {
+    "source_sha256": "0cca4970cd98e37058b37327bb3a1a5bb4002ba90ec9b8420dc8ff0b2cb51493",
+    "sha256": "ac7b7cfb3ee5c06a2e5ea64a5673c785e335f657517627a4c6be2ea004d547b5"
+  },
+  "profile-spring-and-ember": {
+    "source_sha256": "e15fde24b2664fb08781a2b2012235a554eff72e1bc4dfc5ffe605a07e2f5217",
+    "sha256": "5e2c49e6ee04be62fef363e24d0ad2f325eb6dd02af0db4f2e50cc112247b6a2"
+  },
+  "stock-balanced-motion": {
+    "source_sha256": "da4f4576db63ef953ece91ff2759917a6255c510daaff7e9b604d3e60d94a7d9",
+    "sha256": "b4541f798eb598ed420efea444faef3d63d16ce1ce1d8301887ace4f3b0cbd8f"
+  }
+}

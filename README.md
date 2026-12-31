@@ -75,6 +75,23 @@ it. Undo puts the original files back.
 iNiR, DankMaterialShell and Noctalia manage their own Niri config. Follow
 [Shells](docs/shells.md) if you use one of them.
 
+## More effects
+
+| Explosion | Implosion | Confetti | Bubble Burst |
+| --- | --- | --- | --- |
+| <img src="docs/gifs/small/preset-explosion.gif" alt="A window bursts into fragments" width="180"> | <img src="docs/gifs/small/preset-implosion.gif" alt="Fragments collapse into the center" width="180"> | <img src="docs/gifs/small/preset-confetti.gif" alt="A window scatters as confetti" width="180"> | <img src="docs/gifs/small/preset-bubble-burst.gif" alt="A window breaks into round bubbles" width="180"> |
+| **Checker Scatter** | **Gravity Drop** | **Honeycomb** | **Ribbon Fold** |
+| <img src="docs/gifs/small/preset-checker-scatter.gif" alt="Checkerboard squares scatter from a window" width="180"> | <img src="docs/gifs/small/profile-gravity-drop.gif" alt="Pieces of a window fall away" width="180"> | <img src="docs/gifs/small/profile-honeycomb.gif" alt="A window assembles from hexagons, then collapses" width="180"> | <img src="docs/gifs/small/preset-ribbon-fold.gif" alt="A window splits into folding strips" width="180"> |
+| **Spring And Ember** | **Pixelate** | **Iris Bloom** | **Ghost Wisps** |
+| <img src="docs/gifs/small/profile-spring-and-ember.gif" alt="A window springs open, then erodes with glowing edges" width="180"> | <img src="docs/gifs/small/preset-pixelate.gif" alt="A window breaks into coarse pixels" width="180"> | <img src="docs/gifs/small/preset-iris-bloom.gif" alt="A window opens and closes like a camera shutter" width="180"> | <img src="docs/gifs/small/preset-ghost-wisps.gif" alt="A window thins into wavy threads" width="180"> |
+| **Deep Freeze** | **Sandfall** | **Torn Fabric** | **Emerald Smoke** |
+| <img src="docs/gifs/small/preset-deep-freeze.gif" alt="Ice grows across a window" width="180"> | <img src="docs/gifs/small/preset-sandfall.gif" alt="A window crumbles into a dune" width="180"> | <img src="docs/gifs/small/preset-torn-fabric.gif" alt="A window rips down the middle" width="180"> | <img src="docs/gifs/small/preset-emerald-smoke.gif" alt="A window turns into green smoke" width="180"> |
+| **Resize** | **Workspaces** | **Swap \*** | **Drag \*** |
+| <img src="docs/gifs/small/elastic-resize.gif" alt="A window stretches into its new size" width="180"> | <img src="docs/gifs/small/stock-balanced-motion.gif" alt="Workspaces and the overview slide into place" width="180"> | <img src="docs/gifs/small/native-swap-ribbon-transfer.gif" alt="Two windows trade places as ribbons" width="180"> | <img src="docs/gifs/small/fragment-preview-tear.gif" alt="Pieces trail behind a dragged window" width="180"> |
+
+\* Needs the [NiriFX session](docs/session.md). The workspace clip was recorded on Niri 26.04.
+See every effect in the [gallery](https://jturbide.github.io/niri-fx/gallery/).
+
 ## Documentation
 
 - [Getting started](docs/getting-started.md): install, update, undo, uninstall
