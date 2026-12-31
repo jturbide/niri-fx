@@ -272,7 +272,7 @@ test("manual retry preserves meaningful prior guidance and rejects malformed rep
   assert.equal(await browser.evaluate("byId('installation-notice-guide').hidden"), false);
   assert.match(
     await browser.evaluate("byId('installation-notice-guide').href"),
-    /docs\/tool-updates\.md$/,
+    /docs\/getting-started\.md#update$/,
   );
   await view.check(status("unmanaged"), { manual: true });
   assert.equal(await browser.evaluate("byId('installation-notice').hidden"), true);

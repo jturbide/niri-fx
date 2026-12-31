@@ -67,6 +67,14 @@ class RecordingLabels(unittest.TestCase):
                 self.assertEqual(len(self.errors(self.clip(sources={other: "1" * 64}))), 1)
                 workflow = recorded | {"file": "docs/gifs/workflow-library.gif"}
                 self.assertEqual(len(self.errors(workflow)), 1)
+                # A new link address is invisible, so interface clips stay valid too.
+                proof.seek(0)
+                proof.truncate()
+                json.dump({"sources": {}, "link_targets": {source: change}}, proof)
+                proof.flush()
+                self.assertEqual(self.errors(workflow), [])
+                stale = workflow | {"sources": {source: "2" * 64}}
+                self.assertEqual(len(self.errors(stale)), 1)
         with patch.object(check, "IDENTICAL_OUTPUT", "docs/gifs/missing.json"):
             self.assertEqual(len(self.errors(recorded)), 1)
 

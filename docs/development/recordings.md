@@ -50,7 +50,8 @@ build and its manifest; run them with `--help`. Raw videos and frames stay in `a
   `node scripts/prove-identical-output.mjs CHECKOUT` with a checkout of the recorded
   version. It draws every changed shader with both versions, fails on a visible difference
   and records the hashes in `identical-output.json`. `workflow-*` clips show Studio itself
-  and always need a new recording.
+  and need a new recording, unless only link addresses in `preview.html` changed. The
+  script checks that too.
 - **Do not edit sources while recording.** The Studio recorders notice and discard the take.
 - **Record one nested session at a time** and keep its window visible. A hidden window gets
   fewer frames.
