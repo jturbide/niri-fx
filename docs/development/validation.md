@@ -24,9 +24,7 @@ release are in the
 Two nested checks exceed their time limit on that machine. `test-fragment-concurrency.py`
 allows 80 ms for a batch that took 90 ms on both 26.04 and 26.12, and
 `test-fragment-drag.py` allows 160 ms for a reversal that took 170 to 193 ms on 26.12.
-Their other assertions pass. In a headless nested session, `test-fragment-drag.py` also finds
-the far pieces 4 to 5 pixels off when a drag starts, where it allows 2. The 0.27.0 session
-gives the same numbers, so 0.28 did not change this. Nested Niri also stopped answering for about ten seconds now
+Their other assertions pass. Nested Niri also stopped answering for about ten seconds now
 and then on both versions, for an unknown reason.
 
 ## Not tested yet

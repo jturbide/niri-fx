@@ -279,6 +279,27 @@ def displacements(before, after):
     }
 
 
+def validate_idle_landmarks(positions, bounds):
+    """Reject contaminated color measurements before assigning them to motion.
+
+    The untouched fixture has one seven-pixel square per source cell. Colored
+    glyph fringes or unrelated content must not influence its measured centroid.
+    These bounds allow pixel rounding and edge antialiasing, not extra markers.
+    """
+    x, y, width, height = bounds
+    tile = max(4, math.sqrt(width * height / 800))
+    for marker in LANDMARKS:
+        expected = []
+        for value, extent, offset in ((marker["x"], width, x), (marker["y"], height, y)):
+            origin = (extent - math.ceil(extent / tile) * tile) / 2
+            expected.append(offset + origin + (math.floor((value - origin) / tile) + 0.5) * tile)
+        actual = positions[marker["name"]]
+        assert 36 <= actual["pixels"] <= 81 and all(
+            abs(actual[axis] - center) <= 2
+            for axis, center in zip(("x", "y"), expected, strict=True)
+        ), ("contaminated idle fragment landmark", marker["name"], actual, expected)
+
+
 def independent_histories(histories, names, required):
     """Find several genuinely separated trajectories, independent of cohort IDs.
 
@@ -335,6 +356,7 @@ def landmark_checks(session, helper):
     place_floating(session, landmark, x=160, y=150)
     idle, initial_geometry, initial_quiet = settled(session, landmark, "landmark-initial")
     original = landmark_centroids(idle, initial_geometry)
+    validate_idle_landmarks(original, initial_geometry)
     far_names = [marker["name"] for marker in LANDMARKS if marker["role"] == "far"]
     non_pinned = [marker["name"] for marker in LANDMARKS if marker["role"] != "pinned"]
     checks = []

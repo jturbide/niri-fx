@@ -25,12 +25,8 @@ ShellRoot {
             x: 14; y: 14
             width: parent.width - 28; height: 62
             color: "#414141"
-            Text {
-                anchors.centerIn: parent
-                text: "Hold, pull, pause, reverse"
-                color: "#eeeeee"
-                font.pixelSize: 17
-            }
+            // Keep this measurement surface free of text: subpixel font
+            // antialiasing can turn gray glyph edges into landmark colors.
             MouseArea {
                 anchors.fill: parent
                 onPressed: {
@@ -39,13 +35,6 @@ ShellRoot {
                     if (accepted) window.moveRequests++;
                 }
             }
-        }
-
-        Text {
-            x: 30; y: 120
-            text: "World-space fragment tracking"
-            color: "#b8b8b8"
-            font.pixelSize: 20
         }
 
         Repeater {

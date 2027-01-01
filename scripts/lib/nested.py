@@ -226,6 +226,9 @@ class NestedSession:
     def check_render_log(self):
         """Treat compositor errors as failures, including shader compile failures."""
         log = (self.root / "niri.log").read_text()
+        # Niri can retain terminal colors in redirected logs. Strip control
+        # sequences before matching levels so a colored ERROR cannot pass.
+        log = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", log)
         # A WARN from smithay::backend::egl::error is not an ERROR record.
         # Match the log level as a whitespace-delimited field, not a module name.
         if re.search(r"(?:^|\s)ERROR(?:\s|$)|panicked at|error compiling|error linking", log, re.I):
