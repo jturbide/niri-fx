@@ -300,10 +300,10 @@ index a31ed5182a43f0b1c4127d8cf30dfdfaec0f6367..731cd4554614076326172ce0157aa17c
  
 diff --git a/src/animation/pointer_wobble.rs b/src/animation/pointer_wobble.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc41742e8d97a
+index 0000000000000000000000000000000000000000..55ef6875befdb0d35d78b4f63e492b7d7b97a40d
 --- /dev/null
 +++ b/src/animation/pointer_wobble.rs
-@@ -0,0 +1,612 @@
+@@ -0,0 +1,782 @@
 +//! Bounded pointer-driven deformation, independent of layout and hit testing.
 +//!
 +//! Pointer deltas add spring velocity instead of teleporting the deformation.
@@ -322,6 +322,11 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +/// Fixed simulation step. The stiffest sheet (16 Hz links) stays well inside
 +/// the stability bound of the integrator, 2 / (sqrt(8) * TAU * 16) seconds.
 +const STEP: f64 = 1. / 240.;
++/// A resize lasts longer and moves less than a shaken window. Exaggerate how far
++/// the sheet stays behind, so maximizing bends it about as much as a firm drag.
++const RESIZE_PULL: f64 = 5.;
++/// How much stiffer each corner is tied to the tile than the masses to each other.
++const CORNER_TIE: f64 = 2.;
 +
 +/// Horizontal and vertical offsets of the sheet's Bezier control points in
 +/// logical pixels, row by row from the top left.
@@ -331,11 +336,16 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +/// mass nearest the pointer follows it; the others stay behind, catch up through
 +/// the links and overshoot one after another. Offsets are relative to the tile,
 +/// velocities to the desktop, so friction resists travel like air on cloth.
++///
++/// Nobody holds a window that changes size by itself. Its four corners are then
++/// tied to the corners of the tile by a stiffer spring each, and the edges between
++/// them lag, swing past the new size and settle.
 +#[derive(Debug, Clone)]
 +struct Sheet {
 +    offset: [Point<f64, Logical>; NODES],
 +    velocity: [Point<f64, Logical>; NODES],
-+    grabbed: usize,
++    /// The mass under the pointer, or `None` while the corners are tied.
++    grabbed: Option<usize>,
 +    /// Time not simulated yet, always shorter than one step.
 +    remainder: f64,
 +}
@@ -345,9 +355,15 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        Self {
 +            offset: [Point::from((0., 0.)); NODES],
 +            velocity: [Point::from((0., 0.)); NODES],
-+            grabbed: Self::nearest(anchor),
++            grabbed: Some(Self::nearest(anchor)),
 +            remainder: 0.,
 +        }
++    }
++
++    fn rest(&mut self) {
++        self.offset = [Point::from((0., 0.)); NODES];
++        self.velocity = self.offset;
++        self.remainder = 0.;
 +    }
 +
 +    fn nearest(anchor: Point<f64, Logical>) -> usize {
@@ -359,7 +375,7 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        let (stiffness, friction) = (omega * omega, 2. * damping * omega);
 +        let before = self.offset;
 +        for i in 0..NODES {
-+            if i == self.grabbed {
++            if Some(i) == self.grabbed {
 +                // A new grab may take a displaced mass: draw it in, do not snap.
 +                self.offset[i] = before[i].upscale((-30. * STEP).exp());
 +                self.velocity[i] = Point::from((0., 0.));
@@ -380,6 +396,9 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +            if column + 1 < SIDE {
 +                link(i + 1);
 +            }
++            if self.grabbed.is_none() && row % (SIDE - 1) == 0 && column % (SIDE - 1) == 0 {
++                pull -= before[i].upscale(CORNER_TIE);
++            }
 +            let force = pull.upscale(stiffness) - self.velocity[i].upscale(friction);
 +            self.velocity[i] += force.upscale(STEP);
 +            self.offset[i] += self.velocity[i].upscale(STEP);
@@ -397,11 +416,20 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +
 +    fn shift(&mut self, delta: Point<f64, Logical>) {
 +        for (i, offset) in self.offset.iter_mut().enumerate() {
-+            if i != self.grabbed {
++            if Some(i) != self.grabbed {
 +                *offset -= delta;
 +                offset.x = offset.x.clamp(-1e4, 1e4);
 +                offset.y = offset.y.clamp(-1e4, 1e4);
 +            }
++        }
++    }
++
++    /// The tile grew by `delta` around its center; every mass stays behind.
++    fn stretch(&mut self, delta: Point<f64, Logical>) {
++        for (i, offset) in self.offset.iter_mut().enumerate() {
++            let ratio = |index: usize| index as f64 / (SIDE - 1) as f64 - 0.5;
++            offset.x = (offset.x - delta.x * ratio(i % SIDE) * RESIZE_PULL).clamp(-1e4, 1e4);
++            offset.y = (offset.y - delta.y * ratio(i / SIDE) * RESIZE_PULL).clamp(-1e4, 1e4);
 +        }
 +    }
 +
@@ -419,11 +447,13 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        }
 +    }
 +
-+    /// Offsets to draw. The surface stays under the pointer at `anchor`, and each
-+    /// point is softly limited so that small windows bend without folding over.
++    /// Offsets to draw. The surface stays under the pointer at `anchor` as far as
++    /// it is `pinned` there, from 0 (nobody holds it) to 1, and each point
++    /// is softly limited so that small windows bend without folding over.
 +    fn controls(
 +        &self,
 +        anchor: Point<f64, Logical>,
++        pinned: f64,
 +        amount: f64,
 +        size: Size<f64, Logical>,
 +    ) -> ControlOffsets {
@@ -438,6 +468,7 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        for (i, point) in shown.iter().enumerate() {
 +            held += point.upscale(across[i % SIDE] * down[i / SIDE]);
 +        }
++        held = held.upscale(pinned);
 +        let limit = (size.w.min(size.h) * 0.9).max(1.);
 +        let mut result = [[0.; NODES]; 2];
 +        for (i, point) in shown.iter().enumerate() {
@@ -502,6 +533,8 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +    anchor_from: Point<f64, Logical>,
 +    anchor_to: Point<f64, Logical>,
 +    anchor_at: Duration,
++    pinned_from: f64,
++    pinned_to: f64,
 +}
 +
 +impl PointerWobble {
@@ -516,6 +549,8 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +            anchor_from: anchor,
 +            anchor_to: anchor,
 +            anchor_at: now,
++            pinned_from: 1.,
++            pinned_to: 1.,
 +        }
 +    }
 +
@@ -526,8 +561,10 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        self.position = self.position.upscale(envelope);
 +        if let Some(sheet) = &mut self.sheet {
 +            sheet.scale(envelope, derivative);
-+            sheet.grabbed = Sheet::nearest(anchor);
++            sheet.grabbed = Some(Sheet::nearest(anchor));
 +        }
++        self.pinned_from = self.pinned(now);
++        self.pinned_to = 1.;
 +        self.anchor_from = self.anchor(now);
 +        self.anchor_to = anchor;
 +        self.anchor_at = now;
@@ -560,6 +597,35 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        }
 +    }
 +
++    /// The window starts to change size with nobody holding it. A bend left from
++    /// an earlier drag or resize carries over.
++    pub fn begin_resize(&mut self, now: Duration) {
++        self.advance(now);
++        let (envelope, derivative) = self.envelope();
++        let Some(sheet) = &mut self.sheet else {
++            return;
++        };
++        sheet.scale(envelope, derivative);
++        sheet.grabbed = None;
++        let moving = sheet.is_moving();
++        // The drawn surface must not jump when the pointer stops holding it.
++        self.pinned_from = if moving { self.pinned(now) } else { 0. };
++        self.pinned_to = 0.;
++        self.anchor_from = self.anchor(now);
++        self.anchor_at = now;
++        self.released_at = None;
++    }
++
++    /// The tile grew by this much since the last call.
++    pub fn stretch(&mut self, delta: Point<f64, Logical>, now: Duration) {
++        self.advance(now);
++        if let Some(sheet) = &mut self.sheet {
++            if sheet.grabbed.is_none() && delta.x.is_finite() && delta.y.is_finite() {
++                sheet.stretch(delta);
++            }
++        }
++    }
++
 +    pub fn release(&mut self, now: Duration) {
 +        self.advance(now);
 +        self.released_at = Some(now);
@@ -567,6 +633,11 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +
 +    pub fn released(&self) -> bool {
 +        self.released_at.is_some()
++    }
++
++    fn pinned(&self, now: Duration) -> f64 {
++        let t = (now.saturating_sub(self.anchor_at).as_secs_f64() / 0.08).min(1.);
++        self.pinned_from + (self.pinned_to - self.pinned_from) * t * t * (3. - 2. * t)
 +    }
 +
 +    pub fn anchor(&self, now: Duration) -> Point<f64, Logical> {
@@ -601,7 +672,7 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        let amount = self.config.strength.0 * self.envelope().0;
 +        self.sheet
 +            .as_ref()
-+            .map(|sheet| sheet.controls(self.anchor(now), amount, size))
++            .map(|sheet| sheet.controls(self.anchor(now), self.pinned(now), amount, size))
 +    }
 +
 +    pub fn is_moving(&self) -> bool {
@@ -622,7 +693,7 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +            self.position = Point::from((0., 0.));
 +            self.velocity = Point::from((0., 0.));
 +            if let Some(sheet) = &mut self.sheet {
-+                **sheet = Sheet::new(self.anchor_to);
++                sheet.rest();
 +            }
 +            return;
 +        }
@@ -631,7 +702,7 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        if let Some(sheet) = &mut self.sheet {
 +            sheet.advance(dt, omega, damping);
 +            if !sheet.is_moving() {
-+                **sheet = Sheet::new(self.anchor_to);
++                sheet.rest();
 +            }
 +            return;
 +        }
@@ -888,6 +959,105 @@ index 0000000000000000000000000000000000000000..21304c77d67edb93d5a25f55876bc417
 +        assert!(held_back);
 +    }
 +
++    /// Grow a tile at constant speed for 600 ms, as the classic looks do, and
++    /// return the sheet and the middle of its right edge over time.
++    fn resize(from: f64, to: f64) -> (PointerWobble, Vec<f32>) {
++        let mut state = sheet(22, 5);
++        state.begin_resize(Duration::ZERO);
++        let mut edge = Vec::new();
++        for ms in 1..=600 {
++            state.stretch(Point::from(((to - from) / 600., 0.)), at(ms));
++            let size = Size::from((from + (to - from) * ms as f64 / 600., 900.));
++            edge.push(state.controls(at(ms), size).unwrap()[0][7]);
++        }
++        state.release(at(600));
++        for ms in 601..=2600 {
++            state.advance(at(ms));
++            edge.push(state.controls(at(ms), Size::from((to, 900.))).unwrap()[0][7]);
++        }
++        (state, edge)
++    }
++
++    #[test]
++    fn maximizing_lags_then_reaches_past_the_edge_and_settles() {
++        let (state, edge) = resize(900., 1800.);
++        let lag = edge.iter().copied().fold(0., f32::min);
++        let reach = edge[600..].iter().copied().fold(0., f32::max);
++        assert!(lag < -70. && reach > 45., "{lag} {reach}");
++        assert!(edge.windows(2).all(|pair| (pair[1] - pair[0]).abs() < 20.));
++        assert!(!state.is_moving());
++        assert_eq!(state.controls(at(2600), window()).unwrap(), [[0.; 16]; 2]);
++    }
++
++    #[test]
++    fn resize_wobble_follows_the_size_of_the_change_in_both_directions() {
++        let peak = |from, to| {
++            let edge = resize(from, to).1;
++            edge.iter().fold(0f32, |peak, x| peak.max(x.abs()))
++        };
++        let (small, large, back) = (peak(900., 1000.), peak(900., 1800.), peak(1800., 900.));
++        assert!(small < 20. && large > small * 5., "{small} {large}");
++        assert!((back - large).abs() < large * 0.2, "{large} {back}");
++        // Opposite edges mirror each other and a width change stays horizontal.
++        let mut state = sheet(22, 5);
++        state.begin_resize(Duration::ZERO);
++        state.stretch(Point::from((40., 0.)), at(10));
++        state.advance(at(50));
++        let [x, y] = state.controls(at(50), window()).unwrap();
++        for row in 0..4 {
++            assert!((x[row * 4] + x[row * 4 + 3]).abs() < 0.001);
++        }
++        assert_eq!(y, [0.; 16]);
++    }
++
++    #[test]
++    fn resize_wobble_hands_over_to_and_from_a_drag_without_a_jump() {
++        let close = |a: ControlOffsets, b: ControlOffsets| {
++            a.iter()
++                .flatten()
++                .zip(b.iter().flatten())
++                .all(|(a, b)| (a - b).abs() < 0.01)
++        };
++        let mut state = sheet(22, 5);
++        state.push(Point::from((80., 20.)), Duration::ZERO);
++        state.advance(at(40));
++        state.release(at(40));
++        let before = state.controls(at(40), window()).unwrap();
++        state.begin_resize(at(40));
++        assert!(close(before, state.controls(at(40), window()).unwrap()));
++        state.stretch(Point::from((60., 30.)), at(56));
++        state.advance(at(200));
++        let before = state.controls(at(200), window()).unwrap();
++        state.grab(Point::from((0.2, 0.1)), at(200));
++        assert!(close(before, state.controls(at(200), window()).unwrap()));
++        // A held window ignores resizes, exactly as before.
++        let held = state.clone();
++        state.stretch(Point::from((500., 500.)), at(200));
++        assert_eq!(
++            held.controls(at(200), window()),
++            state.controls(at(200), window())
++        );
++    }
++
++    #[test]
++    fn extreme_resizes_never_fold_the_sheet() {
++        for (damping, frequency) in [(10, 2), (10, 16), (22, 5), (100, 2), (100, 16)] {
++            let mut state = sheet(damping, frequency);
++            state.begin_resize(Duration::ZERO);
++            for i in 0..200 {
++                let side = if i % 9 < 4 { 1e308 } else { -3000. };
++                let size = Size::from((40. + (i * 13 % 300) as f64, 60.));
++                state.stretch(Point::from((side, -side)), at(i * 8));
++                let shown = state.controls(at(i * 8), size).unwrap();
++                assert!(shown.iter().flatten().all(|v| v.is_finite()));
++                assert!(unfolded(&shown, size) > 0.999);
++            }
++            state.release(at(1600));
++            state.advance(at(3600));
++            assert!(!state.is_moving());
++        }
++    }
++
 +    #[test]
 +    fn sheet_regrab_elsewhere_does_not_jump() {
 +        let mut state = sheet(18, 6);
@@ -1028,7 +1198,7 @@ index d5e7c6a98e5a2702675ade6b2db44c1dd6d449c6..a8e9dda49479dcfb3ac9614fe33c3eb5
              mon.dnd_scroll_gesture_end();
          }
 diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
-index acba38386882370bfc90c9cfca2fc6b97bf95b70..4c26e47918c3326686fbd92d5e416f464d6ba0c0 100644
+index acba38386882370bfc90c9cfca2fc6b97bf95b70..cc5a2a801ead62c61a1234e0049f272e58416a8c 100644
 --- a/src/layout/tests/animations.rs
 +++ b/src/layout/tests/animations.rs
 @@ -1565,6 +1565,280 @@ fn unfocused_first_column_skips_view_anim() {
@@ -1312,8 +1482,65 @@ index acba38386882370bfc90c9cfca2fc6b97bf95b70..4c26e47918c3326686fbd92d5e416f46
  #[test]
  fn resize_handoff_minimum_floor_keeps_neighbors_through_repeated_reversals() {
      for vertical in [false, true] {
+@@ -1978,6 +2252,56 @@ fn resize_handoff_marked_resize_without_movement_shader_shares_floor_geometry()
+     }
+ }
+ 
++#[test]
++fn resize_bends_the_drag_sheet_only_when_both_ask_for_it() {
++    for (sheet, marker, expected) in [
++        (true, true, true),
++        (true, false, false),
++        (false, true, false),
++    ] {
++        let mut options = make_options();
++        options.animations.window_resize.custom_shader = Some(if marker {
++            "// niri-fx resize-continuity: 1\n// nirifx-resize-sheet: 1\n".into()
++        } else {
++            "// niri-fx resize-continuity: 1\n".into()
++        });
++        options.animations.window_movement.pointer_wobble =
++            Some(niri_config::animations::PointerWobble {
++                sheet,
++                ..Default::default()
++            });
++        let mut layout = resize_handoff_layout_with_options(false, options);
++        let source = |layout: &Layout<TestWindow>| {
++            let tile = layout
++                .workspaces()
++                .flat_map(|(_, _, ws)| ws.tiles())
++                .find(|tile| *tile.window().id() == 1)
++                .unwrap();
++            tile.pointer_wobble
++                .as_ref()
++                .map(|state| (state.is_moving(), state.released()))
++        };
++        resize_handoff_set_size(&mut layout, false, 1000);
++        for _ in 0..5 {
++            Op::AdvanceAnimations { msec_delta: 16 }.apply(&mut layout);
++        }
++        assert_eq!(source(&layout), expected.then_some((true, false)));
++        // A second resize on the way keeps the same bend.
++        resize_handoff_set_size(&mut layout, false, 400);
++        Op::AdvanceAnimations { msec_delta: 16 }.apply(&mut layout);
++        assert_eq!(source(&layout), expected.then_some((true, false)));
++        for _ in 0..65 {
++            Op::AdvanceAnimations { msec_delta: 16 }.apply(&mut layout);
++        }
++        assert_eq!(source(&layout), expected.then_some((true, true)));
++        for _ in 0..130 {
++            Op::AdvanceAnimations { msec_delta: 16 }.apply(&mut layout);
++        }
++        assert_eq!(source(&layout), None);
++        resize_handoff_assert_neighbors(&layout, false);
++    }
++}
++
+ #[test]
+ fn resize_handoff_explicit_off_settles_source_and_shared_neighbors_immediately() {
+     for vertical in [false, true] {
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e316d6f1443 100644
+index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..fcb93eb1a92c3ce0ba6c1ff79abfa3e3699311a7 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -1,5 +1,5 @@
@@ -1331,37 +1558,44 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
  use crate::animation::{Animation, Clock, MoveAnimation, ResizePath, SizeAnimation};
  use crate::layout::SizingMode;
  use crate::niri_render_elements;
-@@ -25,6 +26,7 @@ use crate::render_helpers::clipped_surface::{ClippedSurfaceRenderElement, Rounde
+@@ -25,9 +26,10 @@ use crate::render_helpers::clipped_surface::{ClippedSurfaceRenderElement, Rounde
  use crate::render_helpers::damage::ExtraDamage;
  use crate::render_helpers::movement::{MovementEffect, MovementState};
  use crate::render_helpers::offscreen::{OffscreenBuffer, OffscreenRenderElement};
 +use crate::render_helpers::pointer_wobble::PointerWobbleEffect;
  use crate::render_helpers::renderer::NiriRenderer;
  use crate::render_helpers::resize::{
-     supports_retained_material, ResizeMaterial, ResizeRenderElement,
-@@ -102,6 +104,11 @@ pub struct Tile<W: LayoutElement> {
+-    supports_retained_material, ResizeMaterial, ResizeRenderElement,
++    requests_sheet, supports_retained_material, ResizeMaterial, ResizeRenderElement,
+ };
+ use crate::render_helpers::shader_element::ShaderRenderElement;
+ use crate::render_helpers::shaders::{ProgramType, Shaders};
+@@ -102,6 +104,13 @@ pub struct Tile<W: LayoutElement> {
      /// Lazily allocated only while a movement shader is active.
      movement_effect: RefCell<Option<MovementEffect>>,
  
 +    /// Input owns the grab; this only deforms its texture and settles after release.
 +    pub(super) pointer_wobble: Option<PointerWobble>,
 +    pointer_wobble_effect: RefCell<Option<PointerWobbleEffect>>,
++    /// Tile size the sheet has followed so far, while a resize bends it.
++    resize_wobble: Option<Size<f64, Logical>>,
 +    pointer_parent_end: Cell<Option<std::time::Duration>>,
 +
      /// The animation of the tile's opacity.
      pub(super) alpha_animation: Option<AlphaAnimation>,
  
-@@ -229,6 +236,9 @@ impl<W: LayoutElement> Tile<W> {
+@@ -229,6 +238,10 @@ impl<W: LayoutElement> Tile<W> {
              move_x_animation: None,
              move_y_animation: None,
              movement_effect: RefCell::new(None),
 +            pointer_wobble: None,
 +            pointer_wobble_effect: RefCell::new(None),
++            resize_wobble: None,
 +            pointer_parent_end: Cell::new(None),
              alpha_animation: None,
              interactive_move_offset: Point::from((0., 0.)),
              unmap_snapshot: None,
-@@ -256,6 +266,16 @@ impl<W: LayoutElement> Tile<W> {
+@@ -256,6 +269,17 @@ impl<W: LayoutElement> Tile<W> {
  
          self.view_size = view_size;
          self.scale = scale;
@@ -1372,13 +1606,22 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
 +            || options.animations.off
 +        {
 +            self.pointer_wobble = None;
++            self.resize_wobble = None;
 +            self.pointer_wobble_effect.borrow_mut().take();
 +            self.pointer_parent_end.set(None);
 +        }
          self.options = options;
          // Off is an explicit immediate choice, not a shader-reload handoff.
          if self.options.animations.off || self.options.animations.window_resize.anim.off {
-@@ -554,6 +574,55 @@ impl<W: LayoutElement> Tile<W> {
+@@ -488,6 +512,7 @@ impl<W: LayoutElement> Tile<W> {
+                     geometry,
+                     material,
+                 });
++                self.begin_resize_wobble(tile_size_from);
+             } else {
+                 self.resize_animation = None;
+             }
+@@ -554,6 +579,104 @@ impl<W: LayoutElement> Tile<W> {
          self.rounded_corner_damage.set_corner_radius(radius);
      }
  
@@ -1393,7 +1636,56 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
 +                .is_some_and(|config| config.strength.0 > 0.)
 +    }
 +
++    /// Bend the sheet with a resize when both the drag style and the resize
++    /// shader ask for it. A window held by the pointer keeps following it.
++    fn begin_resize_wobble(&mut self, from: Size<f64, Logical>) {
++        let animations = &self.options.animations;
++        let requested = self.pointer_wobble_enabled()
++            && animations
++                .window_resize
++                .custom_shader
++                .as_deref()
++                .is_some_and(requests_sheet);
++        let held = self.pointer_wobble.as_ref().is_some_and(|state| {
++            // A resize in progress also counts as not released.
++            self.resize_wobble.is_none() && !state.released()
++        });
++        let Some(config) = animations
++            .window_movement
++            .pointer_wobble
++            .filter(|config| config.sheet && requested && !held)
++        else {
++            return;
++        };
++        self.movement_effect.borrow_mut().take();
++        let now = self.clock.now();
++        self.pointer_wobble
++            .get_or_insert_with(|| PointerWobble::new(config, Point::from((0.5, 0.5)), now))
++            .begin_resize(now);
++        self.resize_wobble.get_or_insert(from);
++    }
++
++    fn advance_resize_wobble(&mut self) {
++        let Some(last) = self.resize_wobble else {
++            return;
++        };
++        let size = self.animated_tile_size();
++        let now = self.clock.now();
++        let Some(state) = &mut self.pointer_wobble else {
++            self.resize_wobble = None;
++            return;
++        };
++        state.stretch(size.to_point() - last.to_point(), now);
++        if self.resize_animation.is_some() {
++            self.resize_wobble = Some(size);
++        } else {
++            state.release(now);
++            self.resize_wobble = None;
++        }
++    }
++
 +    pub(super) fn begin_pointer_wobble(&mut self, ratio: (f64, f64)) {
++        self.resize_wobble = None;
 +        if !self.pointer_wobble_enabled() {
 +            return;
 +        }
@@ -1434,12 +1726,14 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
      pub fn advance_animations(&mut self) {
          if let Some(open) = &mut self.open_animation {
              if open.is_done() {
-@@ -587,6 +656,29 @@ impl<W: LayoutElement> Tile<W> {
+@@ -587,6 +710,31 @@ impl<W: LayoutElement> Tile<W> {
              }
          }
  
++        self.advance_resize_wobble();
 +        if !self.pointer_wobble_enabled() {
 +            self.pointer_wobble = None;
++            self.resize_wobble = None;
 +        } else if let Some(state) = &mut self.pointer_wobble {
 +            state.advance(self.clock.now());
 +            // Retain the normal-looking texture until the drop placement ends,
@@ -1464,7 +1758,7 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
          if let Some(alpha) = &mut self.alpha_animation {
              if !alpha.hold_after_done && alpha.anim.is_done() {
                  self.alpha_animation = None;
-@@ -600,6 +692,10 @@ impl<W: LayoutElement> Tile<W> {
+@@ -600,6 +748,10 @@ impl<W: LayoutElement> Tile<W> {
  
      pub fn are_transitions_ongoing(&self) -> bool {
          self.open_animation.is_some()
@@ -1475,7 +1769,7 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
              || self.resize_animation.is_some()
              || self.move_x_animation.is_some()
              || self.move_y_animation.is_some()
-@@ -1652,6 +1748,13 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1652,6 +1804,13 @@ impl<W: LayoutElement> Tile<W> {
          let mut pushed = false;
          self.window().set_offscreen_data(None);
  
@@ -1489,7 +1783,7 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
          let mut motion = parent_motion;
          for (movement, horizontal) in [
              (&self.move_x_animation, true),
-@@ -1690,8 +1793,14 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1690,8 +1849,14 @@ impl<W: LayoutElement> Tile<W> {
                      .program(ProgramType::Move)
                      .is_some()
          });
@@ -1505,7 +1799,7 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
              self.movement_effect.borrow_mut().take();
          }
  
-@@ -1722,6 +1831,36 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1722,6 +1887,36 @@ impl<W: LayoutElement> Tile<W> {
                      warn!("error rendering window opening animation: {err:?}");
                  }
              }
@@ -1542,6 +1836,18 @@ index 9e4d0fcc0f3d35ff273a8d6f8b97740f3ba7f8ad..5456b71f495148dd1e81eb1bafc05e31
          } else if let Some(motion) = motion {
              let mut ctx = ctx.as_gles();
              let mut elements = Vec::new();
+@@ -1962,6 +2157,11 @@ impl<W: LayoutElement> Tile<W> {
+         if self.fullscreen_progress() > 0. {
+             return Ok(None);
+         }
++        // Replaying only the resize shader would drop the bend at once. Close the
++        // bent picture instead, like a window closed while it is dragged.
++        if self.resize_wobble.is_some() {
++            return Ok(None);
++        }
+         let Some(resize) = self
+             .resize_animation
+             .as_ref()
 diff --git a/src/render_helpers/mod.rs b/src/render_helpers/mod.rs
 index 18305b95d31717d125921507ba5efd91ba3b9384..465d87c8b1d865c0857db729040d517cfeecbc8f 100644
 --- a/src/render_helpers/mod.rs
@@ -1689,6 +1995,44 @@ index 0000000000000000000000000000000000000000..2f3a2c22825b15df77dce66a69870425
 +        Ok((elem, data))
 +    }
 +}
+diff --git a/src/render_helpers/resize.rs b/src/render_helpers/resize.rs
+index d041c0fde16554db3aec3c0c3bcd2e250308e8b2..8b34bdf9a2fc743a1e50505f55ff438ec6f02bdb 100644
+--- a/src/render_helpers/resize.rs
++++ b/src/render_helpers/resize.rs
+@@ -27,6 +27,14 @@ pub fn supports_retained_material(source: &str) -> bool {
+         .any(|line| line.trim() == "// niri-fx resize-continuity: 1")
+ }
+ 
++/// A resize shader that asks the drag sheet to bend with the changing size.
++/// Other renderers ignore the marker and show only the shader.
++pub fn requests_sheet(source: &str) -> bool {
++    source
++        .lines()
++        .any(|line| line.trim() == "// nirifx-resize-sheet: 1")
++}
++
+ #[derive(Debug, Clone)]
+ struct MaterialTexture {
+     texture: (GlesTexture, Rectangle<i32, Physical>),
+@@ -536,6 +544,18 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn resize_sheet_requires_its_exact_marker() {
++        assert!(requests_sheet("// nirifx-resize-sheet: 1\nvoid main() {}"));
++        for source in [
++            "",
++            "// nirifx-resize-sheet: 2",
++            "// nirifx-resize-sheet: 10",
++        ] {
++            assert!(!requests_sheet(source));
++        }
++    }
++
+     #[test]
+     fn retained_resize_keeps_phase_and_material_coordinates_through_retargets() {
+         let mut clock = Clock::with_time(Duration::ZERO);
 diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.rs
 index 08ee7e59aef507cd41726ba4b358c61f0791ef7c..763ede61cd0c00cc13cd9d09d06162790bdd36e0 100644
 --- a/src/render_helpers/shaders/mod.rs

@@ -47,6 +47,14 @@ class RecordingLabels(unittest.TestCase):
         check.recording_sources(self.clip(patch_sha256="0" * 64), errors, stale)
         self.assertEqual((len(errors), stale), (1, []))
 
+    def test_only_one_exact_log_reader_edit_keeps_unrepeatable_clips(self):
+        (source, (recorded, current)) = next(iter(check.READS_LOG_ONLY.items()))
+        self.assertEqual(hashlib.sha256((ROOT / source).read_bytes()).hexdigest(), current)
+        self.assertEqual(self.errors(self.clip(sources={source: recorded})), [])
+        self.assertEqual(len(self.errors(self.clip(sources={source: "0" * 64}))), 1)
+        newer = self.clip(revision=None, sources={source: recorded})
+        self.assertIn(source, "".join(self.errors(newer)))
+
     def test_generator_edits_need_the_recorded_shader(self):
         clips = json.loads((ROOT / "docs/gifs/scenario-manifest.json").read_text())["clips"]
         recorded = [clip for clip in clips if clip["file"] in check.RECORDED_RESIZE_SHADERS]

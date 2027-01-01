@@ -434,6 +434,8 @@ On the command line, choose a preset with `profile --pointer`. A strength of 0 t
 | `frequency` | 2 to 16 | `8` |
 | `sheet` | `true` or left out: ripple like cloth instead of bending as one piece | left out |
 
+With `sheet` and an Elastic resize, the same cloth also bends when the window changes size.
+
 ## Workspace timing
 
 Niri springs for `workspace`, `camera` and `overview`, saved in `motion`. Each spring has a

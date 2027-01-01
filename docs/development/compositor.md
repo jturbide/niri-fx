@@ -75,6 +75,12 @@ grows with the speed of the drag, up to nine tenths of the window's short side. 
 the renderer has the sheet, and 2 without it; NiriFX accepts both but refuses to
 activate `sheet` without 3.
 
+A resize shader that contains the line `// nirifx-resize-sheet: 1` bends the same sheet when
+`sheet` is set. The corners are then tied to the corners of the tile and every other mass
+stays behind as the tile grows, five times as far as it really moved. NiriFX writes the line
+for an Elastic resize with cloth dragging. Older sessions and normal Niri read it as a comment.
+A held window ignores it, and continuous fragments take priority.
+
 ## How overlapping animations behave
 
 - **Move again or reverse:** the deformation, random seed and speed carry over. Pieces do

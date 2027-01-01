@@ -88,7 +88,7 @@ Six looks bring back the desktop effects of the Compiz years: **Compiz Classic**
 | Part | Normal Niri | NiriFX session |
 | --- | --- | --- |
 | Open, close and desktop timing | Yes | Yes |
-| Resize and maximize wobble | Yes | Yes |
+| Resize and maximize wobble | Inside the window | Yes, past its edges too |
 | Windows that wobble as they move | No | Yes |
 | Swapped windows that pass in front of each other | No | Yes |
 | Wobbly dragging | No | Yes |
@@ -97,6 +97,11 @@ Choosing a look sets open, close and timing. **Add matching resize, move, swap a
 in Studio adds the rest. On the command line, use
 `profile --action-set compiz-classic` with `--include-resize`, `--include-movement`,
 `--include-swap` and `--include-pointer`.
+
+In the NiriFX session, maximizing bends the same cloth as dragging: the edges lag behind,
+swing past the new size and settle. The bigger the change, the stronger the wobble. This
+needs a spring resize together with a cloth drag style, as in these looks, and a session
+from 0.29.0 or later. Studio's preview shows only the part inside the window.
 
 Niri has no minimize, so Magic Lamp plays when a window opens or closes. The desktop cube
 is not possible either: Niri workspace changes cannot use a shader yet. The effects are

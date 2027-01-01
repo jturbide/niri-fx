@@ -390,6 +390,10 @@ def settings_reference():
     lines.append(
         "| `sheet` | `true` or left out: ripple like cloth instead of bending as one piece | left out |"
     )
+    lines += [
+        "",
+        "With `sheet` and an Elastic resize, the same cloth also bends when the window changes size.",
+    ]
 
     lines += [
         "",

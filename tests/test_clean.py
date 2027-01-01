@@ -269,9 +269,12 @@ class CleanTests(unittest.TestCase):
         helper = f"!echo $$ > '{marker}'; exec sleep 60; :"
         with self.assertRaises(subprocess.TimeoutExpired):
             clean.git(self.repo, "-c", f"alias.stall={helper}", "stall", timeout=1)
-        with self.assertRaises(ProcessLookupError):
+        status = Path("/proc", marker.read_text().strip(), "stat")
+        # A container may never collect a killed process, which then stays listed as a zombie.
+        with self.assertRaises((FileNotFoundError, ProcessLookupError)):
             for _ in range(50):
-                os.kill(int(marker.read_text()), 0)
+                if status.read_text().rpartition(")")[2].split()[0] == "Z":
+                    raise ProcessLookupError
                 time.sleep(0.1)
 
     def test_copy_with_niri_builds_goes_only_when_they_are_unedited(self):

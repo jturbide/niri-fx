@@ -409,7 +409,16 @@ function createEffectCore(catalog) {
       result += `    window-${action} {\n`;
       if (action === "movement" && !pointer) result += "        preserve-pointer\n";
       const moving = ["movement", "swap"].includes(action);
-      result += `        duration-ms ${effect[(moving ? "movement" : action) + "_ms"]}\n        curve "linear"\n        custom-shader r"\n${shaderFor(effect, action === "open", action === "resize", moving, continuous_fragments && action !== "swap").trimEnd()}\n        "\n`;
+      let shader = shaderFor(
+        effect,
+        action === "open",
+        action === "resize",
+        moving,
+        continuous_fragments && action !== "swap",
+      );
+      if (action === "resize" && resizeBendsSheet(document))
+        shader = "// nirifx-resize-sheet: 1\n" + shader;
+      result += `        duration-ms ${effect[(moving ? "movement" : action) + "_ms"]}\n        curve "linear"\n        custom-shader r"\n${shader.trimEnd()}\n        "\n`;
       if (action === "movement" && pointer) result += pointerNode(document);
       if (
         action === "movement" &&
@@ -435,6 +444,17 @@ function createEffectCore(catalog) {
       }
     }
     return result + "}\n";
+  }
+  // A spring resize with a cloth drag style bends the same cloth in the NiriFX
+  // session. Everything else reads the marker as a comment.
+  function resizeBendsSheet(document) {
+    const { resize } = document.actions || {};
+    return (
+      resize?.family === "elastic" &&
+      resize.resize_strength > 0 &&
+      document.pointer?.sheet === true &&
+      document.pointer.strength > 0
+    );
   }
   function pointerNode(document) {
     if (!document.actions || document.pointer == null)
