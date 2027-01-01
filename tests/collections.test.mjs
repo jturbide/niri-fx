@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { launchBrowser, projectRoot } from "../scripts/lib/browser.mjs";
 
-test("Studio collections browse across families without changing the current effect", async () => {
-  mkdirSync(join(projectRoot, "artifacts"), { recursive: true });
-  const directory = mkdtempSync(join(projectRoot, "artifacts/collections-test-"));
+test("Studio collections browse across families without changing the current effect", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "nirifx-collections-test-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
   const preview = join(directory, "studio.html");
   execFileSync("python3", ["-m", "niri_fx", "preview", "--output", preview], { cwd: projectRoot });
   const browser = await launchBrowser();
@@ -70,8 +71,9 @@ test("Studio collections browse across families without changing the current eff
   }
 });
 
-test("action companions require explicit opt-in and survive import and Undo", async () => {
-  const directory = mkdtempSync(join(projectRoot, "artifacts/action-set-test-"));
+test("action companions require explicit opt-in and survive import and Undo", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "nirifx-action-set-test-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
   const preview = join(directory, "studio.html");
   execFileSync("python3", ["-m", "niri_fx", "preview", "--output", preview], { cwd: projectRoot });
   const browser = await launchBrowser();

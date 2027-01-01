@@ -56,6 +56,16 @@ test.
 
 Tests use temporary files. Never point them at your own config.
 
+## Clean up
+
+```sh
+python3 scripts/clean.py         # list leftovers; add --delete to delete them
+```
+
+It finds merged branches, finished worktrees and clones, and old build and recording output.
+It keeps the last 7 days, unmerged or uncommitted work, and any folder with a `.keep` file.
+Sign in to `gh` so that it can recognize squash-merged branches.
+
 ## Code
 
 - Python: Ruff, 100 columns. JavaScript, CSS and HTML: Prettier and ESLint. QML: `qmlformat`.

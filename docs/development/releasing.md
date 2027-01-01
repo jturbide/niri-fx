@@ -36,6 +36,12 @@ Fixed or Removed. For a release, move them under the new version and date, and l
 6. Create a draft GitHub release named `NiriFX X.Y.Z` with the changelog entry as notes and
    the 0.x prerelease label. Attach the wheel and source archive, check them, then publish.
 7. Update the [Arch packages](../../packaging/arch/README.md#publish-an-update).
+8. If you built in a folder under `artifacts/`, remove its source copies and archives. Notes,
+   logs and Arch packages stay:
+
+   ```sh
+   python3 scripts/clean.py --days 0 --delete artifacts/release-X.Y.Z
+   ```
 
 There is no PyPI upload. Never skip signing or a required check to finish a release.
 
