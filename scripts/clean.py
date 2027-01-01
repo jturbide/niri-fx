@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -46,15 +47,26 @@ GIT_ENV = os.environ | {"GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1"}
 
 
 def git(folder, *args, stdin=None, timeout=None):
-    result = subprocess.run(
-        ["git", "-C", str(folder), *args],
-        input=None if stdin is None else "\n".join(stdin).encode() + b"\n",
-        capture_output=True,
-        check=True,
+    command = ["git", "-C", str(folder), *args]
+    data = None if stdin is None else "\n".join(stdin).encode() + b"\n"
+    pipe = subprocess.PIPE
+    with subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL if data is None else pipe,
+        stdout=pipe,
+        stderr=pipe,
         env=GIT_ENV,
-        timeout=timeout,
-    )
-    return os.fsdecode(result.stdout)
+        start_new_session=timeout is not None,
+    ) as process:
+        try:
+            output, errors = process.communicate(data, timeout)
+        except subprocess.TimeoutExpired:
+            # Git's own ssh process would otherwise keep waiting.
+            os.killpg(process.pid, signal.SIGKILL)
+            raise
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command, output, errors)
+    return os.fsdecode(output)
 
 
 def merged_heads(root):
@@ -104,7 +116,7 @@ class Cleaner:
             if remote not in remotes:
                 continue
             try:
-                git(self.root, "fetch", "--quiet", "--prune", remote, timeout=120)
+                git(self.root, "fetch", "--quiet", "--prune", remote, timeout=30)
             except subprocess.SubprocessError:
                 print(f"Cannot reach {remote}; using its last known state.")
             with contextlib.suppress(subprocess.CalledProcessError):
@@ -131,8 +143,14 @@ class Cleaner:
         return False
 
     def is_recent(self, path):
-        for folder, _, names in os.walk(path):
-            for name in ("", *names):
+        for folder, folders, names in os.walk(path):
+            names = ["", *names]
+            if "HEAD" in names and ("objects" in folders or "commondir" in names):
+                # Looking at a repository, as the checks below do, touches these.
+                # New commits and checkouts still show in logs/ and in the files.
+                folders[:] = [name for name in folders if name != "objects"]
+                names = [name for name in names if name not in ("", "index")]
+            for name in names:
                 with contextlib.suppress(FileNotFoundError):
                     if os.lstat(os.path.join(folder, name)).st_mtime > self.oldest:
                         return True

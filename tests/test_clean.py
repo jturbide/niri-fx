@@ -231,6 +231,34 @@ class CleanTests(unittest.TestCase):
             },
         )
 
+    def test_checking_a_patched_build_does_not_make_it_recent(self):
+        attempt = self.attempt("patched", built=False)
+        source, patches = attempt / "source", attempt / "patches"
+        (source / "start.txt").write_text("patched")
+        self.git(source, "add", ".")
+        change = self.git(source, "diff", "HEAD", "--binary", "--full-index") + "\n"
+        for name in clean.STACKS["movement"]:
+            (patches / name).write_text(change)
+        (attempt / "attempt.json").write_text(json.dumps({"variant": "movement"}))
+        # Two weeks old, and listed once before it is deleted.
+        for path in (attempt, *attempt.rglob("*")):
+            os.utime(path, (time.time() - 14 * 86400,) * 2)
+        for _ in range(2):
+            ready, kept = self.find(days=7)
+            self.assertEqual(kept, {})
+            self.assertEqual(list(ready), ["artifacts/native-builds/patched"])
+
+    def test_unreachable_remote_leaves_no_process_behind(self):
+        marker = self.repo.parent / "pid"
+        # The shell stands in for ssh, which Git starts as its own child.
+        helper = f"!echo $$ > '{marker}'; exec sleep 60; :"
+        with self.assertRaises(subprocess.TimeoutExpired):
+            clean.git(self.repo, "-c", f"alias.stall={helper}", "stall", timeout=1)
+        with self.assertRaises(ProcessLookupError):
+            for _ in range(50):
+                os.kill(int(marker.read_text()), 0)
+                time.sleep(0.1)
+
     def test_copy_with_niri_builds_goes_only_when_they_are_unedited(self):
         copy = self.clone("copy")
         attempt = self.attempt("one", built=True, place=copy)
