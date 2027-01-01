@@ -20,10 +20,14 @@ jobs:
     outputs:
       full: ${{ steps.scope.outputs.full }}
       renderer: ${{ steps.scope.outputs.renderer }}
+      release: ${{ steps.scope.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
+          # File names are enough to choose the checks.
+          filter: blob:none
+          sparse-checkout: scripts
       - name: Select checks
         id: scope
         env:
@@ -31,7 +35,7 @@ jobs:
           SOURCE_REF: ${{ github.head_ref || github.ref }}
         run: |
           if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA" || true
           fi
           python3 scripts/ci_scope.py --base "$BASE_SHA" --head "$GITHUB_SHA" --event "$GITHUB_EVENT_NAME" --ref "$SOURCE_REF"
 
@@ -40,6 +44,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The recordings are hundreds of megabytes and this job does not read them.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/gifs/*.gif
+            !/docs/gifs/small/
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
@@ -92,7 +103,15 @@ jobs:
         if: needs.changes.outputs.full == 'true'
         run: python scripts/run-tests.py
       - name: Check documentation, media and changelog
-        run: python scripts/check-docs.py
+        env:
+          RELEASE_CHECKS: ${{ needs.changes.outputs.release }}
+        run: |
+          # Only a change known not to be a release may leave clips to record again later.
+          options=()
+          if [[ "$RELEASE_CHECKS" == false ]]; then
+            options+=(--allow-stale-recordings)
+          fi
+          python scripts/check-docs.py "${options[@]}"
       - name: Build the static gallery and Studio
         run: python scripts/build-site.py --output "$RUNNER_TEMP/nirifx-site"
       - name: Compile all shader variants
@@ -169,6 +188,13 @@ jobs:
     name: browser-tests (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The recordings are hundreds of megabytes and this job does not read them.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/gifs/*.gif
+            !/docs/gifs/small/
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
@@ -208,6 +234,13 @@ jobs:
     name: browser-render (${{ matrix.name }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The recordings are hundreds of megabytes and this job does not read them.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/gifs/*.gif
+            !/docs/gifs/small/
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
@@ -260,4 +293,4 @@ jobs:
           fi
       - name: Explain skipped browser checks
         if: needs.changes.outputs.renderer == 'false'
-        run: echo "Only known documentation, native or agent paths changed; portable rendering and Studio E2E were not needed. See check selection for retained checks." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "No browser input changed; portable rendering and Studio E2E were not needed. See check selection for retained checks." >> "$GITHUB_STEP_SUMMARY"

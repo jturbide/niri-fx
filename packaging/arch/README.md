@@ -48,8 +48,12 @@ errors as blocking.
 
 ## Test the installation
 
-The **Arch package** workflow builds and installs all three in clean Arch containers, with two
-test users. It replaces the release tag with the commit under test. These scripts refuse to run
+The **Arch package** workflow builds and installs the packages in clean Arch containers, with
+two test users. A release builds all three. Other pull requests build only what they can
+affect, and leave out `niri-fx-git` if its recipe did not change, because it compiles the same
+compositor as `niri-fx`. It is built after the merge instead.
+
+The workflow replaces the release tag with the commit under test. These scripts refuse to run
 outside a container; never bypass that on a real system.
 
 | Script | Tests |

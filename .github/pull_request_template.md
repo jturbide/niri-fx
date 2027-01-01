@@ -1,15 +1,12 @@
 ## Change
 
-Describe the problem and resulting behavior. Link any relevant issue.
+What was wrong, and what happens now? Link the issue if there is one.
 
-## Validation
+## Checks
 
-List the checks run and remaining limitations. For visual changes, attach synthetic
-captures and say whether they show stock Niri, Studio or the NiriFX session.
+How did you check it? For a visual change, add a screenshot or clip with made-up content and
+say whether it shows normal Niri, Studio or the NiriFX session.
 
-- [ ] Ran lint/format and the relevant unit, integration, browser or native checks.
-- [ ] Added an Unreleased changelog entry when user-visible behavior/docs changed.
-- [ ] Preserved resize opt-in, unrelated settings and custom preset choices.
-- [ ] Reviewed new files and media for private data, local paths and session URLs.
-- [ ] Wrote user-facing docs for newcomers and kept local notes/drafts out of the change.
-- [ ] Ran `scripts/build-gallery.py` after changing presets, settings or recordings.
+- [ ] `python3 scripts/check.py` passes, or I explained what does not.
+- [ ] I added a changelog line under Unreleased if users will notice this.
+- [ ] Nothing private is in the files, images or recordings.

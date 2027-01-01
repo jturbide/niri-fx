@@ -11,7 +11,8 @@ Fixed or Removed. For a release, move them under the new version and date, and l
 
 ## Steps
 
-1. Run the [checks](../../CONTRIBUTING.md#checks), including `--require-niri` validation and
+1. Run `python3 scripts/check-docs.py` and record every clip it calls outdated. Then run the
+   [checks](../../CONTRIBUTING.md#checks), including `--require-niri` validation and
    the browser suite. For rendering changes, also run the matching nested checks.
 2. Build with `python3 -m build`. Install the wheel in a new virtual environment and run
    `render` and `preview` outside the checkout. From the unpacked source archive, build a
@@ -19,7 +20,9 @@ Fixed or Removed. For a release, move them under the new version and date, and l
 3. Look for credentials and private content in the diff, images and archives.
 4. Make a signed version commit on a branch and open a pull request. Merge only when
    `lint`, `validate (3.10)`, `validate (3.14)`, `browser`, `Arch niri-fx`,
-   `Arch niri-fx-git` and `Arch niri-fx-lite` pass on that exact commit.
+   `Arch niri-fx-git` and `Arch niri-fx-lite` pass on that exact commit. Changing the
+   version number makes GitHub run all of them, except the separate compositor build, which
+   follows the files that changed.
 5. After the merge, with the maintainer's approval, tag it:
 
    ```sh

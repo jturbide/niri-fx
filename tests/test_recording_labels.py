@@ -34,6 +34,19 @@ class RecordingLabels(unittest.TestCase):
         for revision in (current["upstream_revision"], "0" * 40, None):
             self.assertIn("regenerate", self.errors(self.clip(revision=revision))[0])
 
+    def test_only_outdated_clips_may_wait_for_the_next_release(self):
+        outdated = self.clip(
+            revision=None, sources={"niri_fx/studio.css": "0" * 64}, patch_sha256="0" * 64
+        )
+        errors, stale = [], []
+        check.recording_sources(outdated, errors, stale)
+        self.assertEqual((errors, len(stale)), ([], 2))
+        self.assertEqual(len(self.errors(outdated)), 2)
+        # A clip that never matched its claimed Niri version is wrong, not outdated.
+        errors, stale = [], []
+        check.recording_sources(self.clip(patch_sha256="0" * 64), errors, stale)
+        self.assertEqual((len(errors), stale), (1, []))
+
     def test_generator_edits_need_the_recorded_shader(self):
         clips = json.loads((ROOT / "docs/gifs/scenario-manifest.json").read_text())["clips"]
         recorded = [clip for clip in clips if clip["file"] in check.RECORDED_RESIZE_SHADERS]

@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("ci_scope", ROOT / "scripts/ci_scope.py")
 scope = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scope)
+COMPLETE_AND_LIGHT = '["niri-fx", "niri-fx-lite"]'
+EVERYTHING = (
+    "full=true\nrenderer=true\nrelease=true\nnative=true\n"
+    'packages=["niri-fx", "niri-fx-git", "niri-fx-lite"]\n'
+)
 
 
 class ScopeTests(unittest.TestCase):
@@ -51,6 +56,67 @@ class ScopeTests(unittest.TestCase):
                     scope.required_checks([path, "docs/development/validation.md"]), (True, False)
                 )
         self.assertEqual(scope.required_checks(["README.md"]), (False, False))
+
+    def test_python_tests_used_by_browser_tests_keep_the_browser_suites(self):
+        used = set()
+        queue = []
+        for path in (ROOT / "tests").glob("*.mjs"):
+            queue += re.findall(r"^(?:from|import) (test_\w+)", path.read_text(), re.M)
+        while queue:
+            name = f"tests/{queue.pop()}.py"
+            if name not in used:
+                used.add(name)
+                source = (ROOT / name).read_text()
+                queue += re.findall(r"^(?:from|import) (test_\w+)", source, re.M)
+        self.assertEqual(used, scope.BROWSER_FIXTURES)
+        self.assertEqual(scope.required_checks(["tests/test_setup.py"]), (True, False))
+        self.assertEqual(scope.required_checks(["packaging/arch/niri-fx/PKGBUILD"]), (True, False))
+
+    def test_packages_follow_what_each_one_can_show(self):
+        complete, development, light = scope.ALL_PACKAGES
+        for path, expected in (
+            ("README.md", []),
+            ("niri_fx/studio.js", []),
+            ("packaging/arch/README.md", []),
+            ("experimental/README.md", []),
+            ("tests/test_native_packaging_builder.py", [light]),
+            ("packaging/arch/niri-fx-lite/PKGBUILD", [light]),
+            ("experimental/niri-swap.patch", [complete, light]),
+            ("experimental/future.patch", [complete, light]),
+            ("niri_fx/native_install.py", [complete, light]),
+            ("scripts/build-niri-movement.py", [complete, light]),
+            ("packaging/arch/niri-fx/PKGBUILD", [complete, light]),
+            ("packaging/arch/niri-fx-git/PKGBUILD", scope.ALL_PACKAGES),
+            ("packaging/arch/future/PKGBUILD", scope.ALL_PACKAGES),
+            ("niri_fx/__init__.py", scope.ALL_PACKAGES),
+            ("scripts/test-arch-package.sh", scope.ALL_PACKAGES),
+            (".github/workflows/arch-package.yml", scope.ALL_PACKAGES),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope.required_packages([path]), expected)
+                self.assertEqual(scope.required_packages(["README.md", path]), expected)
+        mixed = ["tests/test_native_cli.py", "experimental/niri-swap.patch"]
+        self.assertEqual(scope.required_packages(mixed), [complete, light])
+        # main builds the package that the pull request did not.
+        self.assertEqual(scope.required_packages(mixed, "push"), [development, light])
+
+    def test_every_compositor_input_still_builds_the_compositor(self):
+        patches = [str(p.relative_to(ROOT)) for p in (ROOT / "experimental").glob("*.patch")]
+        self.assertTrue(patches)
+        for path in (
+            *patches,
+            "experimental/native-compatibility.json",
+            "scripts/build-nirifx-session.py",
+            "scripts/lib/native_build.py",
+            "scripts/fixtures/quickshell/qs",
+            "scripts/fixtures/pointer.c",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(scope.native_build(["README.md", path]))
+        for path in ("README.md", "niri_fx/studio.js", "tests/test_setup.py"):
+            self.assertFalse(scope.native_build([path]))
+        for pattern in scope.NATIVE_PATTERNS:
+            self.assertTrue(list(ROOT.glob(pattern)), pattern)
 
     def test_shared_contracts_rendering_and_unknown_paths_force_the_full_suite(self):
         for path in (
@@ -101,8 +167,10 @@ class ScopeTests(unittest.TestCase):
             "niri_fx/__init__.py",
             "pyproject.toml",
             "MANIFEST.in",
-            "requirements/requirements-dev.txt",
-            "package-lock.json",
+            "package.json",
+            "tests/helpers.mjs",
+            "tests/test_native_library.py",
+            "scripts/check-docs.py",
             "future-feature/file.txt",
         ):
             with self.subTest(path=path):
@@ -161,50 +229,130 @@ class ScopeTests(unittest.TestCase):
                     check=True,
                     capture_output=True,
                 )
-                self.assertEqual(output.read_text(), "full=true\nrenderer=true\n")
+                self.assertEqual(output.read_text(), EVERYTHING)
+
+    def outputs(self, event, ref, paths):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with (
+                patch.object(scope, "changed_paths", return_value=paths),
+                patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}),
+                patch("sys.argv", ["ci_scope.py", "--event", event, "--ref", ref]),
+                patch("builtins.print"),
+            ):
+                scope.main()
+            return output.read_text()
 
     def test_manual_and_release_runs_ignore_an_otherwise_cheap_diff(self):
-        for event, ref in (
-            ("workflow_dispatch", "main"),
-            ("release", ""),
-            ("pull_request", "release/0.19.0"),
-            ("pull_request", "release"),
-            ("push", "refs/heads/release/0.19.0"),
-            ("push", "refs/tags/v0.19.0"),
+        for event in ("workflow_dispatch", "release"):
+            self.assertEqual(self.outputs(event, "main", ["README.md"]), EVERYTHING)
+        for event, ref, paths in (
+            ("pull_request", "release/0.19.0", ["README.md"]),
+            ("pull_request", "release", ["README.md"]),
+            ("push", "refs/heads/release/0.19.0", ["README.md"]),
+            ("push", "refs/tags/v0.19.0", ["README.md"]),
+            # A new version number is a release on any branch.
+            ("pull_request", "feat/effects", ["niri_fx/__init__.py"]),
+            ("push", "refs/heads/main", ["niri_fx/__init__.py", "README.md"]),
         ):
             with self.subTest(event=event, ref=ref):
-                with tempfile.TemporaryDirectory() as directory:
-                    output = Path(directory) / "output"
-                    with (
-                        patch.object(scope, "changed_paths", return_value=["README.md"]) as changed,
-                        patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}),
-                        patch("sys.argv", ["ci_scope.py", "--event", event, "--ref", ref]),
-                        patch("builtins.print"),
-                    ):
-                        scope.main()
-                    changed.assert_not_called()
-                    self.assertEqual(output.read_text(), "full=true\nrenderer=true\n")
+                # Only the compositor build follows the files; nothing else may shrink.
+                self.assertEqual(
+                    self.outputs(event, ref, paths),
+                    EVERYTHING.replace("native=true", "native=false"),
+                )
+                self.assertEqual(
+                    self.outputs(event, ref, [*paths, "experimental/niri-swap.patch"]), EVERYTHING
+                )
 
-    def test_successful_comparison_emits_both_outputs_for_every_scope(self):
-        for paths, expected in (
-            (["README.md"], "full=false\nrenderer=false\n"),
-            (["niri_fx/agent.py"], "full=true\nrenderer=false\n"),
-            (["experimental/niri-movement.patch"], "full=true\nrenderer=false\n"),
-            (["niri_fx/model.py"], "full=true\nrenderer=true\n"),
-            ([], "full=true\nrenderer=true\n"),
+    def test_successful_comparison_emits_every_output(self):
+        for paths, full, renderer, native, packages in (
+            (["README.md"], "false", "false", "false", "[]"),
+            (["niri_fx/agent.py"], "true", "false", "false", "[]"),
+            (["niri_fx/model.py"], "true", "true", "false", "[]"),
+            (["experimental/niri-movement.patch"], "true", "false", "true", COMPLETE_AND_LIGHT),
+            ([], "true", "true", "false", "[]"),
         ):
-            with self.subTest(paths=paths), tempfile.TemporaryDirectory() as directory:
-                output = Path(directory) / "output"
-                with (
-                    patch.object(scope, "changed_paths", return_value=paths),
-                    patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}),
-                    patch(
-                        "sys.argv", ["ci_scope.py", "--event", "pull_request", "--ref", "fix/ui"]
-                    ),
-                    patch("builtins.print"),
-                ):
-                    scope.main()
-                self.assertEqual(output.read_text(), expected)
+            with self.subTest(paths=paths):
+                self.assertEqual(
+                    self.outputs("pull_request", "fix/ui", paths),
+                    f"full={full}\nrenderer={renderer}\nrelease=false\n"
+                    f"native={native}\npackages={packages}\n",
+                )
+
+    def test_optional_builds_always_report_and_reject_missing_results(self):
+        for name, step, good, bad in (
+            (
+                "arch-package",
+                "Require every selected package",
+                (("success", '["niri-fx"]', "success"), ("success", "[]", "skipped")),
+                (
+                    ("failure", "", "skipped"),
+                    ("success", "", "skipped"),
+                    ("success", "[]", "success"),
+                    ("success", '["niri-fx"]', "skipped"),
+                    ("success", '["niri-fx"]', "failure"),
+                    ("success", '["niri-fx"]', "cancelled"),
+                ),
+            ),
+            (
+                "native-compatibility",
+                "Require the selected compositor build",
+                (("success", "true", "success"), ("success", "false", "skipped")),
+                (
+                    ("failure", "", "skipped"),
+                    ("success", "", "skipped"),
+                    ("success", "maybe", "skipped"),
+                    ("success", "true", "skipped"),
+                    ("success", "true", "failure"),
+                    ("success", "false", "failure"),
+                ),
+            ),
+        ):
+            workflow = (ROOT / f".github/workflows/{name}.yml").read_text()
+            # A skipped workflow leaves a required check waiting forever.
+            self.assertNotIn("paths:", workflow.split("\njobs:\n", 1)[0])
+            result = workflow.split("\n  result:\n", 1)[1]
+            self.assertIn("    if: always()\n", result)
+            block = result.split(f"      - name: {step}\n", 1)[1].split("        run: |\n", 1)[1]
+            script = "\n".join(line[10:] for line in block.splitlines())
+            for cases, succeeds in ((good, True), (bad, False)):
+                for selection, selected, build in cases:
+                    with self.subTest(workflow=name, selected=selected, build=build):
+                        checked = subprocess.run(
+                            ["bash", "-e", "-c", script],
+                            env=os.environ
+                            | {
+                                "SELECTION_RESULT": selection,
+                                "SELECTED": selected,
+                                "PATCHES_RESULT": build,
+                                "BUILD_RESULT": build,
+                            },
+                            capture_output=True,
+                            timeout=5,
+                        )
+                        self.assertEqual(checked.returncode == 0, succeeds)
+
+    def test_only_a_known_ordinary_change_may_leave_old_recordings(self):
+        workflow = (ROOT / ".github/workflows/checks.yml").read_text()
+        block = workflow.split("      - name: Check documentation, media and changelog\n", 1)[1]
+        lines = []
+        for line in block.split("        run: |\n", 1)[1].splitlines():
+            if not line.startswith("          "):
+                break
+            lines.append(line[10:])
+        script = 'python() { printf "%s\\n" "$@"; }\n' + "\n".join(lines)
+        for release, allowed in (("false", True), ("true", False), ("", False), ("maybe", False)):
+            with self.subTest(release=release):
+                shown = subprocess.run(
+                    ["bash", "-e", "-c", script],
+                    env=os.environ | {"RELEASE_CHECKS": release},
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                    timeout=5,
+                ).stdout
+                self.assertEqual("--allow-stale-recordings" in shown, allowed)
 
     def test_required_workflow_jobs_reject_failed_or_malformed_selection(self):
         # Execute the actual guards instead of testing a second implementation.
