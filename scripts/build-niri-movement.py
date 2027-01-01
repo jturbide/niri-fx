@@ -77,7 +77,9 @@ def main():
         help="Keep upstream desktop features (D-Bus, portals and screencasting)",
     )
     parser.add_argument(
-        "--test", action="store_true", help="Run the complete Niri library and config test suites"
+        "--test",
+        action="store_true",
+        help="Run Niri's library and config tests and validate its default config with the build",
     )
     variants = parser.add_mutually_exclusive_group()
     variants.add_argument(
@@ -239,6 +241,9 @@ def build_candidate(args, variant, patches, candidate):
     binary, features, target = cargo_artifact(result.stdout, candidate.target, profile, host)
     if getattr(args, "strip_program", None) is not None:
         binary = candidate.process_binary(binary, args.strip_program)
+    if args.test:
+        candidate.record("validate-default-config")
+        command(str(binary), "validate", "-c", "resources/default-config.kdl", env=env)
     # Do not publish evidence for inputs that changed while Cargo was running.
     candidate.record("verify-output")
     apply_patches(source, REVISION, frozen_patches, verify_only=True)

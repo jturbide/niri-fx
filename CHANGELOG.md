@@ -7,6 +7,11 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+### Changed
+
+- Native builds with `--test` now stop if the compiled compositor rejects the default
+  config from the pinned Niri revision.
+
 ## 0.28.0 - 2026-12-31
 
 ### Added
