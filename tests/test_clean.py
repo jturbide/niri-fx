@@ -248,6 +248,21 @@ class CleanTests(unittest.TestCase):
             self.assertEqual(kept, {})
             self.assertEqual(list(ready), ["artifacts/native-builds/patched"])
 
+    def test_git_maintenance_does_not_make_old_work_recent(self):
+        place = self.artifacts / "task/source"
+        old = str(int(time.time()) - 14 * 86400) + " +0000"
+        with patch.dict(os.environ, {"GIT_COMMITTER_DATE": old}):
+            self.git(self.repo, "branch", "idle")
+            self.git(self.repo, "worktree", "add", "-q", "-b", "task", place)
+            merged = self.commit(place, "task")
+        for path in (place, *place.rglob("*")):
+            os.utime(path, (time.time() - 14 * 86400,) * 2)
+        # This rewrites every reflog, so the files themselves are new again.
+        self.git(self.repo, "reflog", "expire", "--expire=90.days", "--all")
+        ready, kept = self.find(merged=[merged], days=7)
+        self.assertEqual(kept, {})
+        self.assertEqual(len(ready), 3)
+
     def test_unreachable_remote_leaves_no_process_behind(self):
         marker = self.repo.parent / "pid"
         # The shell stands in for ssh, which Git starts as its own child.

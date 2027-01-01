@@ -116,7 +116,15 @@ class Cleaner:
             if remote not in remotes:
                 continue
             try:
-                git(self.root, "fetch", "--quiet", "--prune", remote, timeout=30)
+                git(
+                    self.root,
+                    "fetch",
+                    "--quiet",
+                    "--prune",
+                    "--no-auto-maintenance",
+                    remote,
+                    timeout=30,
+                )
             except subprocess.SubprocessError:
                 print(f"Cannot reach {remote}; using its last known state.")
             with contextlib.suppress(subprocess.CalledProcessError):
@@ -145,7 +153,7 @@ class Cleaner:
     def is_recent(self, path):
         for folder, folders, names in os.walk(path):
             names = ["", *names]
-            if "HEAD" in names and ("objects" in folders or "commondir" in names):
+            if "HEAD" in names and "objects" in folders:
                 # Looking at a repository, as the checks below do, touches these.
                 # New commits and checkouts still show in logs/ and in the files.
                 folders[:] = [name for name in folders if name != "objects"]
@@ -155,6 +163,14 @@ class Cleaner:
                     if os.lstat(os.path.join(folder, name)).st_mtime > self.oldest:
                         return True
         return False
+
+    def moved_recently(self, log):
+        """Ask the reflog itself; Git's maintenance rewrites the file at any time."""
+        if not log.exists():
+            return "recent"
+        entries = log.read_text(errors="replace").splitlines()
+        moved = re.search(r"> (\d+) [+-]\d{4}(\t|$)", entries[-1]) if entries else None
+        return "recent" if moved and int(moved[1]) > self.oldest else None
 
     def waiting(self, path):
         if any(place.is_relative_to(path) for place in self.occupied):
@@ -169,7 +185,7 @@ class Cleaner:
     def checkout_problem(self, path, *, clone):
         """Find work in a copy of this repository that exists nowhere else."""
         private = Path(git(path, "rev-parse", "--absolute-git-dir").strip())
-        if reason := self.waiting(path) or ("recent" if self.is_recent(private) else None):
+        if reason := self.waiting(path) or self.moved_recently(private / "logs/HEAD"):
             return reason
         if any(
             (private / name).exists()
@@ -268,7 +284,7 @@ class Cleaner:
                     return "unmerged work"
                 # It may be a new branch without commits yet.
                 log = self.root / ".git/logs" / ref
-                return None if log.exists() and not self.is_recent_file(log) else "recent"
+                return self.moved_recently(log)
 
             yield Leftover(
                 "Branch",
@@ -277,9 +293,6 @@ class Cleaner:
                 problem,
                 lambda name=name: git(self.root, "branch", "-D", "--", name),
             )
-
-    def is_recent_file(self, path):
-        return path.stat().st_mtime > self.oldest
 
     def folders(self):
         for name in ("build", "dist"):
