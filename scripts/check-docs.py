@@ -67,6 +67,25 @@ def same_recorded_shader(clip):
     return all(clips[side]["shader_sha256"] == current for side in sides)
 
 
+# Comparisons with builds for an earlier Niri cannot be recorded again: nobody can
+# build both sides from the current patches. This one change to the session helper
+# only strips terminal colors when it reads the log after a recording, so it cannot
+# alter the picture. Any other change to the file outdates the clips as usual.
+READS_LOG_ONLY = {
+    "scripts/lib/nested.py": (
+        "c357b923bd4d11e31335cbc57a4c4c2ac4bd8e9af99108ea70dd77f890b7cd1e",
+        "998663e993103af30be9248ef19411b4928c86483813fdd2392b78acbfcb6623",
+    )
+}
+
+
+def same_capture(clip, source, recorded, current):
+    return clip.get("revision") in EARLIER_RECORDINGS and READS_LOG_ONLY.get(source) == (
+        recorded,
+        current,
+    )
+
+
 # scripts/prove-identical-output.mjs draws every catalog effect with an earlier and
 # the current shader source. Clips recorded from exactly that earlier source stay
 # valid until either side changes again. Workflow clips show the Studio interface,
@@ -125,7 +144,10 @@ def recording_sources(clip, errors, stale=None):
         if current != digest:
             if source in GENERATOR_SOURCES and same_recorded_shader(clip):
                 continue
-            if current and same_drawn_output(clip, source, digest, current):
+            if current and (
+                same_drawn_output(clip, source, digest, current)
+                or same_capture(clip, source, digest, current)
+            ):
                 continue
             stale.append(f"Recording source changed; regenerate {name}: {source}")
     for key, patch in (

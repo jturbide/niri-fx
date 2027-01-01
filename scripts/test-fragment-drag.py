@@ -140,6 +140,20 @@ def frame_timings(session, started, ended):
     }
 
 
+def frame_response(session, moments):
+    """Milliseconds from each pointer move to the next frame the compositor submits.
+
+    This is the delay a person could feel. Screenshots cannot measure it: each
+    one waits for one or more whole frames while a nested window keeps redrawing,
+    with unmodified Niri too, and then writes its file.
+    """
+    timings = json.loads(session.msg("-j", "niri-fx-frame-timings"))["NiriFxFrameTimings"]
+    frames = sorted(sample["timestamp_ns"] / 1e9 for sample in timings)
+    return [
+        (next(frame for frame in frames if frame >= moment) - moment) * 1000 for moment in moments
+    ]
+
+
 def background_pixels(path, bounds):
     """Count genuine holes inside the card, excluding its rounded outer edge.
 
@@ -493,11 +507,17 @@ def landmark_checks(session, helper):
         pointer.move(start[0] + 80, start[1])
         pointer.sync()
         pre_reverse = capture_at(session, pulse_started, 0.08, "landmark-before-reversal")
+        reversed_at = time.monotonic()
         pointer.move(start[0] + 40, start[1])
         pointer.sync()
         post_reverse = session.capture("landmark-after-reversal")
-        pulse_ms = (time.monotonic() - pulse_started) * 1000
+        sample_ms = (time.monotonic() - pulse_started) * 1000
+        # Time the input, not the second screenshot. Its pixels prove below that
+        # the far pieces were still waiting when it was taken.
+        pulse_ms = (reversed_at - pulse_started) * 1000
         assert pulse_ms < 160, ("reversal missed the delayed-input interval", pulse_ms)
+        response_ms = frame_response(session, (pulse_started, reversed_at))
+        assert max(response_ms) <= 50, ("pointer moves waited for a frame", response_ms)
         reversed_samples = [
             capture_at(
                 session, pulse_started, seconds, f"landmark-reversal-{round(seconds * 1000)}ms"
@@ -534,7 +554,9 @@ def landmark_checks(session, helper):
         checks.append(
             {
                 "case": "queued-reversal-and-release",
-                "reverse_sample_ms": pulse_ms,
+                "reverse_input_ms": pulse_ms,
+                "reverse_sample_ms": sample_ms,
+                "input_to_frame_ms": response_ms,
                 "immediate_displacement": reversal_step,
                 "responding_far_landmarks": responding,
                 "samples": reversed_samples,

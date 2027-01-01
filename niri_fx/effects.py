@@ -56,6 +56,8 @@ __all__ = [
 ]
 
 
+RESIZE_SHEET_MARKER = "// nirifx-resize-sheet: 1\n"
+
 # Family names map directly to files. Fragments has four implementations with
 # different bounded lookup costs; resize has its own two-texture interface.
 RESIZE_TEMPLATES = {
@@ -167,6 +169,23 @@ def resize_shader(effect):
         else RESIZE_TEMPLATES[effect.family]
     )
     return _expand(shader_templates()[renderer], effect, False)
+
+
+def resize_bends_sheet(profile):
+    """A spring resize with a cloth drag style bends the same cloth.
+
+    The marker asks the NiriFX session to let the whole window, edges included,
+    swing past its new size. Other sessions and normal Niri see a comment.
+    """
+    return (
+        isinstance(profile, Profile)
+        and isinstance(profile.resize, Effect)
+        and profile.resize.family == "elastic"
+        and profile.resize.resize_strength > 0
+        and profile.pointer is not None
+        and profile.pointer.sheet
+        and profile.pointer.strength > 0
+    )
 
 
 def movement_shader(effect, *, continuous_fragments=True):
@@ -329,6 +348,11 @@ def animation_types(
                 if action == "resize"
                 else shader(style, action == "open"),
             }
+    if resize_bends_sheet(effect):
+        # Kept with the shader, because a shared setup stores the drag settings
+        # in a second file.
+        resize = result["window-resize"]
+        resize["custom-shader"] = RESIZE_SHEET_MARKER + resize["custom-shader"]
     if movement:
         style = effect.movement if isinstance(effect, Profile) else effect
         if style is None:

@@ -7,8 +7,14 @@ prototype's interfaces. Migration notes accompany compatibility changes.
 
 ## Unreleased
 
+## 0.29.0 - 2027-01-01
+
 ### Changed
 
+- Maximizing and resizing wobble much more in the classic Compiz looks. In the NiriFX
+  session the whole window bends like cloth, swings past its new size and settles; a bigger
+  change wobbles more. It needs the session from this version, and you must apply the look
+  again. Any Elastic resize combined with **Wobbly Windows** gets it too.
 - Native builds with `--test` now stop if the compiled compositor rejects the default
   config from the pinned Niri revision.
 

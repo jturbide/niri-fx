@@ -2701,10 +2701,10 @@ index 6f7ded777aa8dabbf81dc2c63d86c87bbfe9b45b..340c619211014ebb9834f66c4bfd7522
 +    assert!(!tile.are_transitions_ongoing());
 +}
 diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
-index 4c26e47918c3326686fbd92d5e416f464d6ba0c0..56f7260626a5f6ec1c88025a9965d23d912e7552 100644
+index cc5a2a801ead62c61a1234e0049f272e58416a8c..43f3adef9335d80c12d5d2501fd762668f690f29 100644
 --- a/src/layout/tests/animations.rs
 +++ b/src/layout/tests/animations.rs
-@@ -2331,3 +2331,338 @@ fn resize_handoff_off_after_focus_reassignment_settles_shared_size_without_new_g
+@@ -2381,3 +2381,338 @@ fn resize_handoff_off_after_focus_reassignment_settles_shared_size_without_new_g
          }
      }
  }
@@ -3044,7 +3044,7 @@ index 4c26e47918c3326686fbd92d5e416f464d6ba0c0..56f7260626a5f6ec1c88025a9965d23d
 +        .is_none());
 +}
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378adaddc2940 100644
+index fcb93eb1a92c3ce0ba6c1ff79abfa3e3699311a7..4ab455303f2c36deb85fcb7095c23211056ddfef 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
 @@ -16,6 +16,10 @@ use super::{
@@ -3069,7 +3069,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
  
      /// Input owns the grab; this only deforms its texture and settles after release.
      pub(super) pointer_wobble: Option<PointerWobble>,
-@@ -236,6 +244,8 @@ impl<W: LayoutElement> Tile<W> {
+@@ -238,6 +246,8 @@ impl<W: LayoutElement> Tile<W> {
              move_x_animation: None,
              move_y_animation: None,
              movement_effect: RefCell::new(None),
@@ -3077,8 +3077,8 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
 +            fragment_renderer_ready: Cell::new(false),
              pointer_wobble: None,
              pointer_wobble_effect: RefCell::new(None),
-             pointer_parent_end: Cell::new(None),
-@@ -276,7 +286,15 @@ impl<W: LayoutElement> Tile<W> {
+             resize_wobble: None,
+@@ -280,7 +290,15 @@ impl<W: LayoutElement> Tile<W> {
              self.pointer_wobble_effect.borrow_mut().take();
              self.pointer_parent_end.set(None);
          }
@@ -3094,7 +3094,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
          // Off is an explicit immediate choice, not a shader-reload handoff.
          if self.options.animations.off || self.options.animations.window_resize.anim.off {
              if let Some(geometry) = self
-@@ -316,6 +334,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -320,6 +338,7 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      pub fn update_shaders(&mut self) {
@@ -3102,7 +3102,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
          self.border.update_shaders();
          self.focus_ring.update_shaders();
          self.shadow.update_shaders();
-@@ -574,6 +593,36 @@ impl<W: LayoutElement> Tile<W> {
+@@ -579,6 +598,36 @@ impl<W: LayoutElement> Tile<W> {
          self.rounded_corner_damage.set_corner_radius(radius);
      }
  
@@ -3139,10 +3139,18 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
      fn pointer_wobble_enabled(&self) -> bool {
          !self.options.animations.off
              && !self.clock.should_complete_instantly()
-@@ -586,6 +635,47 @@ impl<W: LayoutElement> Tile<W> {
-     }
+@@ -595,6 +644,7 @@ impl<W: LayoutElement> Tile<W> {
+     fn begin_resize_wobble(&mut self, from: Size<f64, Logical>) {
+         let animations = &self.options.animations;
+         let requested = self.pointer_wobble_enabled()
++            && !self.fragment_motion_requested()
+             && animations
+                 .window_resize
+                 .custom_shader
+@@ -640,6 +690,47 @@ impl<W: LayoutElement> Tile<W> {
  
      pub(super) fn begin_pointer_wobble(&mut self, ratio: (f64, f64)) {
+         self.resize_wobble = None;
 +        if self.fragment_motion_enabled() {
 +            let size = self.window_size();
 +            let tile_size = self.animated_tile_size();
@@ -3187,7 +3195,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
          if !self.pointer_wobble_enabled() {
              return;
          }
-@@ -612,18 +702,37 @@ impl<W: LayoutElement> Tile<W> {
+@@ -666,18 +757,37 @@ impl<W: LayoutElement> Tile<W> {
      }
  
      pub(super) fn push_pointer_wobble(&mut self, delta: Point<f64, Logical>) {
@@ -3225,7 +3233,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
          if let Some(open) = &mut self.open_animation {
              if open.is_done() {
                  self.open_animation = None;
-@@ -692,6 +801,11 @@ impl<W: LayoutElement> Tile<W> {
+@@ -748,6 +858,11 @@ impl<W: LayoutElement> Tile<W> {
  
      pub fn are_transitions_ongoing(&self) -> bool {
          self.open_animation.is_some()
@@ -3237,7 +3245,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
              || self
                  .pointer_wobble
                  .as_ref()
-@@ -1785,22 +1899,82 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1841,22 +1956,82 @@ impl<W: LayoutElement> Tile<W> {
                  motion = Some(motion.map_or(own, |state| state.combined(own)));
              }
          }
@@ -3325,7 +3333,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
              self.movement_effect.borrow_mut().take();
          }
  
-@@ -1861,7 +2035,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1917,7 +2092,7 @@ impl<W: LayoutElement> Tile<W> {
                  }
                  Err(err) => warn!("error rendering pointer wobble: {err:?}"),
              }
@@ -3334,7 +3342,7 @@ index 5456b71f495148dd1e81eb1bafc05e316d6f1443..dea5dfced3e57ac3794372d7337378ad
              let mut ctx = ctx.as_gles();
              let mut elements = Vec::new();
              self.render_inner(
-@@ -1871,23 +2045,35 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1927,23 +2102,35 @@ impl<W: LayoutElement> Tile<W> {
                  focus_ring,
                  &mut |elem| elements.push(elem),
              );

@@ -515,10 +515,10 @@ index 9e85c3cad2c7c918f557a0c9923d76f364aaab69..4c3387f0df0c3952bbb73b031cdc38d0
                  .as_ref()
                  .unwrap()
 diff --git a/src/layout/tests/animations.rs b/src/layout/tests/animations.rs
-index 56f7260626a5f6ec1c88025a9965d23d912e7552..c15f4ab765ee268d6d00cd7cc34f882dd6aeddeb 100644
+index 43f3adef9335d80c12d5d2501fd762668f690f29..fe323c40fdf3ac398ae8d3e7a31312e592055283 100644
 --- a/src/layout/tests/animations.rs
 +++ b/src/layout/tests/animations.rs
-@@ -2666,3 +2666,153 @@ fn fragment_motion_renderer_reload_defers_verdict_and_retires_failed_episode() {
+@@ -2716,3 +2716,153 @@ fn fragment_motion_renderer_reload_defers_verdict_and_retires_failed_episode() {
          .borrow()
          .is_none());
  }
@@ -673,10 +673,10 @@ index 56f7260626a5f6ec1c88025a9965d23d912e7552..c15f4ab765ee268d6d00cd7cc34f882d
 +    assert!(swap_sources(&layout).is_empty());
 +}
 diff --git a/src/layout/tile.rs b/src/layout/tile.rs
-index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06e8e27ffd 100644
+index 4ab455303f2c36deb85fcb7095c23211056ddfef..05e0fbe2e7b1122217de491dc303b900a6d4973c 100644
 --- a/src/layout/tile.rs
 +++ b/src/layout/tile.rs
-@@ -958,6 +958,65 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1015,6 +1015,65 @@ impl<W: LayoutElement> Tile<W> {
          MoveAnimation::follow_resize(&mut self.move_y_animation, path, 1., delta);
      }
  
@@ -742,7 +742,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
      pub fn animate_move_from(&mut self, from: Point<f64, Logical>) {
          self.animate_move_from_with_config(from, self.options.animations.window_movement.anim);
      }
-@@ -989,6 +1048,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1046,6 +1105,7 @@ impl<W: LayoutElement> Tile<W> {
                      .window_movement
                      .custom_shader
                      .is_some()
@@ -750,7 +750,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
                      || movement.has_resize())
                      && !movement.is_done()
              })
-@@ -998,6 +1058,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1055,6 +1115,7 @@ impl<W: LayoutElement> Tile<W> {
              .is_some_and(|move_| move_.is_between_workspaces);
          let anim = previous.as_ref().map(MoveAnimation::render_animation);
          let anim = anim
@@ -758,7 +758,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
              .map(|anim| anim.restarted(1., 0., 0.))
              .unwrap_or_else(|| Animation::new(self.clock.clone(), 1., 0., 0., config));
  
-@@ -1026,6 +1087,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1083,6 +1144,7 @@ impl<W: LayoutElement> Tile<W> {
                      .window_movement
                      .custom_shader
                      .is_some()
@@ -766,7 +766,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
                      || movement.has_resize())
                      && !movement.is_done()
              })
-@@ -1035,6 +1097,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1092,6 +1154,7 @@ impl<W: LayoutElement> Tile<W> {
              .is_some_and(|move_| move_.is_between_workspaces);
          let anim = previous.as_ref().map(MoveAnimation::render_animation);
          let anim = anim
@@ -774,7 +774,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
              .map(|anim| anim.restarted(1., 0., 0.))
              .unwrap_or_else(|| Animation::new(self.clock.clone(), 1., 0., 0., config));
  
-@@ -1865,7 +1928,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1922,7 +1985,7 @@ impl<W: LayoutElement> Tile<W> {
          // A dropped tiled window can still follow its column after its own
          // offset finishes. Keep pointer arbitration until that clock finishes.
          if self.pointer_wobble.is_some() {
@@ -783,7 +783,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
                  self.pointer_parent_end.set(Some(parent.end_time()));
              }
          }
-@@ -1895,11 +1958,15 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1952,11 +2015,15 @@ impl<W: LayoutElement> Tile<W> {
                      delta,
                      self.clock.now(),
                  )
@@ -802,7 +802,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
              && Shaders::get(ctx.renderer).fragment_configured(
                  self.options
                      .animations
-@@ -1916,9 +1983,16 @@ impl<W: LayoutElement> Tile<W> {
+@@ -1973,9 +2040,16 @@ impl<W: LayoutElement> Tile<W> {
                  m.progress >= 0. && m.progress < 1. && (m.delta.x.abs() + m.delta.y.abs()) > 0.01
              };
              active
@@ -822,7 +822,7 @@ index dea5dfced3e57ac3794372d7337378adaddc2940..c3c0fdbc3a4da19bca4082c431a2bc06
          });
          let fragment = if fragment_enabled {
              let now = self.clock.now();
-@@ -1945,7 +2019,7 @@ impl<W: LayoutElement> Tile<W> {
+@@ -2002,7 +2076,7 @@ impl<W: LayoutElement> Tile<W> {
                  .unwrap();
                  state.configure(config, grid);
                  state.advance(now);

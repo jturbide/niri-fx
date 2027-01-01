@@ -59,6 +59,10 @@ def position(session, window):
     return tile[0] + inset[0], tile[1] + inset[1]
 
 
+def width(session, window):
+    return next(w["layout"]["window_size"][0] for w in session.windows() if w["id"] == window)
+
+
 def drag(session, pointer, window):
     """One slow stretch, then a shake and a flick, all from the same held point."""
     x, y = position(session, window)
@@ -99,6 +103,13 @@ def capture(name, binary, build, protocol):
             assert (position(session, second), position(session, first)) == before
             act("close-window", "--id", str(second))
             time.sleep(1.4)
+            before = width(session, first)
+            act("maximize-column")
+            time.sleep(1.2)
+            assert width(session, first) > before + 300
+            act("maximize-column")
+            time.sleep(1.1)
+            assert width(session, first) == before
             act("move-window-to-floating", "--id", str(first))
             act("set-window-height", "400", "--id", str(first))
             act("move-floating-window", "--x", "380", "--y", "150", "--id", str(first))
@@ -128,7 +139,12 @@ def capture(name, binary, build, protocol):
                     "patch_sha256": build["patch_sha256"],
                     "pointer_patch_sha256": build["pointer_patch_sha256"],
                     "sources": source_hashes(source, FIXTURE, "scripts/record-classic-looks.py"),
-                    "checks": ["swapped positions", "drag and release", "shader render log"],
+                    "checks": [
+                        "swapped positions",
+                        "maximize and restore",
+                        "drag and release",
+                        "shader render log",
+                    ],
                 }
             ]
         )

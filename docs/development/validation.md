@@ -18,13 +18,15 @@ release are in the
 | Looks added in 0.24 | Same, on 26.04 | Clean, no shader errors |
 | Apply, undo and conflicts | Temporary configs through the real app and command line, including iNiR's helper | Exact original files restored, later edits never overwritten |
 | Arch packages | Built, installed, updated and removed in clean Arch containers with two test users | Settings and normal Niri unchanged |
-| NiriFX session on Niri 26.12 | Four-patch build, 427 Niri library tests, nested checks on an RTX 4070 Ti | Pass, with the two notes below |
+| NiriFX session on Niri 26.12 | Four-patch build, 433 Niri library tests, nested checks on an RTX 4070 Ti | Pass, with the notes below |
 | Shell integrations | Real pickers in isolated hosts, with the [listed versions](../troubleshooting.md#tested-versions) | Select, apply and undo work |
 
-Two nested checks exceed their time limit on that machine. `test-fragment-concurrency.py`
-allows 80 ms for a batch that took 90 ms on both 26.04 and 26.12, and
-`test-fragment-drag.py` allows 160 ms for a reversal that took 170 to 193 ms on 26.12.
-Their other assertions pass. Nested Niri also stopped answering for about ten seconds now
+One nested check exceeds its time limit on that machine. `test-fragment-concurrency.py`
+allows 80 ms for a batch that took 90 ms on both 26.04 and 26.12. Its other assertions pass.
+`test-fragment-drag.py` used to report 170 to 193 ms for a reversal: it counted two
+screenshots, and each one waits for whole frames while a nested window redraws, with
+unmodified Niri too. It now times the pointer moves, which reach the next frame within
+6 ms there. Nested Niri also stopped answering for about ten seconds now
 and then on both versions, for an unknown reason.
 
 ## Not tested yet

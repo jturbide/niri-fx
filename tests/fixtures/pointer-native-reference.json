@@ -2,7 +2,7 @@
   "schema": 1,
   "provenance": "Native Rust compiled unchanged from experimental/niri-pointer-wobble.patch; Config and Point containers are stubbed; no graphics or desktop state.",
   "source_sha256": {
-    "src/animation/pointer_wobble.rs": "db20f3be3f731d80fa4674d704a6db4a3218cd167121bac93b8c9cf349526e0b",
+    "src/animation/pointer_wobble.rs": "5fa746e7a183537d0ebabb883036f2f7d6176b0e83a478bd7cff4934d8cf862b",
     "src/render_helpers/shaders/pointer_wobble.frag": "5bce5e3bcc46046e6c92a5ecac1894c1da56d373dcf8195203858aebe0867f5f"
   },
   "cases": [

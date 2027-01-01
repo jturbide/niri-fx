@@ -4,6 +4,7 @@ import io
 import json
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 from itertools import product
 
 from helpers import shell_registry
@@ -47,6 +48,22 @@ class ActionSetTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "explicitly choose"):
                             render_kdl(profile, movement=True)
                     self.assertEqual(PROFILES[name].resize, None)
+
+    def test_only_a_spring_resize_with_cloth_dragging_bends_the_sheet(self):
+        marker = "// nirifx-resize-sheet: 1"
+        for name, recipe in ACTION_SETS.items():
+            both = recipe.profile(include_resize=True, include_pointer=bool(recipe.pointer))
+            self.assertEqual(render_kdl(both).count(marker), name.startswith("compiz-"))
+            self.assertNotIn(marker, render_kdl(recipe.profile(include_resize=True)))
+        look = ACTION_SETS["compiz-fire"].profile(include_resize=True, include_pointer=True)
+        for change in (
+            {"pointer": replace(look.pointer, sheet=False)},
+            {"pointer": replace(look.pointer, strength=0)},
+            {"resize": replace(look.resize, resize_strength=0)},
+            {"resize": ACTION_SETS["ribbons-motion"].resize},
+            {"resize": "off"},
+        ):
+            self.assertNotIn(marker, render_kdl(replace(look, **change)))
 
     def test_companion_metadata_is_fresh_and_not_a_profile_field(self):
         documents = companion_documents()

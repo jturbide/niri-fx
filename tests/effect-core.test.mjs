@@ -400,6 +400,41 @@ test("native pointer and timed movement KDL match Python and share one animation
   );
 });
 
+test("a spring resize with cloth dragging carries the same sheet marker as Python", () => {
+  const look = {
+    kind: "profile",
+    schema: 2,
+    name: "Cloth",
+    actions: { open: null, close: null, movement: null, resize: catalog.presets["spring-wobble"] },
+    pointer: catalog.pointer_presets["wobbly-windows"].settings,
+  };
+  const cases = [
+    look,
+    { ...look, pointer: catalog.pointer_defaults },
+    { ...look, pointer: { ...look.pointer, strength: 0 } },
+    { ...look, actions: { ...look.actions, resize: catalog.presets["ribbon-wave"] } },
+    { ...look, actions: { ...look.actions, resize: "off" } },
+  ].map((document) => core.normalizePreset(document));
+  const expected = JSON.parse(
+    execFileSync(
+      "python3",
+      [
+        "-c",
+        "import json,sys;from niri_fx.documents import parse_document;from niri_fx.effects import render_kdl;print(json.dumps([render_kdl(parse_document(d)[2]) for d in json.load(sys.stdin)]))",
+      ],
+      { input: JSON.stringify(cases), encoding: "utf8" },
+    ),
+  );
+  cases.forEach((document, index) => {
+    const kdl = core.renderKdl(document);
+    assert.equal(
+      kdl.slice(kdl.indexOf("\n")),
+      expected[index].slice(expected[index].indexOf("\n")),
+    );
+    assert.equal(kdl.includes("// nirifx-resize-sheet: 1\n"), index === 0);
+  });
+});
+
 test("schema 2 action modes round-trip and legacy input migrates without changing choices", () => {
   const document = {
     kind: "profile",
