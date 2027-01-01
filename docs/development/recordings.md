@@ -51,7 +51,9 @@ build and its manifest; run them with `--help`. Raw videos and frames stay in `a
 - **Three manifests record how each GIF was made**: `manifest.json`,
   `native-manifest.json` and `scenario-manifest.json`. They hold parameters, file sizes and
   hashes of the sources. `check-docs.py` fails if a preset or a source changed after its
-  recording. Record again; do not edit the manifest.
+  recording. Record again; do not edit the manifest. With `--allow-stale-recordings`, which
+  ordinary pull requests use, a changed source is only listed. A pull request that changes
+  the version number must be fully up to date.
 - **A shader edit that keeps the same picture does not need new clips.** Run
   `node scripts/prove-identical-output.mjs CHECKOUT` with a checkout of the recorded
   version. It draws every changed shader with both versions, fails on a visible difference

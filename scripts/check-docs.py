@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Check local documentation links, release versions and recorded GIF metadata."""
 
+import argparse
 import hashlib
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -109,8 +111,13 @@ def anchors(text):
     return result
 
 
-def recording_sources(clip, errors):
-    """Invalidate captured clips when their source or compositor changes."""
+def recording_sources(clip, errors, stale=None):
+    """Invalidate captured clips when their source or compositor changes.
+
+    Clips that only need recording again go to ``stale`` when it is given. Provenance
+    that never matched stays an error.
+    """
+    stale = errors if stale is None else stale
     name = clip["file"]
     for source, digest in clip.get("sources", {}).items():
         path = ROOT / source
@@ -120,7 +127,7 @@ def recording_sources(clip, errors):
                 continue
             if current and same_drawn_output(clip, source, digest, current):
                 continue
-            errors.append(f"Recording source changed; regenerate {name}: {source}")
+            stale.append(f"Recording source changed; regenerate {name}: {source}")
     for key, patch in (
         ("patch_sha256", "niri-movement.patch"),
         ("pointer_patch_sha256", "niri-pointer-wobble.patch"),
@@ -133,7 +140,7 @@ def recording_sources(clip, errors):
                 continue
             digest = hashlib.sha256((ROOT / "experimental" / patch).read_bytes()).hexdigest()
             if digest != clip[key]:
-                errors.append(f"Native patch changed; regenerate {name}: {patch}")
+                stale.append(f"Native patch changed; regenerate {name}: {patch}")
 
 
 def recording_labels(pages, clips, errors):
@@ -209,7 +216,15 @@ def recorded_documents(clip, profile_sources, errors):
 
 
 def main():
+    options = argparse.ArgumentParser(description=__doc__)
+    options.add_argument(
+        "--allow-stale-recordings",
+        action="store_true",
+        help="Only list clips whose sources changed; a release must record them again",
+    )
+    options = options.parse_args()
     errors = []
+    stale = [] if options.allow_stale_recordings else errors
     docs = sorted(
         set(ROOT.glob("*.md"))
         | set((ROOT / "docs").rglob("*.md"))
@@ -364,7 +379,7 @@ def main():
     for source in sorted(profile_sources - showcased_sources):
         errors.append(f"Profile example needs a showcase: {source}")
     for clip in manifest["clips"]:
-        recording_sources(clip, errors)
+        recording_sources(clip, errors, stale)
         if (
             "preset" in clip
             and "effect" in clip
@@ -381,7 +396,7 @@ def main():
             errors.append(f"Native GIF manifest size differs: {clip['file']}")
         if not same_movement(Effect(**clip["effect"]), PRESETS[clip["preset"]]):
             errors.append(f"Native preset settings changed: {clip['preset']}")
-        recording_sources(clip, errors)
+        recording_sources(clip, errors, stale)
     scenarios = json.loads((ROOT / "docs/gifs/scenario-manifest.json").read_text())["clips"]
     if len({clip["name"] for clip in scenarios}) != len(scenarios):
         errors.append("Scenario manifest has duplicate names")
@@ -397,7 +412,7 @@ def main():
             expected = replace(PRESETS[clip["preset"]], **clip.get("overrides", {}))
             if asdict(Effect(**clip["effect"])) != asdict(expected):
                 errors.append(f"Scenario settings changed; regenerate {clip['name']}.gif")
-        recording_sources(clip, errors)
+        recording_sources(clip, errors, stale)
     recording_labels(pages, [*native, *scenarios], errors)
     gifs = list((ROOT / "docs/gifs").glob("*.gif"))
     listed = {clip["file"] for clip in manifest["clips"]} | {"docs/gifs/native-swap.gif"}
@@ -423,6 +438,14 @@ def main():
     )
     if previews.returncode:
         errors.append((previews.stdout + previews.stderr).strip())
+    if options.allow_stale_recordings and stale:
+        print("\n".join(stale))
+        clips = len({line.split("regenerate ", 1)[1].split(":", 1)[0] for line in stale})
+        print(
+            f"{'::notice::' if os.environ.get('GITHUB_ACTIONS') == 'true' else ''}"
+            f"{clips} recordings are older than their sources. "
+            "That is fine here: they are recorded again before the next release."
+        )
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

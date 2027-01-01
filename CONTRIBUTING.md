@@ -11,7 +11,15 @@ If you use an AI agent, it should also read [AGENTS.md](AGENTS.md).
 You need Python 3.10 or newer, and Node 22 or newer for the browser code. NiriFX itself has
 no Python dependencies; these are development tools. Image tests need Python 3.11.
 
+Fork the repository, then clone your fork. The `--filter` option leaves out old versions of
+the recordings, which saves most of the download.
+
 ```sh
+git clone --filter=blob:none https://github.com/YOUR-NAME/niri-fx.git
+cd niri-fx
+git remote add upstream https://github.com/jturbide/niri-fx.git
+git fetch --filter=blob:none upstream main
+git switch -c my-change upstream/main
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements/requirements-dev.txt
 npm ci --ignore-scripts
@@ -21,18 +29,12 @@ python3 -m niri_fx studio
 ## Checks
 
 ```sh
-.venv/bin/ruff check .
-.venv/bin/ruff format --check .
-npm run lint
-npm run format:check
-npm test
-python3 scripts/run-tests.py
-python3 scripts/check-docs.py
-python3 scripts/validate.py --require-glsl --require-niri
+python3 scripts/check.py         # about a minute; add --fix to format your code first
 ```
 
-The last one needs `glslangValidator` and Niri. Tests use temporary files. Never point them
-at your own config.
+It runs the style, unit and documentation checks that your change needs, and says which
+slower checks GitHub will run. Install `glslangValidator` if you change a shader. This is
+enough to open a pull request. For some changes you can also run more yourself:
 
 | If you change | Also run |
 | --- | --- |
@@ -42,6 +44,7 @@ at your own config.
 | The Quickshell or GTK picker | `python3 scripts/test-quickshell-picker.py` or `python3 scripts/test-gtk-picker.py` |
 | A compositor patch | The [build and nested tests](docs/development/compositor.md#build-and-test) |
 | Pointer or fragment math in a patch | `python3 scripts/pointer-preview-reference.py` or `fragment-preview-reference.py`, then again with `--check` |
+| A shader, with Niri installed | `python3 scripts/validate.py --require-glsl --require-niri` |
 | A preset, look or recording | `python3 scripts/build-gallery.py` ([recordings](docs/development/recordings.md)) |
 | Arch packaging | The [packaging checks](packaging/arch/README.md) |
 
@@ -51,8 +54,7 @@ install `PySide6-Essentials` and put `scripts/fixtures/quickshell` first on `PAT
 limits in the fragment tests need a GPU. Never replace someone's login compositor to run a
 test.
 
-GitHub runs these checks too, on Python 3.10 and 3.14. A change to documentation only skips
-the rendering suites. Any file the workflow does not recognize runs everything.
+Tests use temporary files. Never point them at your own config.
 
 ## Code
 
@@ -81,11 +83,22 @@ elsewhere.
 
 ## Pull requests
 
-- Say what was wrong, what changed and which checks you ran, including any you could not run.
+- Say what was wrong, what changed and how you checked it.
 - Add a line under **Unreleased** in the changelog if users will notice the change.
 - Keep personal configs, local paths, tokens, logs and binaries out of the repository. A
   folder named "internal" is still public; use the ignored `artifacts/` folder.
 - Use made-up content in screenshots and recordings.
+
+What happens next:
+
+- The maintainer approves the first run of the checks for a new contributor.
+- GitHub runs only what your change needs. Documentation takes about 2 minutes, most code 5
+  to 7, and a change to the compositor or its package about 15. A file that
+  [`ci_scope.py`](scripts/ci_scope.py) does not recognize runs every ordinary check.
+- **You do not need to record existing GIFs again** after changing Studio, a shader or a
+  compositor patch. The checks list the outdated ones, and the maintainer records them before
+  the next release. A new or retuned preset still needs its
+  [own recording](docs/development/recordings.md); ask for help if you cannot make one.
 
 Contributions are [MIT](LICENSE), except changes to the Niri patches and the browser previews
 derived from them, which are [GPL-3.0-or-later](experimental/COPYING-NIRI). Keep the credit for

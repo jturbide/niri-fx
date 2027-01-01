@@ -8,26 +8,8 @@ on:
         type: boolean
         required: true
         default: false
+  # scripts/ci_scope.py decides whether to build; see arch-package.yml.
   pull_request:
-    paths:
-      - ".github/workflows/native-compatibility.yml"
-      - "experimental/*.patch"
-      - "experimental/native-compatibility.json"
-      - "niri_fx/native_build.py"
-      - "scripts/build-niri-movement.py"
-      - "scripts/build-nirifx-session.py"
-      - "scripts/check-native-compatibility.py"
-      - "scripts/lib/native_build.py"
-      - "scripts/lib/native_candidates.py"
-      - "scripts/lib/nested.py"
-      - "scripts/run-nested.py"
-      - "scripts/lib/fragment.py"
-      - "scripts/lib/pointer*.py"
-      - "scripts/fixtures/pointer*"
-      - "scripts/fixtures/quickshell/**"
-      - "scripts/test-fragment-*.py"
-      - "scripts/test-native-swap.py"
-      - "tests/test_native_compatibility.py"
 
 permissions:
   contents: read
@@ -37,7 +19,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      native: ${{ steps.scope.outputs.native }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          # File names are enough to choose the checks.
+          filter: blob:none
+          sparse-checkout: scripts
+      - name: Select checks
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SOURCE_REF: ${{ github.head_ref || github.ref }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA" || true
+          fi
+          python3 scripts/ci_scope.py --base "$BASE_SHA" --head "$GITHUB_SHA" --event "$GITHUB_EVENT_NAME" --ref "$SOURCE_REF"
+
   patches:
+    needs: select
+    if: needs.select.outputs.native == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -141,3 +149,27 @@ jobs:
             artifacts/scenario-*/*.log
             artifacts/scenario-*/*.png
           retention-days: 7
+
+  result:
+    name: Native build
+    needs: [select, patches, compile]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the selected compositor build
+        env:
+          SELECTION_RESULT: ${{ needs.select.result }}
+          SELECTED: ${{ needs.select.outputs.native }}
+          PATCHES_RESULT: ${{ needs.patches.result }}
+          BUILD_RESULT: ${{ needs.compile.result }}
+        run: |
+          test "$SELECTION_RESULT" = success
+          if [[ "$SELECTED" == true ]]; then
+            test "$PATCHES_RESULT" = success
+            test "$BUILD_RESULT" = success
+          else
+            test "$SELECTED" = false
+            test "$PATCHES_RESULT" = skipped
+            test "$BUILD_RESULT" = skipped
+          fi

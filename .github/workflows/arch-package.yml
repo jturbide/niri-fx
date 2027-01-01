@@ -1,48 +1,12 @@
 name: Arch package
 
+# scripts/ci_scope.py chooses the packages. A path filter here would leave the
+# "Arch packages" result missing, and a required check would then wait forever.
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - "packaging/**"
-      - "niri_fx/__init__.py"
-      - "niri_fx/native_*.py"
-      - "niri_fx/package_session.py"
-      - "experimental/**"
-      - "pyproject.toml"
-      - "MANIFEST.in"
-      - "scripts/build-nirifx-session.py"
-      - "scripts/build-niri-movement.py"
-      - "scripts/lib/native_*.py"
-      - "scripts/lib/arch_session_acceptance.py"
-      - "scripts/lib/arch_session_dependencies.py"
-      - "scripts/check-arch*.py"
-      - "scripts/test-arch*.sh"
-      - "tests/test_arch*.py"
-      - "tests/test_native*.py"
-      - "tests/test_experimental_build.py"
-      - ".github/workflows/arch-package.yml"
   push:
     branches: [main]
-    paths:
-      - "packaging/**"
-      - "niri_fx/__init__.py"
-      - "niri_fx/native_*.py"
-      - "niri_fx/package_session.py"
-      - "experimental/**"
-      - "pyproject.toml"
-      - "MANIFEST.in"
-      - "scripts/build-nirifx-session.py"
-      - "scripts/build-niri-movement.py"
-      - "scripts/lib/native_*.py"
-      - "scripts/lib/arch_session_acceptance.py"
-      - "scripts/lib/arch_session_dependencies.py"
-      - "scripts/check-arch*.py"
-      - "scripts/test-arch*.sh"
-      - "tests/test_arch*.py"
-      - "tests/test_native*.py"
-      - "tests/test_experimental_build.py"
-      - ".github/workflows/arch-package.yml"
 
 permissions:
   contents: read
@@ -52,14 +16,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      packages: ${{ steps.scope.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          # File names are enough to choose the checks.
+          filter: blob:none
+          sparse-checkout: scripts
+      - name: Select checks
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SOURCE_REF: ${{ github.head_ref || github.ref }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA" || true
+          fi
+          python3 scripts/ci_scope.py --base "$BASE_SHA" --head "$GITHUB_SHA" --event "$GITHUB_EVENT_NAME" --ref "$SOURCE_REF"
+
   package:
+    needs: select
+    if: needs.select.outputs.packages != '[]'
     name: Arch ${{ matrix.package }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        package: [niri-fx, niri-fx-git, niri-fx-lite]
+        package: ${{ fromJSON(needs.select.outputs.packages) }}
     container:
       image: docker.io/library/archlinux:base-devel@sha256:aecf5b39bd3139a951090dfb3d940f9317e4c5fca038c65fb49ac03910f7133e
     defaults:
@@ -87,3 +77,24 @@ jobs:
           path: artifacts/arch-package/${{ matrix.package }}/
           retention-days: 7
           if-no-files-found: warn
+
+  result:
+    name: Arch packages
+    needs: [select, package]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every selected package
+        env:
+          SELECTION_RESULT: ${{ needs.select.result }}
+          SELECTED: ${{ needs.select.outputs.packages }}
+          BUILD_RESULT: ${{ needs.package.result }}
+        run: |
+          test "$SELECTION_RESULT" = success
+          test -n "$SELECTED"
+          if [[ "$SELECTED" == "[]" ]]; then
+            test "$BUILD_RESULT" = skipped
+          else
+            test "$BUILD_RESULT" = success
+          fi
