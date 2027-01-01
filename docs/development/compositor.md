@@ -19,10 +19,14 @@ The patches and the browser previews derived from them are GPL-3.0-or-later.
 python3 scripts/build-nirifx-session.py
 ```
 
-This fetches the pinned commit, applies the patches, runs the focused tests and makes an
-optimized build. Each run creates a new folder under `artifacts/` and never replaces an
-earlier build or installs anything. It prints the path of a `manifest.json`; pass it to the
-test tools:
+This fetches the pinned commit, applies the patches, runs Niri's tests and makes an
+optimized build. This command and all builds in the native CI matrix use `--test`.
+With that flag, the builder runs the final binary with
+`validate -c resources/default-config.kdl` in the pinned checkout. If validation fails,
+the builder keeps the log and skips `manifest.json`.
+
+Each run creates a new folder under `artifacts/` and never replaces an earlier build or
+installs anything. Pass the printed manifest path to the test tools.
 
 ```sh
 export NIRIFX_FRAGMENT_MANIFEST=/path/to/candidate/manifest.json

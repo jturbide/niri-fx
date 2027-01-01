@@ -84,6 +84,7 @@ class NativePackagingBuilderTests(unittest.TestCase):
         )
         self.calls = []
         self.drift = False
+        self.reject_default = False
 
     def git(self, *args):
         return subprocess.check_output(
@@ -112,6 +113,11 @@ class NativePackagingBuilderTests(unittest.TestCase):
             path = Path(args[-1])
             self.assertEqual(path, candidate.root / "processed/niri")
             path.write_bytes(path.read_bytes() + b"stripped\n")
+            return subprocess.CompletedProcess(args, 0, stdout="")
+        if args[0] == str(candidate.root / "processed/niri"):
+            self.assertEqual(args[1:], ("validate", "-c", "resources/default-config.kdl"))
+            if self.reject_default:
+                raise subprocess.CalledProcessError(1, args)
             return subprocess.CompletedProcess(args, 0, stdout="")
         environment = kwargs["env"]
         self.assertEqual(environment["CARGO_HOME"], str(self.cargo_home))
@@ -226,6 +232,17 @@ class NativePackagingBuilderTests(unittest.TestCase):
         with self.build_context(), self.assertRaisesRegex(SystemExit, "refusing to overwrite"):
             self.build()
         self.assertFalse(list((self.root / "attempts").glob("*/manifest.json")))
+
+    def test_rejected_default_config_stops_publication(self):
+        self.reject_default = True
+        with self.build_context(), self.assertRaises(subprocess.CalledProcessError):
+            self.build()
+        attempt = next((self.root / "attempts").iterdir())
+        self.assertEqual(
+            json.loads((attempt / "attempt.json").read_text())["stage"],
+            "validate-default-config",
+        )
+        self.assertFalse((attempt / "manifest.json").exists())
 
     def test_export_refuses_tampering_and_existing_output(self):
         with self.build_context():
