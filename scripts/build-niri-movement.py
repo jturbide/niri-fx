@@ -27,6 +27,10 @@ SWAP_PATCH = ROOT / "experimental/niri-swap.patch"
 # Kept only for the comparison reader's explicit legacy fallback. New builds
 # never write into this checkout or any of the legacy manifest/output slots.
 BASELINE_SOURCE = ROOT / "artifacts/niri-unmodified-src"
+# One Cargo output directory, handed from each developer build to the next. A full
+# build is about 5 GB and every later one adds almost 1 GB.
+BUILD_CACHE = "artifacts/native-build-cache"
+BUILD_CACHE_LIMIT = 10 * 1024**3
 
 
 def run(*args, **kwargs):
@@ -117,6 +121,10 @@ def main():
         variant = "pointer" if args.pointer_wobble else "movement"
     candidate = Candidate(args.build_root or ROOT / "artifacts/native-builds", variant)
     print(f"Candidate attempt: {candidate.root}", flush=True)
+    # Packaging builds own their build root and choose their own cache.
+    cache = ROOT / BUILD_CACHE if args.prepared_source is None else None
+    if cache:
+        candidate.take_cache(cache)
     try:
         destination = build_candidate(args, variant, patches, candidate)
         if args.output is not None:
@@ -125,6 +133,9 @@ def main():
         status = "interrupted" if isinstance(error, KeyboardInterrupt) else "failed"
         candidate.record(candidate.state["stage"], status=status, error=error)
         raise
+    finally:
+        if cache:
+            candidate.return_cache(cache, BUILD_CACHE_LIMIT)
     variable, command = {
         "unmodified": ("NIRIFX_BASELINE_MANIFEST", "scripts/test-native-baseline.py"),
         "movement": ("NIRIFX_MOVEMENT_MANIFEST", "scripts/nested-demo.py"),

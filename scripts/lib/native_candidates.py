@@ -1,5 +1,6 @@
 """Owned, non-reused build attempts; success is compilation evidence, not activation."""
 
+import errno
 import json
 import os
 import shutil
@@ -82,6 +83,15 @@ def _atomic_json(path, value, *, exclusive=False):
         temporary.unlink(missing_ok=True)
 
 
+def disk_usage(path):
+    """Bytes allocated below a directory, without following links."""
+    return sum(
+        os.lstat(os.path.join(folder, name)).st_blocks * 512
+        for folder, _, names in os.walk(path)
+        for name in names
+    )
+
+
 def _copy_verified(source, destination, expected, *, executable=False):
     """Copy bytes into a new inode, rejecting drift and existing destinations."""
     if digest(source) != expected:
@@ -99,9 +109,10 @@ def _copy_verified(source, destination, expected, *, executable=False):
 class Candidate:
     """A single attempt with private source, target, logs and final output paths.
 
-    There is no resume, automatic selection or cleanup operation. A hard-killed
-    process may leave status=building; only manifest.json denotes a finished
-    build. Failed and interrupted source trees and logs remain available.
+    There is no resume or automatic selection. A hard-killed process may leave
+    status=building; only manifest.json denotes a finished build. Failed and
+    interrupted source trees and logs remain available. Developer builds hand
+    the large Cargo target directory to the next attempt; see take_cache.
     """
 
     def __init__(self, parent, variant):
@@ -169,6 +180,33 @@ class Candidate:
             str(self.target),
             cwd=self.root,
         )
+
+    def take_cache(self, cache):
+        """Start from the last build's Cargo output, if no other build has it.
+
+        A rename gives the directory one owner at a time, so parallel builds
+        never share it: the second one simply starts from nothing.
+        """
+        self.target.rmdir()
+        try:
+            os.rename(cache, self.target)
+        except FileNotFoundError:
+            self.target.mkdir()
+
+    def return_cache(self, cache, limit):
+        """Leave one Cargo output for the next build instead of one per attempt.
+
+        Cargo never removes old output, so start over once it passes ``limit``.
+        """
+        if disk_usage(self.target) <= limit:
+            try:
+                os.rename(self.target, cache)
+                return
+            except OSError as error:
+                # Another build returned its own first. One is enough.
+                if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                    raise
+        shutil.rmtree(self.target)
 
     def process_binary(self, binary, program):
         """Strip an independent packaging copy before calculating its identity."""

@@ -25,9 +25,10 @@ PipeWire. The scripts fetch the exact commit and check that the patches apply cl
 
 ## Isolated build candidates
 
-Every build gets a new folder in `artifacts/native-builds/` with its own source, build files,
+Every build gets a new folder in `artifacts/native-builds/` with its own source, logs,
 `bin/niri` and `manifest.json`. Older builds are never changed, and a failed build stays there
-for inspection. Nothing is selected for you: name the build in the terminal you test from.
+for inspection. Cargo's own files move on to the next build through
+`artifacts/native-build-cache/`, which starts over above 10 GB. Nothing is selected for you: name the build in the terminal you test from.
 
 | Build | Variable |
 | --- | --- |

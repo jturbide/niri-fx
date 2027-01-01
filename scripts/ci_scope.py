@@ -41,6 +41,7 @@ NON_RENDERING_FILES = {
     "scripts/build-niri-movement.py",
     "scripts/build-nirifx-session.py",
     "scripts/check.py",
+    "scripts/clean.py",
     "scripts/check-arch-package.py",
     "scripts/check-arch-session-package.py",
     "scripts/check-native-compatibility.py",

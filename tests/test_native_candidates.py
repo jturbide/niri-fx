@@ -34,7 +34,7 @@ class NativeCandidateTests(unittest.TestCase):
 
     def output(self, candidate):
         binary = candidate.target / "release/niri"
-        binary.parent.mkdir()
+        binary.parent.mkdir(exist_ok=True)
         binary.write_bytes(b"synthetic native executable bytes")
         return {"binary": str(binary), "binary_sha256": native.digest(binary)}
 
@@ -132,10 +132,40 @@ class NativeCandidateTests(unittest.TestCase):
                 if json.loads((path / "attempt.json").read_text())["status"] == status
             ]
             self.assertEqual(len(attempts), 1)
-            self.assertTrue((attempts[0] / "target/release/niri").exists())
+            self.assertTrue((attempts[0] / "source").is_dir())
+            self.assertFalse((attempts[0] / "target").exists())
+            self.assertTrue((artifacts / "native-build-cache/release/niri").exists())
             self.assertFalse((attempts[0] / "manifest.json").exists())
             self.assertEqual(legacy.read_text(), "accepted metadata\n")
             self.assertEqual(legacy_binary.read_bytes(), b"accepted executable")
+
+    def test_build_cache_has_one_owner_and_a_limit(self):
+        cache = self.root / "cache"
+        first, second = self.candidate(), self.candidate()
+        first.take_cache(cache)
+        self.assertEqual(list(first.target.iterdir()), [])
+        self.output(first)
+        first.return_cache(cache, limit=1024**2)
+        self.assertFalse(first.target.exists())
+        second.take_cache(cache)
+        self.assertTrue((second.target / "release/niri").exists())
+        self.assertFalse(cache.exists())
+
+        # A parallel build finds no cache, and only one of them is kept.
+        third = self.candidate()
+        third.take_cache(cache)
+        self.assertEqual(list(third.target.iterdir()), [])
+        self.output(third)
+        third.return_cache(cache, limit=1024**2)
+        second.return_cache(cache, limit=1024**2)
+        self.assertTrue((cache / "release/niri").exists())
+        self.assertFalse(second.target.exists())
+
+        fourth = self.candidate()
+        fourth.take_cache(cache)
+        fourth.return_cache(cache, limit=0)
+        self.assertFalse(cache.exists())
+        self.assertFalse(fourth.target.exists())
 
     def test_command_logs_survive_failure_and_interruption(self):
         candidate = self.candidate()

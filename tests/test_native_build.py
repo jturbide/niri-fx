@@ -278,7 +278,7 @@ class NativeBuildTests(unittest.TestCase):
         self.assertEqual(kwargs["env"]["CARGO_BUILD_TARGET_DIR"], str(candidate.target))
         self.assertEqual(kwargs["env"]["CARGO_BUILD_BUILD_DIR"], str(candidate.target))
         binary = candidate.target / "release/niri"
-        binary.parent.mkdir()
+        binary.parent.mkdir(exist_ok=True)
         binary.write_bytes(self.binary.read_bytes())
         return subprocess.CompletedProcess(args, 0, stdout=artifact(binary))
 
@@ -376,7 +376,7 @@ class NativeBuildTests(unittest.TestCase):
         attempts = list((self.root / "artifacts/native-builds").iterdir())
         self.assertEqual(len(attempts), 4)
         for attempt in attempts:
-            self.assertTrue((attempt / "target/release/niri").exists())
+            self.assertTrue((attempt / "logs").is_dir())
             self.assertFalse((attempt / "manifest.json").exists())
             self.assertEqual(json.loads((attempt / "attempt.json").read_text())["status"], "failed")
 

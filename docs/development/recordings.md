@@ -43,7 +43,8 @@ python3 scripts/record-native-gif.py --preset bubble-burst --name native-swap-bu
 Browser scripts need Node 22, Chromium and FFmpeg. Nested ones run inside Niri and also need
 `wf-recorder`, `grim`, `wtype` and Quickshell. Native ones need a selected
 [session build](compositor.md#build-and-test). The comparison scripts also need the older
-build and its manifest; run them with `--help`. Raw videos and frames stay in `artifacts/`.
+build and its manifest; run them with `--help`. Raw videos and frames stay in `artifacts/`
+until you [clean up](../../CONTRIBUTING.md#clean-up).
 
 ## Rules
 
